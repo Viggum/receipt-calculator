@@ -8,7 +8,7 @@ Toteutussuunnitelma: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Tilanne
 
 ## A1 Tausta ja tavoitteet
 
-Kuittilaskuri on henkilökohtainen PWA-sovellus, jolla jaetaan yhden kuitin ostokset minun ja yhden kaverin kesken. Kuitti kuvataan tai tuodaan, sovellus tunnistaa rivit, käyttäjä korjaa ja valitsee jakotavat, ja sovellus näyttää kaverin maksettavan summan.
+Kuittilaskuri on henkilökohtainen PWA-sovellus, jolla jaetaan yhden kuitin ostokset minun ja yhden tai useamman henkilön kesken (versio 2, päätös 0013). Kuitti kuvataan tai tuodaan ja rajataan, sovellus tunnistaa rivit, käyttäjä korjaa ja valitsee, kenelle kukin tuote kuuluu, ja sovellus näyttää, mitä kukin maksaa minulle.
 
 Tavoitteet tärkeysjärjestyksessä:
 
@@ -28,11 +28,12 @@ Ensimmäiseen versioon ei toteuteta:
 - muita käyttäjiä, käyttäjätilien jakamista tai laskelman jakamista muille
 - velkojen tai saldojen seurantaa useamman kuitin yli
 - kuittihistoriaa, tietokantaa tai synkronointia laitteiden välillä
-- henkilölistaa tai nimien syöttämistä
+- pysyvää henkilölistaa; nimet syötetään laskelmaan, ja ne poistuvat sen mukana
 - kopiointi-, jakamis- tai maksutoimintoja (esim. MobilePay)
 - ALV-tietojen näyttämistä
 - usean kuvan yhdistämistä yhdeksi kuitiksi (yksi kuva tai yksi PDF per kuitti)
-- prosenttiosuuksia tai useamman kuin kahden henkilön jakoa
+- prosenttiosuuksia tai epätasaisia osuuksia; tuote jaetaan sille valittujen henkilöiden kesken tasan
+- ryhmiä, profiilia tai sovelluksen omaa kameranäkymää
 - automaattista pilvivarapalvelua
 
 ## A3 Käyttäjä ja käyttöympäristö
@@ -50,26 +51,27 @@ Sovelluksella on yksi käyttäjä, ja kohdelaite on iPhone 11 Pro Max (iOS 26). 
 
 ## A4 Toiminnalliset vaatimukset
 
-Käyttö etenee kolmessa vaiheessa: kuitti sisään, tiedot tarkistetaan ja korjataan, jakovalinnat tehdään ja tulos luetaan. Lopullisen sovelluksen vaatimukset:
+Käyttö etenee neljässä vaiheessa: kuitti sisään ja rajaus, tiedot tarkistetaan ja korjataan, tuotteet jaetaan henkilöille ja tulos luetaan. Tarkistus, jako ja tulos ovat samalla sivulla. Lopullisen sovelluksen vaatimukset (versio 2, päätös 0013):
 
 | ID | Alue | Vaatimus |
 | --- | --- | --- |
 | VR-01 | Syöttö | Kuitin voi kuvata kameralla tai valita kuvana tai PDF-tiedostona puhelimesta. |
-| VR-02 | Syöttö | Tunnistus alkaa heti valinnan jälkeen ilman pakollista rajausvaihetta. |
-| VR-03 | Syöttö | Käsin rajaaminen säädettävillä kulmilla on tarjolla, jos automaattinen esikäsittely epäonnistuu. |
+| VR-02 | Syöttö | Kuvan valinnan jälkeen avautuu rajausnäkymä, ja tunnistus alkaa Tunnista-painikkeesta. PDF ohittaa rajauksen. |
+| VR-03 | Syöttö | Rajausnäkymässä on neljä vedettävää kulmaa (perspektiivin oikaisu) ja 90° kääntö. Kuvan voi rajata uudelleen ja tunnistaa uudestaan, kun kuva on vielä muistissa. |
 | VR-04 | Tunnistus | Tunnistuksen eteneminen näytetään, ja tunnistuksen voi keskeyttää. |
 | VR-05 | Tunnistus | Tunnistusta voi yrittää uudelleen, ja kuittikuvan voi vaihtaa. |
-| VR-06 | Korjaus | Tuotteen nimeä, määrää, painoa ja hintaa voi muokata, samoin koko ostoksen alennusta ja usean rivin yhteisiä alennuksia. |
+| VR-06 | Korjaus | Tuotteen nimeä, määrää, painoa ja hintaa voi muokata tuotteen omassa alasvetovalikossa samalla sivulla, samoin koko ostoksen alennusta ja usean rivin yhteisiä alennuksia. |
 | VR-07 | Korjaus | Virheellisiä rivejä voi poistaa ja puuttuvia tuotteita lisätä käsin. |
 | VR-08 | Korjaus | Epävarmat rivit ja summien erotus näytetään selvästi. |
-| VR-09 | Jako | Jokaiselle riville voi valita Kokonaan, Puoliksi tai Poista; oletus on Kokonaan. |
-| VR-10 | Jako | Pikatoiminnot: Kaikki kokonaan (palauttaa samalla valinnat), Kaikki puoliksi, Tyhjennä laskelma. |
-| VR-11 | Jako | Kaikki kokonaan palauttaa vain jakovalinnat; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
-| VR-12 | Jako | Poiston tai puolituksen voi perua helposti. |
-| VR-13 | Tulos | Laskelma päivittyy heti; näkyvissä kuitin summa, oma osuus ja kaverin osuus. |
-| VR-14 | Tulos | Kaverin maksettava summa on näkymän tärkein tieto. |
+| VR-09 | Jako | Laskelmassa ovat aina käyttäjä ("Sinä") ja ne henkilöt, jotka käyttäjä lisää nimellä. Henkilön voi lisätä, nimetä uudelleen ja poistaa. Samaa nimeä ei voi olla kahdesti. |
+| VR-09a | Jako | Henkilön napautus avaa valintatilan, jossa napautetaan hänen tuotteensa. Tuotteen alasvetovalikossa voi valita samat henkilöt. Tuote jaetaan valittujen kesken tasan. Tuote, jota ei ole valittu kenellekään, on käyttäjän oma, ja jakamattomien tuotteiden määrä näytetään. |
+| VR-10 | Jako | Pikatoiminnot: Jaa kaikki kaikille tasan, Tyhjennä jako, Tyhjennä laskelma. |
+| VR-11 | Jako | Pikatoiminnot muuttavat vain jakoa; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
+| VR-12 | Jako | Henkilön poiston ja pikatoiminnot voi perua (Kumoa). Kun henkilö poistetaan, hän poistuu tuotteiltaan. |
+| VR-13 | Tulos | Yhteenveto on samalla sivulla tuotteiden kanssa ja päivittyy heti: kuitin summa, jokaisen henkilön osuus ja jakamattomien tuotteiden määrä. Erillisiä yhteenveto- tai vahvistusnäkymiä ei ole. |
+| VR-14 | Tulos | Tärkein tieto on se, mitä kukin muu maksaa käyttäjälle. Negatiivinen osuus näytetään muodossa "Maksat Mikalle X €". |
 | VR-15 | Tallennus | Yksi keskeneräinen laskelma tallennetaan paikallisesti enintään 24 tunniksi ja palautuu, jos iOS sulkee sovelluksen. |
-| VR-16 | Tallennus | Tallennetaan vain tunnistetut ja korjatut tiedot sekä valinnat, ei kuvaa eikä PDF:ää. |
+| VR-16 | Tallennus | Tallennetaan vain tunnistetut ja korjatut tiedot, henkilöiden nimet ja valinnat, ei kuvaa eikä PDF:ää. |
 | VR-17 | Tallennus | Uusi kuitti korvaa edellisen; Tyhjennä poistaa laskelman ja sen tallennetut tiedot. |
 | VR-18 | Tallennus | Yli 24 tuntia vanhaa laskelmaa ei palauteta, ja se poistetaan viimeistään seuraavalla avauskerralla. |
 | VR-19 | Mallit | Ladatut tunnistusmallit säilytetään välimuistissa, jotta niitä ei ladata joka kerta. |
@@ -77,36 +79,40 @@ Käyttö etenee kolmessa vaiheessa: kuitti sisään, tiedot tarkistetaan ja korj
 
 ## A5 Laskentasäännöt
 
-Kaverin osuus lasketaan ensin tarkkana murtolukuna ja pyöristetään vasta lopuksi kerran alaspäin kokonaisiin sentteihin. Näin ylimääräisen sentin maksan aina minä, myös puolituksissa ja negatiivisissa summissa. Laskenta tehdään ohjelmakoodissa kokonaislukuina, ei koskaan tekoälymallilla eikä liukuluvuilla.
+Jokaisen muun henkilön osuus lasketaan ensin tarkkana murtolukuna ja pyöristetään vasta lopuksi kerran alaspäin kokonaisiin sentteihin. Näin ylimääräiset sentit maksan aina minä, myös jaetuissa tuotteissa ja negatiivisissa summissa. Laskenta tehdään ohjelmakoodissa kokonaislukuina, ei koskaan tekoälymallilla eikä liukuluvuilla.
 
 ### Rivien summat
 
 - Rivin summa *a* (senttiä) sisältää tuotekohtaiset alennukset ja tuotteeseen kuuluvan pantin. Esimerkki: 0,95 € tölkki, jossa on 0,15 € pantti, on rivinä 1,10 €.
 - Pullonpalautus on oma rivinsä, ja sen summa on negatiivinen.
-- Rivin jakovalinta *c* on Kokonaan = 1, Puoliksi = ½ tai Poista = 0.
+- Rivin jako on niiden henkilöiden joukko, joille rivi on valittu (käyttäjä mukaan lukien). *nᵢ* on joukon koko. Tyhjä joukko tarkoittaa, että rivi on käyttäjän oma.
 - Lahjakortti- ja bonusmaksut ovat maksutapoja eivätkä muuta jaettavaa summaa. ALV-erittely ohitetaan.
 
 ### Usean rivin yhteinen alennus (ryhmäalennus)
 
-Alennus, joka koskee useaa tuoteriviä (esim. "5 kpl 10 eurolla" eri tuotteista), jaetaan ryhmän riveille niiden summien suhteessa: gᵢ = G × aᵢ / A, jossa G on ryhmän alennus (negatiivinen) ja A ryhmän rivien summa. Osuus gᵢ on rivin tuotekohtaista alennusta, joten se kuuluu rivin hintaan sekä koko ostoksen alennuksen jakoperusteeseen (bᵢ = aᵢ + gᵢ) ja kaverin osuuteen (aᵢ:n tilalla aᵢ + gᵢ). Osuudet pidetään tarkkoina murtolukuina; pyöristys tehdään vain kerran lopussa. Yhden rivin monikappalealennus (esim. "2 kpl / 3,40") on tavallinen tuotekohtainen alennus.
+Alennus, joka koskee useaa tuoteriviä (esim. "5 kpl 10 eurolla" eri tuotteista), jaetaan ryhmän riveille niiden summien suhteessa: gᵢ = G × aᵢ / A, jossa G on ryhmän alennus (negatiivinen) ja A ryhmän rivien summa. Osuus gᵢ on rivin tuotekohtaista alennusta, joten se kuuluu rivin hintaan sekä koko ostoksen alennuksen jakoperusteeseen (bᵢ = aᵢ + gᵢ) ja henkilöiden osuuksiin (aᵢ:n tilalla aᵢ + gᵢ). Osuudet pidetään tarkkoina murtolukuina; pyöristys tehdään vain kerran lopussa. Yhden rivin monikappalealennus (esim. "2 kpl / 3,40") on tavallinen tuotekohtainen alennus.
 
 ### Koko ostoksen alennus
 
 Koko ostosta koskeva alennus *D* (negatiivinen) jaetaan alennuskelpoisille riveille niiden hintojen suhteessa. Rivin osuus on dᵢ = D × bᵢ / B, jossa bᵢ on rivin hinta tuotekohtaisine alennuksineen ja pantteineen eli sama kuin rivin summa aᵢ (esim. 0,95 € + 0,15 € pantti = 1,10 €) ja B näiden summa kaikilla alennuskelpoisilla riveillä. Pullonpalautus ei ole alennuskelpoinen.
 
-### Kaverin osuus
+### Henkilöiden osuudet
 
 ```math
-F = \sum_{c_i = 1} (a_i + d_i) + \frac{1}{2} \sum_{c_i = 1/2} (a_i + d_i), \qquad \text{Kaveri} = \lfloor F \rfloor, \qquad \text{Minä} = T - \lfloor F \rfloor
+F_p = \sum_{i:\, p \in S_i} \frac{a_i + d_i}{n_i}, \qquad \text{Henkilö } p = \lfloor F_p \rfloor, \qquad \text{Minä} = T - \sum_{p} \lfloor F_p \rfloor
 ```
 
-Tekstinä: F = Σ(Kokonaan-rivit: aᵢ + dᵢ) + ½ × Σ(Puoliksi-rivit: aᵢ + dᵢ); Kaveri = ⌊F⌋; Minä = T − ⌊F⌋.
+Tekstinä: henkilön p tarkka osuus Fₚ on summa (aᵢ + dᵢ) / nᵢ niiltä riveiltä, joille p on valittu (joukko Sᵢ); muu henkilö p maksaa ⌊Fₚ⌋; minä maksan T − Σ⌊Fₚ⌋ muiden henkilöiden yli. Rivin aᵢ sisältää tässä myös sen ryhmäalennusosuuden gᵢ.
 
-T on kuitin loppusumma eli kaikkien rivien summa plus ryhmäalennukset ja D. Pyöristys ⌊ ⌋ tehdään kohti miinus ääretöntä, ei kohti nollaa. Negatiivinen kaverin osuus näytetään muodossa "Maksat kaverille X €".
+T on kuitin loppusumma eli kaikkien rivien summa plus ryhmäalennukset ja D. Pyöristys ⌊ ⌋ tehdään kohti miinus ääretöntä, ei kohti nollaa. Negatiivinen osuus näytetään muodossa "Maksat Mikalle X €".
 
-Hyväksytty sääntö käyttäjän sanoin: puolitettavien tuotteiden hinnat lasketaan ensin yhteen ja summa puolitetaan vasta sen jälkeen; mahdollisen ylimääräisen sentin maksan minä, eli kaverin osuus pyöristetään alaspäin kokonaisiin sentteihin. Pullonpalautuksella on samat kolme jakovalintaa kuin tuotteilla.
+Hyväksytty sääntö käyttäjän sanoin: jaettavien tuotteiden osuudet lasketaan ensin yhteen ja summa pyöristetään vasta sen jälkeen; mahdolliset ylimääräiset sentit maksan minä, eli muiden osuudet pyöristetään alaspäin kokonaisiin sentteihin. Pullonpalautus jaetaan henkilöille samalla tavalla kuin tuotteet.
+
+**Kaksi henkeä (versio 1):** kun mukana on vain minä ja kaveri, sääntö on sama kuin aiempi F = Σ(Kokonaan: aᵢ + dᵢ) + ½ × Σ(Puoliksi: aᵢ + dᵢ), Kaveri = ⌊F⌋: Kokonaan = vain kaveri, Puoliksi = minä ja kaveri, Poista = vain minä tai ei ketään.
 
 ### Esimerkit (testitapauksia)
+
+Kahden hengen esimerkit (Kokonaan, Puoliksi ja Poista kuten yllä):
 
 | Tapaus | Tarkka osuus | Kaveri maksaa |
 | --- | --- | --- |
@@ -116,12 +122,16 @@ Hyväksytty sääntö käyttäjän sanoin: puolitettavien tuotteiden hinnat lask
 | 5,00 € Kokonaan + pullonpalautus −1,20 € Kokonaan | 3,80 € | 3,80 € |
 | 3,33 € Kokonaan + 6,67 € Poista, koko ostoksen alennus −1,00 € | 2,997 € | 2,99 € |
 
+Usean hengen esimerkit lisätään U1:ssä.
+
 ### Pakolliset ominaisuustestit (satunnaisilla syötteillä)
 
-- Kaverin ja oman osuuden summa on aina T.
-- Kaverin osuus on aina enintään tarkka osuus ja alle sentin sitä pienempi (F − 1 < Kaveri ≤ F).
-- Kaikki Poista antaa 0.
-- Kaikki Kokonaan antaa T.
+- Kaikkien osuuksien summa on aina T.
+- Jokaisen muun henkilön osuus on aina enintään tarkka osuus ja alle sentin sitä pienempi (Fₚ − 1 < osuus ≤ Fₚ).
+- Kun mitään ei ole jaettu muille, muut maksavat 0.
+- Kun kaikki rivit on valittu yhdelle muulle henkilölle, hän maksaa T.
+- Kun kaikki rivit on valittu kaikille n:lle, jokainen muu maksaa ⌊T/n⌋.
+- Kahden hengen tapaus antaa saman tuloksen kuin version 1 sääntö.
 
 ## A6 Tunnistuksen vaatimukset
 
@@ -230,4 +240,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 3.12.2026 | A4: VR-06 laajennettu: myös koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa | Käyttäjä |
 | 3.12.2026 | A4: VR-10 ja VR-11: "Palauta valinnat" yhdistetty "Kaikki kokonaan" -toimintoon, koska ne tekivät saman (S6:n palaute) | Käyttäjä |
 | 22.12.2026 | A8: portaali ja sovellukset omiin repositorioihinsa; Kuittilaskuri ja Kuittitesti repositorioon `receipt-calculator` (osoite `/receipt-calculator/`); PR-01, PR-02 ja PR-06 päivitetty; Kuittitesti ei portaalin listalla; `counter` poistettu (päätös 0012) | Käyttäjä |
+| 23.12.2026 | Versio 2 (päätös 0013): A1 ja A2 useampi henkilö ja tasajako, A4 VR-02, VR-03, VR-06, VR-09–VR-14 ja VR-16 (rajaus ennen tunnistusta, henkilöt ja valintatila, yhteenveto samalla sivulla), A5 yleistetty usealle henkilölle. A3:n ulkoasu päivitetään U0:n mallin hyväksynnän jälkeen. | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

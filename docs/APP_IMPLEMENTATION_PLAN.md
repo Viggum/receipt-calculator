@@ -2,6 +2,8 @@
 
 Tila: **hyväksytty 3.12.2026**. Toteutetaan vaihe kerrallaan (S0–S6). Seuraavaan vaiheeseen siirrytään vain käyttäjän hyväksynnällä.
 
+**Versio 2 (23.12.2026, päätös 0013):** useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta. Vaiheet U0–U5 ovat kohdassa [C10](#c10-versio-2-vaiheet-u0u5). S5 ja S6:n lopputesti siirtyvät niihin. Kohtien C1–C9 näkymä- ja jakokuvaukset (Kokonaan / Puoliksi / Poista, erillinen tulospalkki) koskevat versiota 1. Ne päivitetään sitä mukaa kuin U-vaiheet hyväksytään, ja C4 päivitetään U0:n jälkeen.
+
 Vaatimukset: [REQUIREMENTS.md](REQUIREMENTS.md) · Prototyypin tulos: [päätös 0011](decisions/0011-v8-prototype-result.md) · Prototyypin suunnitelma: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Tilanne: [../PROGRESS.md](../PROGRESS.md)
 
 ---
@@ -160,3 +162,41 @@ Vaiheiden S3 ja S4 järjestystä voi vaihtaa. S5:n voi myös siirtää käyttö�
 6. Vähemmän tekstiä tarkistusnäkymään (S6:n iPhone-palaute, 3.12.2026). Riveillä ei ole tarkistusperustetta: oranssi merkki riittää, lukumäärä näkyy otsikon vieressä ja syy rivin muokkauksessa. Yläreunan painikkeet "Tarkista seuraava", "Kumoa" ja "Näytä kuitti" poistettiin. Kuitti avautuu rivien alle, jotta rivejä voi verrata siihen. Jakopainikkeen uusi napautus perii valinnan (VR-12), joten siitä ei näytetä ilmoitusta. Kumoa-ilmoitus jäi vain rivin poistoon ja pikatoimintoihin, koska ne muuttavat kerralla enemmän.
 7. Tarkistusnäkymän jatkopalaute (3.12.2026). Alareunan "Alkuun" korvattiin vasemman yläkulman ‹-painikkeella. Jako-osio poistettiin: pikatoiminnot (VR-10) ovat oikean yläkulman ⋯-valikossa ilman selitystekstiä. Erotus-rivi näkyy vain, kun summat eroavat; kun ne täsmäävät, loppusumman perässä on ✓.
 8. ⋯-valikko on pieni ponnahduslista painikkeen alla, ja jokaisella rivillä on ikoni ja lyhyt teksti. "Palauta valinnat" yhdistettiin "Kaikki kokonaan" -toimintoon, koska ne tekivät saman (VR-10 ja VR-11 muutettu, 3.12.2026).
+
+## C10 Versio 2: vaiheet U0–U5
+
+Perusteet ja vaihtoehdot: [päätös 0013](decisions/0013-version-2-people-split-and-crop.md). Vaatimukset: A1, A2, A5, VR-02, VR-03, VR-06, VR-09–VR-16.
+
+Jokaisen vaiheen lopussa:
+- testit, tyyppitarkistus ja koonti
+- code-reviewer (ei U0:ssa, koska malli ei ole sovelluskoodia)
+- PROGRESS.md
+- käyttäjän hyväksyntä.
+
+1. **U0 Ulkoasumalli**
+   - Klikattava HTML-malli kiinteällä esimerkkidatalla, ei tunnistusta eikä sovelluskoodia.
+   - Mukana: laskelmasivu (henkilörivi, tuotelista, alasvetovalikko, henkilön valintatila, kiinteä yhteenveto), rajausnäkymä, vaalea ja tumma tila.
+   - Malli on paikallinen (`design-ideas/mockup/`, versionhallinnan ulkopuolella). iPhonella sitä katsotaan kehityspalvelimen kautta lähiverkossa.
+   - Valmis, kun käyttäjä hyväksyy ulkoasun. Sen jälkeen A3 ja C4 päivitetään.
+2. **U1 Laskentaydin usealle henkilölle**
+   - Uusi yleinen funktio hakemistoon `shared/receipt-core/calc/` sekä A5:n esimerkki- ja ominaisuustestit.
+   - Mittaustyökalu (`tools/bench/validate.ts`) käyttää nykyistä kahden hengen funktiota. U1:ssä ratkaistaan, toteutetaanko se yleisen funktion avulla.
+   - Valmis, kun kaikki uudet ja vanhat laskentatestit menevät läpi.
+3. **U2 Laskelman tila ja tallennus**
+   - Henkilöt sekä rivien henkilövalinnat.
+   - Pikatoiminnot ja kumoaminen.
+   - Tallennusmuodon versio 2. Vanhan muodon laskelmaa ei muunneta vaan se poistetaan: se on enintään 24 tuntia vanha.
+   - Valmis, kun VR-09–VR-17:n säännöt on katettu testeillä.
+4. **U3 Laskelmasivu**
+   - Uusi ulkoasu mallin mukaan: henkilörivi, valintatila, alasvetovalikko ja kiinteä yhteenveto.
+   - Korvaa nykyisen tarkistus- ja jakonäkymän.
+   - Valmis, kun kolmen hengen kuitti jaetaan iPhonella kotinäytöltä ja tulos vastaa laskentaytimen testejä.
+5. **U4 Rajaus ennen tunnistusta** (korvaa S5:n)
+   - Rajausnäkymä: kulmat ja kääntö.
+   - Perspektiivin oikaisu puhtaana funktiona Nodessa testattuna.
+   - Uudelleenrajaus laskelmasivulta.
+   - Valmis, kun vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella ja 12 Mpx:n kuva ei kaada sovellusta.
+6. **U5 Viimeistely ja lopputesti** (korvaa S6:n lopputestin)
+   - Lopputesti: vähintään 10 kuittia koko polku läpi ilman kaatumisia (EV-04).
+   - Repositoriosiirron R4: uudelleenasennus iPhonelle.
+   - Valmis, kun käyttäjä hyväksyy sovelluksen käyttöön.

@@ -1,6 +1,6 @@
 # Projektin tilanne
 
-Päivitetty: 22.12.2026 · Päivittäjä: Claude Code
+Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 
 ## Yhteenveto
 
@@ -10,7 +10,7 @@ Päivitetty: 22.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella. Ennen lopputestiä: siirto omaan repositorioon (päätös 0012, vaiheet R1–R4): R1–R3 ✅, R4 (iPhone) seuraavaksi |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U0 Ulkoasumalli** 🔄. Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -39,8 +39,19 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | S2 | Syöttö ja tunnistus | ✅ | 3.12.2026 |
 | S3 | Tarkistus ja korjaus | ✅ | 3.12.2026 |
 | S4 | Jako ja tulos | ✅ | 3.12.2026 |
-| S5 | Käsin rajaus | ⏸️ siirretty käyttöönoton jälkeen | – |
-| S6 | Viimeistely ja hyväksyntä | 🟡 | – |
+| S5 | Käsin rajaus | ⏸️ → U4 | – |
+| S6 | Viimeistely ja hyväksyntä | 🟡 lopputesti → U5 | – |
+
+Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
+
+| Vaihe | Nimi | Tila | Hyväksytty |
+| --- | --- | --- | --- |
+| U0 | Ulkoasumalli | 🔄 | – |
+| U1 | Laskentaydin usealle henkilölle | ⏳ | – |
+| U2 | Laskelman tila ja tallennus | ⏳ | – |
+| U3 | Laskelmasivu | ⏳ | – |
+| U4 | Rajaus ennen tunnistusta | ⏳ | – |
+| U5 | Viimeistely ja lopputesti | ⏳ | – |
 
 ## Vaiheiden tarkistuslistat
 
@@ -479,7 +490,15 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] R1 katselmointi (code-reviewer): hyväksytty huomautuksin. Korjattu: mallivälimuistin versio `-2` → `-3` (avaimet ovat osoitteita, ja polku muuttui); päätöksen 0012 Seuraukset tarkennettu (jaettu tallennustila, vanhan ja uuden välimuistin poisto molempiin suuntiin); R1:n kriteerin ja PROGRESS-merkinnän sanamuoto portaalilinkistä; PWA-tarkistuslistan polku; DEVELOPMENT: portaalilinkki toimii vain julkaistussa versiossa. Avoin: PR-07 (ks. Avoimet kysymykset). — **T**
 - [x] R2 (22.12.2026, käyttäjän lupa): julkinen repositorio [Viggum/receipt-calculator](https://github.com/Viggum/receipt-calculator) luotu ja pushattu; Pages-lähde "GitHub Actions" ja Dependabot alerts otettu käyttöön `gh`:lla. Julkaisu onnistui (testit ja koonti läpi Actionsissa). Julkaistu sivusto headless Chromella: molemmat sovellukset avautuvat, service worker rekisteröityy omalla scopellaan, sw.js versio 0.9.1, mallit ja manifest 200, ei epäonnistuneita pyyntöjä (paitsi selaimen oma `/favicon.ico` sivuston juuresta). — **T** (julkaistu versio)
 - [x] R3 (22.12.2026, käyttäjän lupa): `Viggum/pwa-apps` siivottu staattiseksi portaaliksi (commit `56f6009`: `index.html`, `portal/portal.css`, README, CLAUDE.md, `.nojekyll`), Pages-lähde "Deploy from a branch" (`main`, `/`). Julkaistu portaali headless Chromella: kaksi sovellusta (Kuittilaskuri, Reseptikirja), kuvakkeet latautuvat, linkit uusiin osoitteisiin, ei manifestia eikä service workeria, CSP ennallaan. Vanhat `/pwa-apps/receipt-calculator/`, `/receipt-lab/` ja `/counter/` palauttavat 404. Paikalliset `node_modules/` ja `dist/` poistettu `pwa-apps`-kansiosta. — **T** (julkaistu versio)
-- [ ] R4: iPhonella uudelleenasennus
+- [ ] R4: iPhonella uudelleenasennus (siirretty U5:een)
+
+### U0 Ulkoasumalli
+
+- [x] Käyttäjän hyväksyntä 23.12.2026: päätös 0013, vaatimusmuutokset (A1, A2, A4, A5) ja vaiheet U0–U5
+- [x] Kansio `design-ideas/` visuaalisille ideoille (kuvat paikallisia, vain README versionhallinnassa); käyttäjän luonnokset A ja B lisätty
+- [ ] Klikattava malli `design-ideas/mockup/`: laskelmasivu (henkilörivi, tuotelista, alasvetovalikko, valintatila, yhteenveto), rajausnäkymä, vaalea ja tumma tila
+- [ ] Käyttäjä katsonut mallin tietokoneella ja iPhonella
+- [ ] Käyttäjän hyväksyntä; A3 ja C4 päivitetty mallin mukaan
 
 ## Mittaustulokset
 
@@ -514,6 +533,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | Versio 2: useampi henkilö (tasajako valituille, jakamaton tuote käyttäjälle, nimet vain laskelmassa), yhden sivun laskelma, rajaus ennen tunnistusta iOS:n kameran jälkeen, ulkoasumalli ensin; A1, A2, A4, A5 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0013, REQUIREMENTS, APP_IMPLEMENTATION_PLAN C10 |
 | 22.12.2026 | `pwa-apps` staattiseksi portaaliksi, Kuittilaskuri ja Kuittitesti omaan repositorioon `Viggum/receipt-calculator`, `counter` poistetaan, Kuittitesti pois portaalin listalta; A8, PR-01, PR-02 ja PR-06 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0012, REQUIREMENTS A8 |
 | 3.12.2026 | Keskeneräisen laskelman 24 tunnin säilytys lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta | docs/APP_IMPLEMENTATION_PLAN.md C5 |
 | 3.12.2026 | Sovelluksen suunnitelma: `receipt-calculator`, ei UI-kehystä, alennukset muokattavissa, Kuittitesti jää kehitystyökaluksi | docs/APP_IMPLEMENTATION_PLAN.md |
@@ -544,6 +564,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | Versio 2 hyväksytty (päätös 0013): vaatimukset ja suunnitelma (C10, U0–U5) päivitetty; U0 aloitettu; `design-ideas/`-kansio |
 | 22.12.2026 | Päätös 0012: portaali ja sovellukset omiin repositorioihinsa; R1 toteutettu ja testattu tietokoneella (repositorio `receipt-calculator`) |
 | 18.12.2026 | Portaaliin linkki Reseptikirjaan (oma repositorio `Viggum/cookbook`, osoite `/cookbook/`); PWA-testit ja koonti läpi tietokoneella |
 | 4.12.2026 | README projektin esittelyksi; kehittäjän ohjeet `docs/DEVELOPMENT.md`:hen |
