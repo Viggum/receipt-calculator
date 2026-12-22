@@ -5,7 +5,7 @@
  */
 
 export interface ServiceWorkerUi {
-  /** Directory of the app below the site base, e.g. "counter/". */
+  /** Directory of the app below the site base, e.g. "receipt-lab/". */
   appDir: string;
   /** Receives a one-line status text. */
   status: HTMLElement;

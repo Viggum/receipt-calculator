@@ -5,10 +5,8 @@ Kehittäjän ohjeet. Projektin esittely ja Kuittilaskurin käyttö: [README](../
 ## Rakenne
 
 ```text
-index.html                portaali (/pwa-apps/), tyylit portal/
-receipt-calculator/       sovelluksen sivu ja koodi
-receipt-lab/              sovelluksen sivu ja koodi
-counter/                  sovelluksen sivu ja koodi
+receipt-calculator/       Kuittilaskurin sivu ja koodi (/receipt-calculator/receipt-calculator/)
+receipt-lab/              Kuittitestin sivu ja koodi (/receipt-calculator/receipt-lab/)
 public/<sovellus>/        sovelluksen kiinteät tiedostot: manifest, sw.js, kuvakkeet
 public/models/            tunnistusmallit, yhteiset; kukin sovellus tallentaa ne omaan välimuistiinsa
 shared/pwa/               service workerin rekisteröinti, tallennustilan diagnostiikka, PWA-testit
@@ -21,18 +19,20 @@ testdata/                 oikeat kuitit, AINA versionhallinnan ulkopuolella
 .github/workflows/        julkaisu GitHub Pagesiin
 ```
 
-Rakenteen perustelut: [docs/decisions/0001-repository-and-pwa-structure.md](decisions/0001-repository-and-pwa-structure.md).
+Repositorion juuressa ei ole sivua. Sovellusportaali on oma repositorionsa [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps) (<https://viggum.github.io/pwa-apps/>).
+
+Rakenteen perustelut: [päätös 0001](decisions/0001-repository-and-pwa-structure.md) ja [päätös 0012](decisions/0012-portal-and-apps-in-own-repositories.md).
 
 ## Komennot
 
 | Komento | Tekee |
 | --- | --- |
 | `npm ci` | Asentaa riippuvuudet lukkotiedoston mukaan |
-| `npm run dev` | Kehityspalvelin: <http://localhost:5173/pwa-apps/> (service worker ei käytössä) |
+| `npm run dev` | Kehityspalvelin: <http://localhost:5173/receipt-calculator/receipt-calculator/> (service worker ei käytössä) |
 | `npm test` | Yksikkötestit (Vitest) |
 | `npm run typecheck` | TypeScript-tarkistus |
 | `npm run build` | Tyyppitarkistus ja tuotantokoonti hakemistoon `dist/` |
-| `npm run preview` | Tuotantokoonnin esikatselu: <http://localhost:4173/pwa-apps/> (service worker käytössä) |
+| `npm run preview` | Tuotantokoonnin esikatselu: <http://localhost:4173/receipt-calculator/receipt-calculator/> (service worker käytössä) |
 | `npm run icons` | Generoi sovellusten kuvakkeet uudelleen |
 | `npm run models` | Lataa tunnistusmallit ja kielidatan kansioon `models/` ja tarkistaa niiden SHA-256-summat |
 | `npm run recognize -- --method M1 --run <ajo>` | Ajaa tunnistuksen (M1 PaddleOCR, M2 Tesseract, M4 liitetty teksti, M5 PDF) kuitteihin ja tallentaa tulokset kansioon `testdata/runs/<ajo>/` (ks. alla) |
@@ -49,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Avaa <http://localhost:5173/pwa-apps/>. Kehityspalvelimella CSP sallii lisäksi sisäiset tyylit, koska Vite syöttää CSS:n niin; tuotantokoonnissa CSP on täsmälleen sivun mukainen.
+Avaa <http://localhost:5173/receipt-calculator/receipt-calculator/> tai `…/receipt-lab/`. Kehityspalvelimella CSP sallii lisäksi sisäiset tyylit, koska Vite syöttää CSS:n niin; tuotantokoonnissa CSP on täsmälleen sivun mukainen.
 
 ## Testaus tietokoneella
 
@@ -85,8 +85,8 @@ testdata/review/          vastausten tarkistussivut
 Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäytön sovelluksella on omat, Safarista erilliset tietonsa.
 
 1. Julkaise (ks. alla) ja odota, että Actions-ajo on valmis.
-2. Avaa Safarissa `https://viggum.github.io/pwa-apps/` ja siirry sovelluksen omalle sivulle.
-3. Jaa → **Lisää Koti-valikkoon** sovelluksen omalla sivulla (ei portaalissa). Toista kummallekin sovellukselle.
+2. Avaa Safarissa sovelluksen oma sivu: Kuittilaskuri portaalista <https://viggum.github.io/pwa-apps/> tai suoraan `https://viggum.github.io/receipt-calculator/receipt-calculator/`, Kuittitesti osoitteesta `https://viggum.github.io/receipt-calculator/receipt-lab/` (ei portaalin listalla).
+3. Jaa → **Lisää Koti-valikkoon** sovelluksen omalla sivulla (ei portaalissa).
 
 **Kuittilaskurin lopputesti (S6, EV-04):**
 
@@ -95,13 +95,7 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 3. Syötä lisäksi yksi A5:n esimerkki käsin ("Syötä kuitti käsin"): 3,49 € kokonaan ja 1,99 € puoliksi → "Kaveri maksaa 4,48 €".
 4. Avaa Asetukset ja tiedot → Loki ja lähetä lukutilaston teksti. "Luettu N kertaa" sisältää myös uudelleenyritykset. Hyväksymisehto: "Kaatumisia: 0". Taustalla suljetut ja virheet käydään läpi erikseen.
 
-**V0:n eristystesti:**
-
-1. Avaa kotinäytöltä Laskuri ja paina + muutaman kerran.
-2. Avaa kotinäytöltä Kuittitesti. Tallennustila-listassa ei saa näkyä rivejä "MUU SOVELLUS" (eli ei `counter`-tietoja).
-3. Kasvata tiedostossa `public/counter/sw.js` vakiota `VERSION` (esim. `0.1.0` → `0.1.1`) ja julkaise.
-4. Avaa Laskuri: päivitysilmoitus tulee (tarvittaessa sulje ja avaa sovellus uudelleen) → päivitä → versio on uusi ja laskurin arvo säilyy.
-5. Avaa Kuittitesti: versio on ennallaan eikä päivitysilmoitusta tule.
+**Eristys:** V0:n eristystesti tehtiin `counter`-testisovelluksella, joka poistettiin 22.12.2026 (päätös 0012). Jos eristystä pitää todentaa uudelleen, käytä samaa menetelmää Kuittilaskurilla ja Kuittitestillä: kotinäytön sovelluksen Tallennustila-listassa ei saa näkyä rivejä "MUU SOVELLUS", ja yhden sovelluksen versionnosto antaa päivitysilmoituksen vain siinä.
 
 Safarissa (ei kotinäytöllä) molemmat sovellukset näkevät toistensa tiedot, koska alkuperä on sama; diagnostiikkalista merkitsee ne. Tämä on odotettua.
 
@@ -117,7 +111,7 @@ Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttä
 
 ## Julkaisu ja päivitys
 
-**Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps)):
+**Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/receipt-calculator](https://github.com/Viggum/receipt-calculator)):
 
 1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 2. Settings → Advanced Security: **Dependabot alerts** päälle (TS-07).
@@ -128,21 +122,15 @@ Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttä
 
 **Ennen jokaista committia:** `git status` – ei `testdata/`-sisältöä, oikeita kuitteja, henkilötietoja eikä salaisuuksia.
 
-## Uuden sovelluksen lisääminen
+## Uusi sovellus
 
-Esimerkki: sovellus `notes`.
+Uusi sovellus tehdään omaan repositorioonsa (päätös 0012), ja portaaliin ([Viggum/pwa-apps](https://github.com/Viggum/pwa-apps)) lisätään sille linkki. Tähän repositorioon lisätään sovellus vain, jos se käyttää kuittiytimen koodia.
 
-1. Kopioi `counter/` → `notes/` ja `public/counter/` → `public/notes/`.
-2. Nimeä `notes/counter.css` → `notes/notes.css` ja päivitä tuonti `notes/main.ts`:ssä.
-3. `notes/main.ts`: `APP_ID = 'notes'` (myös `appDir` johdetaan siitä); poista laskurin toiminnot.
-4. `notes/index.html`: otsikot, `apple-mobile-web-app-title` sekä manifest- ja kuvakepolut `/notes/…`.
-5. `public/notes/sw.js`: `APP_ID = 'notes'`, `VERSION = '0.1.0'`.
-6. `public/notes/manifest.webmanifest`: `"id": "/pwa-apps/notes/"`, `name`, `short_name`, `description`. Jätä `start_url` ja `scope` arvoon `./`. Huom: `id` tulkitaan sivuston alkuperää vasten, joten `./` ei kelpaa siihen.
-7. Kuvakkeet: lisää sovellus `tools/icons/generate-icons.mjs`:n `ICONS`-taulukkoon ja aja `npm run icons`.
-8. Lisää `notes: 'notes/index.html'` `vite.config.ts`:n `pages`-listaan ja linkki portaaliin (`index.html`).
-9. Lisää `'notes'` sovelluslistoihin testeissä `shared/pwa/*.test.ts` ja aja `npm test && npm run build`.
+Säännöt, jotka koskevat kaikkia repositorioita, koska kaikki GitHub Pages -sivut jakavat saman alkuperän (`viggum.github.io`) ja siten välimuistit ja tallennustilan:
 
-Säännöt: sovelluksen tunniste on hakemiston nimi, eikä se saa alkaa toisen sovelluksen tunnisteella ja viivalla (esim. `receipt` ja `receipt-lab` eivät käy yhdessä), koska välimuistien nimet alkavat `<tunniste>-` ja tallennusavaimet `<tunniste>:` (TS-04). Jokaisella sivulla on CSP; tunnistettu tai käyttäjän teksti näytetään `textContent`illa, ei `innerHTML`:llä (TS-02).
+- Sovelluksen tunniste on yksilöllinen kaikkien repositorioiden kesken, eikä se saa alkaa toisen sovelluksen tunnisteella ja viivalla (esim. `receipt` ja `receipt-lab` eivät käy yhdessä), koska välimuistien nimet alkavat `<tunniste>-` ja tallennusavaimet `<tunniste>:` (TS-04).
+- Manifestin `id` on absoluuttinen polku (`/<repositorio>/<sovellus>/`), koska se tulkitaan sivuston alkuperää vasten; `start_url` ja `scope` ovat `./`.
+- Jokaisella sivulla on CSP; tunnistettu tai käyttäjän teksti näytetään `textContent`illa, ei `innerHTML`:llä (TS-02).
 
 ## GitHub Pagesin rajat
 

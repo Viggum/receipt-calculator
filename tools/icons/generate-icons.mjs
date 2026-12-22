@@ -26,17 +26,9 @@ function receipt(x, y) {
   return WHITE;
 }
 
-/** Counter: a plus sign. */
-function plus(x, y) {
-  const dx = Math.abs(x - 0.5);
-  const dy = Math.abs(y - 0.5);
-  return (dx <= 0.07 && dy <= 0.26) || (dy <= 0.07 && dx <= 0.26) ? WHITE : null;
-}
-
 const ICONS = {
   'receipt-calculator': { background: [37, 99, 235], paint: receipt },
   'receipt-lab': { background: [15, 118, 110], paint: receipt },
-  counter: { background: [79, 70, 229], paint: plus },
 };
 
 function render(size, { background, paint }) {

@@ -1,5 +1,5 @@
 {
-  "id": "/pwa-apps/receipt-lab/",
+  "id": "/receipt-calculator/receipt-lab/",
   "name": "Kuittitunnistuksen testi",
   "short_name": "Kuittitesti",
   "description": "Kuitintunnistuksen testisovellus (prototyyppi).",

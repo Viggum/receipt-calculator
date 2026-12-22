@@ -161,16 +161,16 @@ Tarkkuus ja vakaus menevät nopeuden edelle: 10 sekunnin tunnistusaika on tavoit
 
 ## A8 Sovellusportaali ja itsenäiset PWA-sovellukset
 
-Uusi GitHub-repositorio `pwa-apps` julkaistaan GitHub Pagesiin osoitteeseen `https://viggum.github.io/pwa-apps/`. Jokainen sovellus asuu omassa alihakemistossaan ja asennetaan kotinäytölle erikseen.
+Sovellusportaali on oma GitHub-repositorionsa `Viggum/pwa-apps`, osoite `https://viggum.github.io/pwa-apps/`. Jokainen sovellus on omassa repositoriossaan ja asennetaan kotinäytölle erikseen (päätös 0012). Kuittilaskuri ja Kuittitesti ovat repositoriossa `Viggum/receipt-calculator`, osoite `https://viggum.github.io/receipt-calculator/`, kumpikin omassa alihakemistossaan.
 
 | ID | Vaatimus |
 | --- | --- |
-| PR-01 | `/pwa-apps/` on sovellusportaali, josta siirrytään sovellusten omille sivuille. Portaali ei itse ole asennettava. |
-| PR-02 | Jokaisella sovelluksella on oma manifest, yksilöllinen `id`, `start_url`, `scope`, kuvakkeet ja tarvittaessa oma service worker. Esimerkiksi `/pwa-apps/receipt-calculator/` ja `/pwa-apps/counter/`. |
+| PR-01 | `/pwa-apps/` on sovellusportaali, josta siirrytään sovellusten omille sivuille. Portaali ei itse ole asennettava. Kehitystyökaluja (Kuittitesti) ei listata portaalissa. |
+| PR-02 | Jokaisella sovelluksella on oma manifest, yksilöllinen `id`, `start_url`, `scope`, kuvakkeet ja tarvittaessa oma service worker. Esimerkiksi `/receipt-calculator/receipt-calculator/` ja `/receipt-calculator/receipt-lab/`. |
 | PR-03 | Service workerin `scope` rajataan sovelluksen omaan hakemistoon, ja välimuistien nimet alkavat sovelluksen tunnisteella. |
 | PR-04 | Yhden sovelluksen päivitys tai välimuistin tyhjennys ei vaikuta muihin sovelluksiin. |
 | PR-05 | Portaalissa on lyhyt ohje: iOS:ssä Lisää Koti-valikkoon tehdään sovelluksen omalla sivulla, ei portaalissa. |
-| PR-06 | Rakenne huomioi GitHub Pagesin alihakemistopolun (`/pwa-apps/`) kaikissa poluissa ja koontiasetuksissa. |
+| PR-06 | Rakenne huomioi GitHub Pagesin alihakemistopolun (repositorion nimi, tässä `/receipt-calculator/`) kaikissa poluissa ja koontiasetuksissa. |
 | PR-07 | Uuden sovelluksen lisääminen on dokumentoitu ja onnistuu kopioimalla sovelluspohja. |
 
 ## A9 Tietoturva ja tietosuoja
@@ -229,4 +229,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 3.12.2026 | A5: usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa | Käyttäjä |
 | 3.12.2026 | A4: VR-06 laajennettu: myös koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa | Käyttäjä |
 | 3.12.2026 | A4: VR-10 ja VR-11: "Palauta valinnat" yhdistetty "Kaikki kokonaan" -toimintoon, koska ne tekivät saman (S6:n palaute) | Käyttäjä |
+| 22.12.2026 | A8: portaali ja sovellukset omiin repositorioihinsa; Kuittilaskuri ja Kuittitesti repositorioon `receipt-calculator` (osoite `/receipt-calculator/`); PR-01, PR-02 ja PR-06 päivitetty; Kuittitesti ei portaalin listalla; `counter` poistettu (päätös 0012) | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

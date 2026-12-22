@@ -1,6 +1,6 @@
-# CLAUDE.md – apps / Kuittilaskuri
+# CLAUDE.md – Kuittilaskuri
 
-Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa (`/pwa-apps/`). Ensimmäinen sovellus on kuittilaskuri, joka jakaa yhden kuitin ostokset minun ja kaverin kesken. Tunnistusprototyyppi (V0–V8) on valmis (päätös 0011: paikallinen tunnistus luonnoksena, jonka käyttäjä tarkistaa). **Nyt työn alla on varsinainen sovellus `receipt-calculator` (vaiheet S0–S6).** Kuittitesti (`receipt-lab`) jää kehitystyökaluksi.
+Kuittilaskuri ja Kuittitesti GitHub Pagesissa (`/receipt-calculator/`; sovellusportaali on oma repositorionsa `Viggum/pwa-apps`, päätös 0012). Kuittilaskuri on PWA-sovellus, joka jakaa yhden kuitin ostokset minun ja kaverin kesken. Tunnistusprototyyppi (V0–V8) on valmis (päätös 0011: paikallinen tunnistus luonnoksena, jonka käyttäjä tarkistaa). **Nyt työn alla on varsinainen sovellus `receipt-calculator` (vaiheet S0–S6).** Kuittitesti (`receipt-lab`) jää kehitystyökaluksi.
 
 ## Dokumentit
 
@@ -76,11 +76,11 @@ Node.js 24 LTS. Tarkemmin: `docs/DEVELOPMENT.md` (README on projektin esittely).
 | Komento | Tekee |
 | --- | --- |
 | `npm ci` | Asennus lukkotiedoston mukaan |
-| `npm run dev` | Kehityspalvelin `http://localhost:5173/pwa-apps/` (ei service workeria) |
+| `npm run dev` | Kehityspalvelin `http://localhost:5173/receipt-calculator/receipt-calculator/` (ei service workeria) |
 | `npm test` | Vitest-testit |
 | `npm run typecheck` | TypeScript-tarkistus |
 | `npm run build` | Tyyppitarkistus + koonti `dist/` |
-| `npm run preview` | Koonnin esikatselu `http://localhost:4173/pwa-apps/` (service worker käytössä) |
+| `npm run preview` | Koonnin esikatselu `http://localhost:4173/receipt-calculator/receipt-calculator/` (service worker käytössä) |
 | `npm run icons` | Kuvakkeiden generointi |
 | `npm run models` | Tunnistusmallit kansioon `models/` (SHA-256-tarkistus) |
 | `npm run recognize -- --method M1 --run <ajo> --set dev` | Tunnistusajo → `testdata/runs/<ajo>/` |
@@ -88,4 +88,4 @@ Node.js 24 LTS. Tarkemmin: `docs/DEVELOPMENT.md` (README on projektin esittely).
 | `npm run review` | Vastausten tarkistussivut → `testdata/review/` |
 | `npm run import-lab -- --file <vienti.json> --run <nimi>` | iPhonen vienti → `testdata/runs/<nimi>-<ajokerta>/` |
 
-Mittaus ja testiaineisto: `docs/DEVELOPMENT.md`, "Testiaineisto ja mittaus". Uusi sovellus: `docs/DEVELOPMENT.md`, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.
+Mittaus ja testiaineisto: `docs/DEVELOPMENT.md`, "Testiaineisto ja mittaus". Uusi sovellus omaan repositorioonsa: `docs/DEVELOPMENT.md`, "Uusi sovellus". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md` ja `0012-portal-and-apps-in-own-repositories.md`.

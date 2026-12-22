@@ -1,14 +1,12 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 
 /**
- * One HTML entry per page. The portal is the root index.html (served at /pwa-apps/);
- * every app lives in its own directory. Adding an app: see README.
+ * One HTML entry per app, served at /receipt-calculator/<app>/. The site root has no page:
+ * the portal is its own repository (Viggum/pwa-apps, decision 0012).
  */
 const pages = {
-  portal: 'index.html',
   'receipt-calculator': 'receipt-calculator/index.html',
   'receipt-lab': 'receipt-lab/index.html',
-  counter: 'counter/index.html',
 };
 
 /**
@@ -28,7 +26,7 @@ export default defineConfig({
   // Resolve the root from the working directory. Otherwise, on Windows, the root and
   // module paths can differ in drive-letter case (C: vs c:), which loads Vitest twice.
   root: '.',
-  base: '/pwa-apps/',
+  base: '/receipt-calculator/',
   plugins: [allowInlineStylesInDev()],
   build: {
     rolldownOptions: { input: pages },

@@ -37,7 +37,7 @@ Lopullisesta sovelluksesta jätetään pois M2 Tesseract, M4 Live Text, mittaust
 
 ## C2 Sovellus portaalissa
 
-- **Hakemisto ja tunniste:** `receipt-calculator`, osoite `/pwa-apps/receipt-calculator/` (PR-02:n esimerkki). Kotinäytön nimi "Kuittilaskuri".
+- **Hakemisto ja tunniste:** `receipt-calculator`, osoite `/receipt-calculator/receipt-calculator/` (PR-02:n esimerkki; 22.12.2026 asti `/pwa-apps/receipt-calculator/`, päätös 0012). Kotinäytön nimi "Kuittilaskuri".
 - **Avaimet:** oma manifest, `id`, service worker, kuvakkeet ja CSP. Välimuistit `receipt-calculator-…` ja tallennusavaimet `receipt-calculator:…` (TS-04).
 - **CSP:** sama kuin Kuittitestissä (`'wasm-unsafe-eval'`, `connect-src 'self'`). Lisäksi `img-src 'self' blob:`, jotta muistissa oleva kuitin kuva voidaan näyttää (C9 kohta 5). Ulkoisia osoitteita ei ole.
 - **Kuittitesti (`receipt-lab`)** jää kehitystyökaluksi mittauksia varten. Se käyttää samaa yhteistä tunnistuskoodia, joten uudet kuitit voidaan mitata samalla tunnistuksella kuin sovelluksessa.
@@ -155,7 +155,7 @@ Vaiheiden S3 ja S4 järjestystä voi vaihtaa. S5:n voi myös siirtää käyttö�
 1. Hakemisto `receipt-calculator`, kotinäytön nimi "Kuittilaskuri".
 2. Käyttöliittymä ilman kehystä. Preact vain käyttäjän luvalla, jos koodi monimutkaistuu.
 3. Koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa (VR-06 laajennettu).
-4. Kuittitesti jää portaaliin kehitystyökaluksi.
+4. Kuittitesti jää portaaliin kehitystyökaluksi. (22.12.2026: jää kehitystyökaluksi samaan repositorioon, mutta ei portaalin listalla; päätös 0012.)
 5. Luettua kuittia voi katsoa sovelluksessa ("Näytä kuitti"); kuva tai PDF on muistissa vain sovelluksen ollessa auki, ei tallennusta (C5 muutettu S3:n iPhone-palautteesta, 3.12.2026).
 6. Vähemmän tekstiä tarkistusnäkymään (S6:n iPhone-palaute, 3.12.2026). Riveillä ei ole tarkistusperustetta: oranssi merkki riittää, lukumäärä näkyy otsikon vieressä ja syy rivin muokkauksessa. Yläreunan painikkeet "Tarkista seuraava", "Kumoa" ja "Näytä kuitti" poistettiin. Kuitti avautuu rivien alle, jotta rivejä voi verrata siihen. Jakopainikkeen uusi napautus perii valinnan (VR-12), joten siitä ei näytetä ilmoitusta. Kumoa-ilmoitus jäi vain rivin poistoon ja pikatoimintoihin, koska ne muuttavat kerralla enemmän.
 7. Tarkistusnäkymän jatkopalaute (3.12.2026). Alareunan "Alkuun" korvattiin vasemman yläkulman ‹-painikkeella. Jako-osio poistettiin: pikatoiminnot (VR-10) ovat oikean yläkulman ⋯-valikossa ilman selitystekstiä. Erotus-rivi näkyy vain, kun summat eroavat; kun ne täsmäävät, loppusumman perässä on ✓.

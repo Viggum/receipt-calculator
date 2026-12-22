@@ -1,6 +1,6 @@
 # Projektin tilanne
 
-Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
+Päivitetty: 22.12.2026 · Päivittäjä: Claude Code
 
 ## Yhteenveto
 
@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella |
+| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella. Ennen lopputestiä: siirto omaan repositorioon (päätös 0012, vaiheet R1–R4), R1 🔄 |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -471,6 +471,15 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: `docs/DEVELOPMENT.md`, "Kuittilaskurin lopputesti".
 - [ ] Käyttäjän hyväksyntä käyttöön
 
+### R Siirto omaan repositorioon (päätös 0012)
+
+- [x] Käyttäjän hyväksyntä 22.12.2026: päätös 0012 ja vaatimusmuutokset A8, PR-01, PR-02, PR-06
+- [x] R1: `c:\Github\receipt-calculator` kloonattu historioineen; portaali ja `counter` poistettu; `base` ja manifestien `id`:t `/receipt-calculator/…`; sovellusten portaalilinkki `/pwa-apps/`; versiot 0.9.1 (Kuittilaskuri) ja 0.6.2 (Kuittitesti); dokumentit päivitetty. Testit 584 läpi (ennen 613; erotus täsmälleen portaalin ja `counter`-sovelluksen 29 testiä, kaksi testiä nimetty uudelleen), tyyppitarkistus ja koonti onnistuvat, koonnissa ei `/pwa-apps/`-viittauksia. Esikatselu headless Chromella: molemmat sovellukset avautuvat ja service worker rekisteröityy omalla scopellaan (`/receipt-calculator/<sovellus>/`), ei epäonnistuneita pyyntöjä (paitsi selaimen oma `/favicon.ico` palvelimen juuresta, ennallaan). — **T**
+- [x] R1: paikalliset `testdata/` ja `models/` (yhteensä 3547 tiedostoa) siirretty tähän kansioon; Git ei näe niitä
+- [ ] R2: repositorio `Viggum/receipt-calculator` GitHubiin, Pages "GitHub Actions", Dependabot; julkaistut osoitteet avautuvat
+- [ ] R3: `pwa-apps` staattiseksi portaaliksi
+- [ ] R4: iPhonella uudelleenasennus
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -503,6 +512,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 22.12.2026 | `pwa-apps` staattiseksi portaaliksi, Kuittilaskuri ja Kuittitesti omaan repositorioon `Viggum/receipt-calculator`, `counter` poistetaan, Kuittitesti pois portaalin listalta; A8, PR-01, PR-02 ja PR-06 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0012, REQUIREMENTS A8 |
 | 3.12.2026 | Keskeneräisen laskelman 24 tunnin säilytys lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta | docs/APP_IMPLEMENTATION_PLAN.md C5 |
 | 3.12.2026 | Sovelluksen suunnitelma: `receipt-calculator`, ei UI-kehystä, alennukset muokattavissa, Kuittitesti jää kehitystyökaluksi | docs/APP_IMPLEMENTATION_PLAN.md |
 | 3.12.2026 | Prototyypin tulos: kuittilaskuri paikallisella tunnistuksella, tunnistus luonnoksena; EV-01 ja EV-02 tavoitteiksi | docs/decisions/0011, REQUIREMENTS A7 |
@@ -532,6 +542,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 22.12.2026 | Päätös 0012: portaali ja sovellukset omiin repositorioihinsa; R1 toteutettu ja testattu tietokoneella (repositorio `receipt-calculator`) |
 | 18.12.2026 | Portaaliin linkki Reseptikirjaan (oma repositorio `Viggum/cookbook`, osoite `/cookbook/`); PWA-testit ja koonti läpi tietokoneella |
 | 4.12.2026 | README projektin esittelyksi; kehittäjän ohjeet `docs/DEVELOPMENT.md`:hen |
 | 3.12.2026 | ⋯-valikko ponnahduslistaksi ikoneilla (0.9.0); VR-10 ja VR-11: Palauta valinnat yhdistetty Kaikki kokonaan -toimintoon; testattu tietokoneella |

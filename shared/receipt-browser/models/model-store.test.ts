@@ -6,7 +6,7 @@ import {
   type ModelStoreEnv,
 } from './model-store.ts';
 
-const BASE = 'https://example.github.io/pwa-apps/models/pp-ocrv5-mobile/';
+const BASE = 'https://example.github.io/receipt-calculator/models/pp-ocrv5-mobile/';
 const MODEL_CACHE = modelCacheName('receipt-lab');
 const fileBytes = new Map(
   MODEL_FILES.map((f) => [f.name, new Uint8Array(readFileSync(`public/models/pp-ocrv5-mobile/${f.name}`))]),

@@ -1,10 +1,10 @@
-# pwa-apps
+# Kuittilaskuri
 
-Pieniä henkilökohtaisia sovelluksia iPhonen kotinäytölle. Sovellukset ovat PWA-sovelluksia, ja ne julkaistaan GitHub Pagesissa: **<https://viggum.github.io/pwa-apps/>**
+Kuittilaskuri on PWA-sovellus iPhonen kotinäytölle, ja se julkaistaan GitHub Pagesissa: **<https://viggum.github.io/receipt-calculator/receipt-calculator/>**. Muut sovellukset löytyvät [sovellusportaalista](https://viggum.github.io/pwa-apps/).
 
-Sovelluksissa ei ole palvelinta eikä maksullisia palveluita. Kaikki tapahtuu puhelimessa.
+Sovelluksessa ei ole palvelinta eikä maksullisia palveluita. Kaikki tapahtuu puhelimessa.
 
-## Kuittilaskuri
+## Mitä se tekee
 
 Kuittilaskuri jakaa yhden kuitin ostokset kahden kesken: kuka maksaa kenelle ja kuinka paljon.
 
@@ -15,7 +15,7 @@ Kuittilaskuri jakaa yhden kuitin ostokset kahden kesken: kuka maksaa kenelle ja 
 
 ### Käyttöönotto
 
-1. Avaa iPhonen Safarissa <https://viggum.github.io/pwa-apps/receipt-calculator/> ja valitse Jaa → **Lisää Koti-valikkoon**.
+1. Avaa iPhonen Safarissa <https://viggum.github.io/receipt-calculator/receipt-calculator/> ja valitse Jaa → **Lisää Koti-valikkoon**.
 2. Avaa sovellus kotinäytöltä ja valitse **Kuvaa tai valitse kuitti**. Ensimmäinen kuvan luku lataa tunnistusmallit (noin 13 Mt) laitteelle. Lataus tehdään vain kerran.
 3. Tarkista oranssilla merkityt rivit napauttamalla niitä. Valitse sitten rivien jako:
    - **Roskakori** rivin vasemmassa reunassa: rivi ei kuulu kaverille.
@@ -23,15 +23,11 @@ Kuittilaskuri jakaa yhden kuitin ostokset kahden kesken: kuka maksaa kenelle ja 
 
 Laskelma säilyy laitteella 24 tuntia, ja uusi kuitti korvaa sen. Oikean yläkulman ⋯-valikosta voi puolittaa tai palauttaa kaikki rivit kerralla tai tyhjentää laskelman.
 
-## Muut sovellukset
+## Kuittitesti
 
-| Sovellus | Tarkoitus |
-| --- | --- |
-| [Portaali](https://viggum.github.io/pwa-apps/) | Linkit sovelluksiin ja asennusohje |
-| [Kuittitesti](https://viggum.github.io/pwa-apps/receipt-lab/) | Kehitystyökalu, jolla kuitintunnistusta mitataan iPhonella |
-| [Laskuri](https://viggum.github.io/pwa-apps/counter/) | Pieni testisovellus, jolla todennetaan, että sovellukset pysyvät erillään |
+[Kuittitesti](https://viggum.github.io/receipt-calculator/receipt-lab/) on samassa repositoriossa oleva kehitystyökalu, jolla kuitintunnistusta mitataan iPhonella. Se käyttää samaa tunnistuskoodia kuin Kuittilaskuri, asennetaan erikseen, eikä sitä listata portaalissa.
 
-Jokainen sovellus asennetaan erikseen. Kullakin on oma manifest, service worker, välimuisti ja tallennustila, joten yhden sovelluksen päivitys tai tiedot eivät vaikuta muihin.
+Kummallakin sovelluksella on oma manifest, service worker, välimuisti ja tallennustila, joten yhden sovelluksen päivitys tai tiedot eivät vaikuta toiseen.
 
 ## Tekniikka
 
@@ -41,11 +37,11 @@ TypeScript, [Vite](https://vite.dev/) ja [Vitest](https://vitest.dev/). Käyttö
 
 ```sh
 npm ci
-npm run dev    # http://localhost:5173/pwa-apps/
+npm run dev    # http://localhost:5173/receipt-calculator/receipt-calculator/
 npm test
 ```
 
-Rakenne, komennot, testaus tietokoneella ja iPhonella, julkaisu ja uuden sovelluksen lisääminen: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
+Rakenne, komennot, testaus tietokoneella ja iPhonella sekä julkaisu: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
 
 ## Dokumentaatio
 

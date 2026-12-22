@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
  * appendix): own manifest with scope = app directory, own icons, a CSP on
  * every page, no inline scripts and no third-party scripts.
  */
-const pages = import.meta.glob<string>(['/index.html', '/*/*.html', '!/dist/**', '!/node_modules/**'], {
+const pages = import.meta.glob<string>(['/*/*.html', '!/dist/**', '!/node_modules/**'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -64,15 +64,8 @@ it('connects to no other origin from any page (the V7 Hugging Face exception was
   }
 });
 
-it('portal is not installable', () => {
-  const portal = pages['/index.html'];
-  expect(portal).toBeDefined();
-  expect(portal).not.toContain('rel="manifest"');
-  expect(portal).not.toContain('serviceWorker');
-});
-
 it('every app directory has a manifest', () => {
-  expect(appIds.sort()).toEqual(['counter', 'receipt-calculator', 'receipt-lab']);
+  expect(appIds.sort()).toEqual(['receipt-calculator', 'receipt-lab']);
 });
 
 it('no app id is another app id plus "-" (cache-name prefixes must not overlap, TS-04)', () => {
@@ -88,8 +81,8 @@ describe.each(appIds)('app %s', (appId) => {
   it('manifest is scoped to the app directory and has a unique id', () => {
     // Resolution per the Web App Manifest spec: start_url and scope against the
     // manifest URL, id against the ORIGIN of start_url (so "./" would be "/").
-    const manifestUrl = new URL(`https://example.github.io/pwa-apps/${appId}/manifest.webmanifest`);
-    const appUrl = `https://example.github.io/pwa-apps/${appId}/`;
+    const manifestUrl = new URL(`https://example.github.io/receipt-calculator/${appId}/manifest.webmanifest`);
+    const appUrl = `https://example.github.io/receipt-calculator/${appId}/`;
     const startUrl = new URL(String(manifest.start_url), manifestUrl);
     expect(startUrl.href).toBe(appUrl);
     expect(new URL(String(manifest.scope), manifestUrl).href).toBe(appUrl);

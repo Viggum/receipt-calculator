@@ -8,12 +8,12 @@
 'use strict';
 
 const APP_ID = 'receipt-lab';
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 
 const SHELL_PREFIX = `${APP_ID}-shell-`;
 const SHELL_CACHE = `${SHELL_PREFIX}${VERSION}`;
-const SCOPE_PATH = new URL(self.registration.scope).pathname; // e.g. /pwa-apps/receipt-lab/
-const ASSETS_PATH = new URL('../assets/', self.registration.scope).pathname; // e.g. /pwa-apps/assets/
+const SCOPE_PATH = new URL(self.registration.scope).pathname; // e.g. /receipt-calculator/receipt-lab/
+const ASSETS_PATH = new URL('../assets/', self.registration.scope).pathname; // e.g. /receipt-calculator/assets/
 const CACHEABLE_ASSET = /\.(?:js|mjs|css|wasm)$/;
 
 function isCacheable(request, url) {

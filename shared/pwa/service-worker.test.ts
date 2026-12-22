@@ -55,8 +55,8 @@ function loadServiceWorker(
     delete: async (name: string) => stores.delete(name),
   };
   const fakeSelf = {
-    registration: { scope: `${ORIGIN}/pwa-apps/${appId}/` },
-    location: new URL(`${ORIGIN}/pwa-apps/${appId}/sw.js`),
+    registration: { scope: `${ORIGIN}/receipt-calculator/${appId}/` },
+    location: new URL(`${ORIGIN}/receipt-calculator/${appId}/sw.js`),
     addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
     skipWaiting: () => undefined,
   };
@@ -87,7 +87,7 @@ function loadServiceWorker(
 }
 
 it('finds a service worker for every app', () => {
-  expect(apps.map((app) => app.appId).sort()).toEqual(['counter', 'receipt-calculator', 'receipt-lab']);
+  expect(apps.map((app) => app.appId).sort()).toEqual(['receipt-calculator', 'receipt-lab']);
 });
 
 describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
@@ -97,9 +97,9 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
 
   it("caches only the app's own page and hashed JS/CSS", async () => {
     const sw = loadServiceWorker(appId, source);
-    const page = `${ORIGIN}/pwa-apps/${appId}/`;
-    const script = `${ORIGIN}/pwa-apps/assets/main-AbC123.js`;
-    const style = `${ORIGIN}/pwa-apps/assets/main-AbC123.css`;
+    const page = `${ORIGIN}/receipt-calculator/${appId}/`;
+    const script = `${ORIGIN}/receipt-calculator/assets/main-AbC123.js`;
+    const style = `${ORIGIN}/receipt-calculator/assets/main-AbC123.css`;
 
     expect(await sw.fetch(page, { mode: 'navigate' })).toBe(true);
     expect(await sw.fetch(script)).toBe(true);
@@ -109,18 +109,18 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
   });
 
   it.each([
-    ['receipt photo', `${ORIGIN}/pwa-apps/${appId}/receipt.jpg`, {}],
-    ['PDF', `${ORIGIN}/pwa-apps/${appId}/receipt.pdf`, {}],
-    ['image in assets', `${ORIGIN}/pwa-apps/assets/photo-AbC123.png`, {}],
-    ['model file', `${ORIGIN}/pwa-apps/assets/model-AbC123.onnx`, {}],
-    ['model in the app directory', `${ORIGIN}/pwa-apps/${appId}/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
-    ['shared model file', `${ORIGIN}/pwa-apps/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
+    ['receipt photo', `${ORIGIN}/receipt-calculator/${appId}/receipt.jpg`, {}],
+    ['PDF', `${ORIGIN}/receipt-calculator/${appId}/receipt.pdf`, {}],
+    ['image in assets', `${ORIGIN}/receipt-calculator/assets/photo-AbC123.png`, {}],
+    ['model file', `${ORIGIN}/receipt-calculator/assets/model-AbC123.onnx`, {}],
+    ['model in the app directory', `${ORIGIN}/receipt-calculator/${appId}/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
+    ['shared model file', `${ORIGIN}/receipt-calculator/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
     ['blob URL', `blob:${ORIGIN}/0b7c5f1e-1111-2222-3333-444455556666`, {}],
     ['data URL', 'data:image/png;base64,AAAA', {}],
-    ['another app', `${ORIGIN}/pwa-apps/other-app/`, { mode: 'navigate' }],
-    ['the portal', `${ORIGIN}/pwa-apps/`, { mode: 'navigate' }],
-    ['another origin', 'https://cdn.example.com/pwa-apps/assets/lib.js', {}],
-    ['a POST request', `${ORIGIN}/pwa-apps/assets/main-AbC123.js`, { method: 'POST' }],
+    ['another app', `${ORIGIN}/receipt-calculator/other-app/`, { mode: 'navigate' }],
+    ['the site root', `${ORIGIN}/receipt-calculator/`, { mode: 'navigate' }],
+    ['another origin', 'https://cdn.example.com/receipt-calculator/assets/lib.js', {}],
+    ['a POST request', `${ORIGIN}/receipt-calculator/assets/main-AbC123.js`, { method: 'POST' }],
   ])('does not handle or cache: %s', async (_label, url, init) => {
     const sw = loadServiceWorker(appId, source);
     expect(await sw.fetch(url, init)).toBe(false);
@@ -129,8 +129,8 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
 
   it('caches the WebAssembly runtime only in the receipt apps', async () => {
     const sw = loadServiceWorker(appId, source);
-    const wasm = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`;
-    const glue = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.mjs`;
+    const wasm = `${ORIGIN}/receipt-calculator/assets/ort-wasm-simd-threaded-AbC123.wasm`;
+    const glue = `${ORIGIN}/receipt-calculator/assets/ort-wasm-simd-threaded-AbC123.mjs`;
     const expected = appId.startsWith('receipt-');
     expect(await sw.fetch(wasm)).toBe(expected);
     expect(await sw.fetch(glue)).toBe(expected);
@@ -140,9 +140,9 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
   it.runIf(appId.startsWith('receipt-'))('serves the response even when storing it fails', async () => {
     const network = response();
     const sw = loadServiceWorker(appId, source, [], network, true);
-    expect(await sw.fetch(`${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`)).toBe(true);
+    expect(await sw.fetch(`${ORIGIN}/receipt-calculator/assets/ort-wasm-simd-threaded-AbC123.wasm`)).toBe(true);
     expect(sw.lastResponse).toBe(network);
-    expect(await sw.fetch(`${ORIGIN}/pwa-apps/${appId}/`, { mode: 'navigate' })).toBe(true);
+    expect(await sw.fetch(`${ORIGIN}/receipt-calculator/${appId}/`, { mode: 'navigate' })).toBe(true);
     expect(sw.lastResponse).toBe(network);
   });
 
@@ -152,15 +152,15 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
     ['an opaque response', response({ type: 'opaque' })],
   ])('passes through but does not store %s', async (_label, networkResponse) => {
     const sw = loadServiceWorker(appId, source, [], networkResponse);
-    expect(await sw.fetch(`${ORIGIN}/pwa-apps/${appId}/`, { mode: 'navigate' })).toBe(true);
-    expect(await sw.fetch(`${ORIGIN}/pwa-apps/assets/main-AbC123.js`)).toBe(true);
+    expect(await sw.fetch(`${ORIGIN}/receipt-calculator/${appId}/`, { mode: 'navigate' })).toBe(true);
+    expect(await sw.fetch(`${ORIGIN}/receipt-calculator/assets/main-AbC123.js`)).toBe(true);
     expect(sw.cachedUrls()).toEqual([]);
   });
 
   it("deletes only its own older shell caches on activation", async () => {
     const others = ['other-app-shell-1.0.0', `${appId}-models-v1`, `${appId}x-shell-0.0.1`];
     const sw = loadServiceWorker(appId, source, [`${appId}-shell-0.0.0-old`, ...others]);
-    await sw.fetch(`${ORIGIN}/pwa-apps/${appId}/`, { mode: 'navigate' }); // creates the current shell cache
+    await sw.fetch(`${ORIGIN}/receipt-calculator/${appId}/`, { mode: 'navigate' }); // creates the current shell cache
     const current = [...sw.stores.keys()].find((name) => !name.endsWith('-old') && !others.includes(name));
 
     await sw.activate();
