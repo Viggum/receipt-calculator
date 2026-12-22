@@ -1,6 +1,10 @@
 # Oikeat kuitit ja vastaukset: ei koskaan versionhallintaan (TS-06)
 testdata/
 
+# Visuaaliset ideat: kuvat ja muistiinpanot paikallisia, vain README versionhallintaan
+design-ideas/*
+!design-ideas/README.md
+
 # Riippuvuudet ja koontitulokset
 node_modules/
 dist/
