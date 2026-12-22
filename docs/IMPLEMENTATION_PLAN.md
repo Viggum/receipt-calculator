@@ -298,7 +298,7 @@ Avoinna:
 
 Johdettu vaatimuksista A3, A8 ja A9; ei uusia vaatimuksia. Pääagentti käyttää tätä V0:ssa ja V6:ssa, ja code-reviewer tarkistaa sen.
 
-- [ ] Viten `base` ja kaikki polut toimivat alihakemistossa `/pwa-apps/` (PR-06).
+- [ ] Viten `base` ja kaikki polut toimivat repositorion alihakemistossa, nyt `/receipt-calculator/` (PR-06; ennen 22.12.2026 `/pwa-apps/`, päätös 0012).
 - [ ] Jokaisella sovelluksella oma `manifest.webmanifest`: `id`, `start_url` ja `scope` sovelluksen omaan hakemistoon (päättyy `/`), `display: standalone`, `name`, `short_name`, kuvakkeet (PR-02).
 - [ ] iOS-kotinäyttöä varten `apple-touch-icon` (180 × 180) ja sovelluskohtainen otsikko.
 - [ ] Service worker rekisteröidään sovelluksen omasta hakemistosta, ja sen `scope` on sovelluksen hakemisto (PR-03).
@@ -308,7 +308,7 @@ Johdettu vaatimuksista A3, A8 ja A9; ei uusia vaatimuksia. Pääagentti käyttä
 - [ ] `localStorage`- ja IndexedDB-avaimet alkavat sovelluksen tunnisteella (TS-04).
 - [ ] CSP jokaiselle sivulle; ei ulkoisia ajonaikaisia skriptejä (TS-01). WebAssemblyn vaatimat CSP-asetukset testataan iPhonella.
 - [ ] Tunnistettu teksti näytetään `textContent`-tyyppisesti, ei `innerHTML`:llä (TS-02).
-- [ ] Portaalissa ohje: asennus tehdään sovelluksen omalla sivulla (PR-05).
+- [ ] Portaalissa ohje: asennus tehdään sovelluksen omalla sivulla (PR-05). Portaali on 22.12.2026 alkaen oma repositorionsa `Viggum/pwa-apps`.
 - [ ] Testaus kotinäytöltä avattuna: kotinäytön sovellus ja Safari eivät jaa tallennustilaa.
 - [ ] Päivityspolku: uusi versio havaitaan ja otetaan käyttöön hallitusti; toisen sovelluksen päivitys ei vaikuta tähän.
 

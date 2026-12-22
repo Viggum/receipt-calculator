@@ -12,9 +12,9 @@ export const MODEL_SET_ID = 'pp-ocrv5-mobile';
 /**
  * Part of the cache name. Bump when the model files or their URLs change: cache keys
  * are URLs, and downloading deletes the app's other model caches. "2": served from
- * the shared public/models/ since S0.
+ * the shared public/models/ since S0. "3": site base /receipt-calculator/ (decision 0012).
  */
-export const MODEL_CACHE_VERSION = `${MODEL_SET_ID}-2`;
+export const MODEL_CACHE_VERSION = `${MODEL_SET_ID}-3`;
 
 /** Prefix of an app's model caches, e.g. "receipt-lab-models-" (TS-04). */
 export const modelCachePrefix = (appId: string): string => `${appId}-models-`;

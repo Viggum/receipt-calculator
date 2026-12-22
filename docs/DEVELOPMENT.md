@@ -49,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Avaa <http://localhost:5173/receipt-calculator/receipt-calculator/> tai `…/receipt-lab/`. Kehityspalvelimella CSP sallii lisäksi sisäiset tyylit, koska Vite syöttää CSS:n niin; tuotantokoonnissa CSP on täsmälleen sivun mukainen.
+Avaa <http://localhost:5173/receipt-calculator/receipt-calculator/> tai `…/receipt-lab/`. Sovellusten alalaidan portaalilinkki (`/pwa-apps/`) toimii vain julkaistussa versiossa. Kehityspalvelimella CSP sallii lisäksi sisäiset tyylit, koska Vite syöttää CSS:n niin; tuotantokoonnissa CSP on täsmälleen sivun mukainen.
 
 ## Testaus tietokoneella
 

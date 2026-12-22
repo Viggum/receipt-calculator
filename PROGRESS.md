@@ -474,8 +474,9 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 ### R Siirto omaan repositorioon (päätös 0012)
 
 - [x] Käyttäjän hyväksyntä 22.12.2026: päätös 0012 ja vaatimusmuutokset A8, PR-01, PR-02, PR-06
-- [x] R1: `c:\Github\receipt-calculator` kloonattu historioineen; portaali ja `counter` poistettu; `base` ja manifestien `id`:t `/receipt-calculator/…`; sovellusten portaalilinkki `/pwa-apps/`; versiot 0.9.1 (Kuittilaskuri) ja 0.6.2 (Kuittitesti); dokumentit päivitetty. Testit 584 läpi (ennen 613; erotus täsmälleen portaalin ja `counter`-sovelluksen 29 testiä, kaksi testiä nimetty uudelleen), tyyppitarkistus ja koonti onnistuvat, koonnissa ei `/pwa-apps/`-viittauksia. Esikatselu headless Chromella: molemmat sovellukset avautuvat ja service worker rekisteröityy omalla scopellaan (`/receipt-calculator/<sovellus>/`), ei epäonnistuneita pyyntöjä (paitsi selaimen oma `/favicon.ico` palvelimen juuresta, ennallaan). — **T**
+- [x] R1: `c:\Github\receipt-calculator` kloonattu historioineen; portaali ja `counter` poistettu; `base` ja manifestien `id`:t `/receipt-calculator/…`; sovellusten portaalilinkki `/pwa-apps/`; versiot 0.9.1 (Kuittilaskuri) ja 0.6.2 (Kuittitesti); dokumentit päivitetty. Testit 584 läpi (ennen 613; erotus täsmälleen portaalin ja `counter`-sovelluksen 29 testiä, kaksi testiä nimetty uudelleen), tyyppitarkistus ja koonti onnistuvat, koonnissa ainoa `/pwa-apps/`-viittaus on sovellusten portaalilinkki. Esikatselu headless Chromella: molemmat sovellukset avautuvat ja service worker rekisteröityy omalla scopellaan (`/receipt-calculator/<sovellus>/`), ei epäonnistuneita pyyntöjä (paitsi selaimen oma `/favicon.ico` palvelimen juuresta, ennallaan). — **T**
 - [x] R1: paikalliset `testdata/` ja `models/` (yhteensä 3547 tiedostoa) siirretty tähän kansioon; Git ei näe niitä
+- [x] R1 katselmointi (code-reviewer): hyväksytty huomautuksin. Korjattu: mallivälimuistin versio `-2` → `-3` (avaimet ovat osoitteita, ja polku muuttui); päätöksen 0012 Seuraukset tarkennettu (jaettu tallennustila, vanhan ja uuden välimuistin poisto molempiin suuntiin); R1:n kriteerin ja PROGRESS-merkinnän sanamuoto portaalilinkistä; PWA-tarkistuslistan polku; DEVELOPMENT: portaalilinkki toimii vain julkaistussa versiossa. Avoin: PR-07 (ks. Avoimet kysymykset). — **T**
 - [ ] R2: repositorio `Viggum/receipt-calculator` GitHubiin, Pages "GitHub Actions", Dependabot; julkaistut osoitteet avautuvat
 - [ ] R3: `pwa-apps` staattiseksi portaaliksi
 - [ ] R4: iPhonella uudelleenasennus
@@ -506,6 +507,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 - [x] GitHub Pages -lähde "GitHub Actions" asetettu (julkaisu toimii)
 - [x] Dependabot alerts päällä (käyttäjä vahvistanut 3.12.2026)
 - [ ] Ensimmäiset 12–16 testikuittia, myös PDF-kuitteja, jos saatavilla
+- [ ] PR-07 ("uusi sovellus kopioimalla sovelluspohja") ei täyty: `counter`-pohja ja ohje poistettiin (päätös 0012). Käyttäjän päätös: muutetaanko vaatimus vai tehdäänkö pohja.
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 
 ## Päätökset

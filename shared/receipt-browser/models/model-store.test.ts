@@ -94,7 +94,7 @@ describe('model store', () => {
     const { env, stores } = fakeEnv({ existing: ['receipt-lab-models-pp-ocrv5-mobile'] });
     const calculator: ModelStoreEnv = { ...env, appId: 'receipt-calculator' };
     await downloadModels({}, calculator);
-    expect([...stores.keys()].sort()).toEqual(['receipt-calculator-models-pp-ocrv5-mobile-2', 'receipt-lab-models-pp-ocrv5-mobile']);
+    expect([...stores.keys()].sort()).toEqual(['receipt-calculator-models-pp-ocrv5-mobile-3', 'receipt-lab-models-pp-ocrv5-mobile']);
     await deleteModels(calculator);
     expect([...stores.keys()]).toEqual(['receipt-lab-models-pp-ocrv5-mobile']);
   });

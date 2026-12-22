@@ -47,7 +47,7 @@ Jokainen vaihe päättyy hyväksymiskriteereihin; seuraavaan siirrytään käytt
 4. Dokumentit: REQUIREMENTS A8, PR-01, PR-02, PR-06 ja muutoshistoria (käyttäjän lupa tähän päätökseen); DEVELOPMENT, README, CLAUDE.md, PROGRESS. Vanhat päätökset jäävät historiaksi; 0001 merkitään osin korvatuksi.
 5. Siirretään `testdata/` ja `models/` uuteen kansioon.
 
-Valmis, kun: testit, tyyppitarkistus ja koonti läpi; `npm run preview` osoitteessa `/receipt-calculator/` avaa molemmat sovellukset, service worker rekisteröityy oikealla scopella, koonnissa ei viittauksia `/pwa-apps/`-polkuun; `git status` ei näytä `testdata/`- eikä `models/`-sisältöä.
+Valmis, kun: testit, tyyppitarkistus ja koonti läpi; `npm run preview` osoitteessa `/receipt-calculator/` avaa molemmat sovellukset, service worker rekisteröityy oikealla scopella, koonnissa ainoa `/pwa-apps/`-viittaus on sovellusten portaalilinkki; `git status` ei näytä `testdata/`- eikä `models/`-sisältöä.
 
 **R2 Kuittirepositorio GitHubiin** (käyttäjän lupa: repositorion luonti ja push)
 
@@ -74,6 +74,6 @@ Valmis, kun: `https://viggum.github.io/pwa-apps/` näyttää kaksi sovellusta, l
 
 - Kotinäytön Kuittilaskuri asennetaan uudelleen. iOS:n kotinäyttösovelluksilla on omat tietonsa, joten keskeneräinen laskelma ja ladatut mallit eivät siirry; mallit ladataan uudelleen ensimmäisellä luvulla.
 - Vanhat osoitteet `/pwa-apps/receipt-calculator/`, `/pwa-apps/receipt-lab/` ja `/pwa-apps/counter/` palauttavat 404. Uudelleenohjauksia ei tehdä.
-- Välimuistien nimet (`receipt-calculator-shell-…`) ovat samat kuin ennen ja samassa alkuperässä. Uuden version service worker poistaa vanhan sovelluksen kuoren välimuistit kuten omat vanhat versionsa; tämä on harmitonta, koska vanha sovellus poistuu.
+- Välimuistien ja tallennusavainten nimet (`receipt-calculator-shell-…`, `receipt-calculator:…`) ovat samat kuin ennen ja samassa alkuperässä. Tällä on merkitystä vain jaetussa tallennustilassa (Safarin välilehti, tietokoneen selain); kotinäytön sovelluksella on oma tilansa. Siellä uuden version service worker poistaa vanhan sovelluksen kuoren välimuistit kuten omat vanhat versionsa, ja päinvastoin: vanha versio poistaa uuden kuoren, jos se asennetaan ensimmäistä kertaa R2:n ja R3:n välissä. Kuori täyttyy verkosta uudelleen, joten molemmat ovat harmittomia. Mallivälimuistin versio nostetaan (`…-models-pp-ocrv5-mobile-3`), koska välimuistin avaimet ovat osoitteita; uusi lataus poistaa vanhan polun mallit (noin 13 Mt).
 - Uusi sovellus = uusi repositorio ja yksi rivi portaalin listaan. `docs/DEVELOPMENT.md`:n ohje "Uuden sovelluksen lisääminen" siirtyy kuittirepositorioon vanhentuneena ja korvataan viittauksella; uuden sovelluksen pohjaa ei tehdä nyt.
 - Portaalilla ei ole testejä eikä koontia; tarkistus on käsin (linkit, kuvakkeet, CSP).
