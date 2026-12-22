@@ -20,17 +20,27 @@ Käyttäjän toiveet:
 
 ## Päätös
 
-Tuote jaetaan tasan niiden henkilöiden kesken, jotka on valittu sille. Tuote, jota ei ole valittu kenellekään, on käyttäjän oma. Muiden osuudet pyöristetään kukin kerran alaspäin, ja käyttäjä maksaa ylimääräiset sentit, kuten nyt (A5 yleistettynä). Kaikki tehdään yhdellä sivulla. Kuvan valinnan jälkeen avautuu rajausnäkymä. Ulkoasu hyväksytään klikattavalla mallilla ennen toteutusta.
+Tuote jaetaan tasan niiden henkilöiden kesken, jotka on valittu sille. Tuote, jota ei ole valittu kenellekään, näytetään omana Jakamatta-rivinään. Osuudet pyöristetään kukin kerran alaspäin, ja listan ensimmäinen (oletuksena "Minä") maksaa ylimääräiset sentit (A5 yleistettynä; tarkennettu U0:ssa, ks. alla). Kaikki tehdään yhdellä sivulla. Kuvan valinnan jälkeen avautuu rajausnäkymä. Ulkoasu hyväksytään klikattavalla mallilla ennen toteutusta.
 
 ## Käyttäjän valinnat 23.12.2026
 
 | Kysymys | Valinta |
 | --- | --- |
-| Tuote, jota ei ole valittu kenellekään | Kuuluu käyttäjälle, ja yhteenveto näyttää "N tuotetta jakamatta" |
+| Tuote, jota ei ole valittu kenellekään | Kuuluu käyttäjälle, ja yhteenveto näyttää "N tuotetta jakamatta" (muutettu U0:ssa, ks. alla) |
 | Nimien muistaminen | Nimet ovat vain laskelmassa ja poistuvat sen mukana (enintään 24 h); pysyvää nimilistaa ei ole |
 | Kamera | iOS:n oma kamera tai kuvavalinta kuten nyt, sitten rajausnäkymä; ei sovelluksen omaa kameranäkymää |
 | Ulkoasu | Ensin klikattava HTML-malli, joka hyväksytään ennen toteutusta |
 | Rajaukset (A2) | Kuittihistoria, ryhmät, profiili, saldot usean kuitin yli, maksulinkit ja jakaminen jäävät edelleen pois |
+
+## Tarkennukset U0:ssa (23.12.2026, käyttäjän päätökset mallin pohjalta)
+
+Ne korvaavat yllä olevan ehdotuksen siltä osin kuin ne eroavat siitä. Vaatimukset (A1, A3, VR-09, VR-09a, VR-13, VR-14, A5) on päivitetty näiden mukaan.
+
+- **Ei "Sinä"-henkilöä eikä maksajaa.** Kaikki henkilöt ovat nimettyjä ja tasavertaisia. Kokeiltu ja hylätty välivaihe oli maksaja, jolle muut maksavat. Käyttäjän perustelu: oikeassa käytössä kaikki tietävät, kuka maksoi; oleellista on nähdä kaikkien osuudet.
+- **Laskelma alkaa henkilöllä "Minä".** Nimen voi muuttaa laskelmakohtaisesti, eikä sitä tallenneta laskelman ulkopuolelle.
+- **Ylimääräiset sentit maksaa listan ensimmäinen** (oletuksena "Minä"); muiden osuudet pyöristetään alaspäin. Sama kuin aiempi sääntö "ylimääräisen sentin maksan minä", joten kahden hengen tulos ei muutu. Hylätty vaihtoehto: suurimman jäännöksen menetelmä (sentit niille, joiden tarkka osuus on lähimpänä seuraavaa senttiä).
+- **Jakamattomat tuotteet omana Jakamatta-rivinään** yhteenvedossa (summa ja määrä). Osuudet ja Jakamatta yhteensä ovat kuitin summa. Hylätty vaihtoehto: jakamattomat listan ensimmäiselle.
+- **Yhteenveto ei näytä, kuka maksaa kenelle,** eikä nimiä taivuteta.
 
 ## Vaihtoehdot
 

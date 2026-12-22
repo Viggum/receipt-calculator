@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U0 Ulkoasumalli** 🔄. Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U1 Laskentaydin usealle henkilölle** ⏳ (U0 hyväksytty 23.12.2026). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -46,7 +46,7 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 
 | Vaihe | Nimi | Tila | Hyväksytty |
 | --- | --- | --- | --- |
-| U0 | Ulkoasumalli | 🔄 | – |
+| U0 | Ulkoasumalli | ✅ | 23.12.2026 |
 | U1 | Laskentaydin usealle henkilölle | ⏳ | – |
 | U2 | Laskelman tila ja tallennus | ⏳ | – |
 | U3 | Laskelmasivu | ⏳ | – |
@@ -496,9 +496,11 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 
 - [x] Käyttäjän hyväksyntä 23.12.2026: päätös 0013, vaatimusmuutokset (A1, A2, A4, A5) ja vaiheet U0–U5
 - [x] Kansio `design-ideas/` visuaalisille ideoille (kuvat paikallisia, vain README versionhallinnassa); käyttäjän luonnokset A ja B lisätty
-- [ ] Klikattava malli `design-ideas/mockup/`: laskelmasivu (henkilörivi, tuotelista, alasvetovalikko, valintatila, yhteenveto), rajausnäkymä, vaalea ja tumma tila
-- [ ] Käyttäjä katsonut mallin tietokoneella ja iPhonella
-- [ ] Käyttäjän hyväksyntä; A3 ja C4 päivitetty mallin mukaan
+- [x] Klikattava malli `design-ideas/mockup/` (paikallinen): alku, rajaus (vedettävät kulmat, kääntö), näennäinen tunnistus, laskelmasivu (henkilörivi, lisäys, valintatila, nimen muutos, poisto ja Kumoa, alasvetovalikko, jakopalkit, kiinteä yhteenveto, ⋯-valikko), vaalea ja tumma tila. Laskenta A5:n mukaan (esimerkissä Mika 6,59, Jenna 5,85, Sinä 5,78, yhteensä 18,22; täsmää käsin laskettuun). Kuvakaappaukset 414 px leveydellä tarkistettu — **T** (piirto; vuorovaikutus testaamatta)
+- [x] Käyttäjän päätökset 23.12.2026 mallin pohjalta: ei erityistä "Sinä"-henkilöä eikä maksajaa. Kaikki henkilöt ovat nimettyjä ja tasavertaisia; laskelma alkaa henkilöllä "Minä" (nimettävissä, ei tallenneta laskelman ulkopuolelle). Yhteenveto näyttää jokaisen osuuden. Ylimääräiset sentit maksaa listan ensimmäinen (muiden osuudet alaspäin, kuten aiempi "minä maksan sentin"). Jakamattomat tuotteet omana rivinään "Jakamatta" (osuudet + jakamatta = kuitin summa). Malli päivitetty; esimerkissä Minä 3,79, Mika 6,59, Jenna 5,85, jakamatta 1,99, yhteensä 18,22 — **T** (kuvakaappaus, käsin laskettu)
+- [x] Viety vaatimuksiin U0:n hyväksynnän yhteydessä: VR-09 (ei "Sinä"-henkilöä, oletus "Minä", vähintään yksi henkilö), VR-09a ja VR-13 (jakamattomat omana rivinään), VR-14 (kaikkien osuudet, ei "kuka maksaa kenelle"), A1, A5 ("minä" → listan ensimmäinen, jakamattomat eivät kuulu kenellekään, ominaisuustestit), päätös 0013
+- [x] Käyttäjä katsonut mallin
+- [x] Käyttäjän hyväksyntä 23.12.2026; A3 ja C4 päivitetty mallin mukaan
 
 ## Mittaustulokset
 
@@ -533,6 +535,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | U0: kaikki henkilöt tasavertaisia (ei Sinä- eikä maksajahenkilöä), laskelma alkaa henkilöllä "Minä", ylimääräiset sentit listan ensimmäiselle, jakamattomat omana rivinään, ulkoasu mallin mukaan | docs/decisions/0013, REQUIREMENTS A3, A5, VR-09–VR-14, APP_IMPLEMENTATION_PLAN C4 |
 | 23.12.2026 | Versio 2: useampi henkilö (tasajako valituille, jakamaton tuote käyttäjälle, nimet vain laskelmassa), yhden sivun laskelma, rajaus ennen tunnistusta iOS:n kameran jälkeen, ulkoasumalli ensin; A1, A2, A4, A5 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0013, REQUIREMENTS, APP_IMPLEMENTATION_PLAN C10 |
 | 22.12.2026 | `pwa-apps` staattiseksi portaaliksi, Kuittilaskuri ja Kuittitesti omaan repositorioon `Viggum/receipt-calculator`, `counter` poistetaan, Kuittitesti pois portaalin listalta; A8, PR-01, PR-02 ja PR-06 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0012, REQUIREMENTS A8 |
 | 3.12.2026 | Keskeneräisen laskelman 24 tunnin säilytys lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta | docs/APP_IMPLEMENTATION_PLAN.md C5 |
@@ -564,6 +567,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U0 hyväksytty: ei Sinä- eikä maksajahenkilöä, ylimääräiset sentit listan ensimmäiselle, Jakamatta-rivi; A1, A3, VR-09, VR-09a, VR-13, VR-14, A5, päätös 0013 ja C4 päivitetty |
 | 23.12.2026 | Versio 2 hyväksytty (päätös 0013): vaatimukset ja suunnitelma (C10, U0–U5) päivitetty; U0 aloitettu; `design-ideas/`-kansio |
 | 22.12.2026 | Päätös 0012: portaali ja sovellukset omiin repositorioihinsa; R1 toteutettu ja testattu tietokoneella (repositorio `receipt-calculator`) |
 | 18.12.2026 | Portaaliin linkki Reseptikirjaan (oma repositorio `Viggum/cookbook`, osoite `/cookbook/`); PWA-testit ja koonti läpi tietokoneella |

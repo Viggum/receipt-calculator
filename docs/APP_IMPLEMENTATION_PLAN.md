@@ -2,7 +2,7 @@
 
 Tila: **hyväksytty 3.12.2026**. Toteutetaan vaihe kerrallaan (S0–S6). Seuraavaan vaiheeseen siirrytään vain käyttäjän hyväksynnällä.
 
-**Versio 2 (23.12.2026, päätös 0013):** useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta. Vaiheet U0–U5 ovat kohdassa [C10](#c10-versio-2-vaiheet-u0u5). S5 ja S6:n lopputesti siirtyvät niihin. Kohtien C1–C9 näkymä- ja jakokuvaukset (Kokonaan / Puoliksi / Poista, erillinen tulospalkki) koskevat versiota 1. Ne päivitetään sitä mukaa kuin U-vaiheet hyväksytään, ja C4 päivitetään U0:n jälkeen.
+**Versio 2 (23.12.2026, päätös 0013):** useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta. Vaiheet U0–U5 ovat kohdassa [C10](#c10-versio-2-vaiheet-u0u5). S5 ja S6:n lopputesti siirtyvät niihin. Kohtien C1–C9 näkymä- ja jakokuvaukset (Kokonaan / Puoliksi / Poista, erillinen tulospalkki) koskevat versiota 1. Ne päivitetään sitä mukaa kuin U-vaiheet hyväksytään. C4 päivitettiin U0:n hyväksynnässä.
 
 Vaatimukset: [REQUIREMENTS.md](REQUIREMENTS.md) · Prototyypin tulos: [päätös 0011](decisions/0011-v8-prototype-result.md) · Prototyypin suunnitelma: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Tilanne: [../PROGRESS.md](../PROGRESS.md)
 
@@ -74,17 +74,24 @@ public/models/pp-ocrv5-mobile/  mallit siirretään yhteiseen paikkaan; molemmat
 
 ## C4 Näkymät ja käyttö
 
+Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `design-ideas/mockup/` (paikallinen). Version 1 näkymät (Tarkistus sekä Jako ja tulos erikseen, Kokonaan / Puoliksi / Poista) ovat git-historiassa.
+
 | Näkymä | Sisältö | Vaatimukset |
 | --- | --- | --- |
-| **Syöttö** | Yksi painike "Kuvaa tai valitse kuitti": iOS tarjoaa kameran, kuvakirjaston ja Tiedostot (myös PDF). Vihje: sähköinen kuitti tai kuvakaappaus on tarkin. Jos tallessa on laskelma, "Jatka edellistä". | VR-01, VR-02, VR-15 |
+| **Alku** | Iso painike "Kuvaa tai valitse kuitti": iOS tarjoaa kameran, kuvakirjaston ja Tiedostot (myös PDF). Vihje: sähköinen kuitti tai kuvakaappaus on tarkin. Jos tallessa on laskelma, "Jatka edellistä" (kauppa, rivien määrä, lukuaika). "Syötä tuotteet käsin". | VR-01, VR-15 |
+| **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa hieman kuvan reunojen sisäpuolella; rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva. Ohje: "Vedä kulmat kuitin kulmiin." | VR-02, VR-03 |
 | **Tunnistus** | Edistyminen vaiheittain ja Keskeytä. Virheen sattuessa Yritä uudelleen tai Vaihda kuva. Ensimmäisellä kerralla mallien lataus näytetään erikseen (13 Mt). | VR-04, VR-05, VR-19, EV-06 |
-| **Tarkistus** | Ylimpänä yhteenveto: kuitin loppusumma, rivien summa ja erotus. Epävarmat rivit merkitään, niiden määrä näkyy otsikon vieressä ja syy rivin muokkauksessa (C9 kohta 6). Rivin napautus avaa muokkauksen (nimi, määrä tai paino, yksikköhinta, summa, alennus, pantti). Rivin voi poistaa (kumottavissa) ja lisätä. Koko ostoksen alennus ja ryhmäalennukset näkyvät omina riveinään ja ovat muokattavissa. "Rajaa kuva käsin", jos tunnistus epäonnistui. | VR-03, VR-06–VR-08 |
-| **Jako ja tulos** | Jokaisella rivillä valinta Kokonaan / Puoliksi / Poista (oletus Kokonaan). Pikatoiminnot ⋯-valikossa: Kaikki kokonaan (palauttaa valinnat), Kaikki puoliksi, Tyhjennä laskelma (C9 kohdat 7–8). Poiston tai puolituksen perii napauttamalla painiketta uudelleen; pikatoiminnon jälkeen Kumoa-ilmoitus (C9 kohta 6). Alareunassa kiinteästi **Kaveri maksaa X €** (suurin teksti) sekä kuitin summa ja oma osuus. Negatiivinen osuus muodossa "Maksat kaverille X €". | VR-09–VR-14 |
+| **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Tyhjennä laskelma). Tilarivi: "Täsmää kuitin summaan X €" tai erotus, ja "N tarkistettavaa" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
+| **Valintatila** | Henkilön napautus: yläpalkki henkilön värillä, nimi muokattavana, "Napauta tuotteet · N valittu · osuus", Poista henkilö ja Valmis. Rivin napautus valitsee tai poistaa valinnan (ympyrä ja ✓); valitsemattomat himmennetään. | VR-09, VR-09a, VR-12 |
 | **Asetukset** (pieni) | Mallien koko, mallien poisto ja uudelleenlataus, versio ja päivitys, loki vianetsintään | VR-20 |
 
-Tarkistus sekä jako ja tulos voivat olla sama vieritettävä näkymä, jossa on kaksi välilehteä tai osiota. Ratkaistaan S3:ssa iPhonella kokeillen.
+Ulkoasu (A3):
 
-Ulkoasu (A3): iOS-henkinen, järjestelmän fontti, tumma ja vaalea tila järjestelmän mukaan, kevyet siirtymät (`prefers-reduced-motion` huomioidaan). Painikkeiden kosketusalueet ovat vähintään 44 pt.
+- Värit vaaleassa tilassa: pohja `#eef2ef`, pinta `#ffffff`, teksti `#15201b`, korostus kuusenvihreä `#1f6b4f`. Tummassa tilassa pohja `#0c1310`, pinta `#16201b`, korostus `#5bc495`.
+- Henkilöiden värit vuorotellen: vihreä, sininen, violetti, ruusu, turkoosi, liuskeenharmaa. Oranssi on varattu tarkistettaville riveille.
+- Fontti: järjestelmäfontti; summat ja otsikot pyöristetyllä fontilla (`ui-rounded`) tasalevein numeroin. Fontteja ei ladata.
+- Kortit pyöristetyin kulmin, kevyet siirtymät (`prefers-reduced-motion` huomioidaan). Painikkeiden kosketusalueet ovat vähintään 44 pt.
+- Henkilöiden nimiä ei taivuteta missään tekstissä.
 
 ## C5 Tallennus ja tietosuoja
 
