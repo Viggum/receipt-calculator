@@ -10,7 +10,7 @@ Päivitetty: 22.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella. Ennen lopputestiä: siirto omaan repositorioon (päätös 0012, vaiheet R1–R4): R1–R2 ✅, R3 seuraavaksi |
+| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella. Ennen lopputestiä: siirto omaan repositorioon (päätös 0012, vaiheet R1–R4): R1–R3 ✅, R4 (iPhone) seuraavaksi |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -478,7 +478,7 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] R1: paikalliset `testdata/` ja `models/` (yhteensä 3547 tiedostoa) siirretty tähän kansioon; Git ei näe niitä
 - [x] R1 katselmointi (code-reviewer): hyväksytty huomautuksin. Korjattu: mallivälimuistin versio `-2` → `-3` (avaimet ovat osoitteita, ja polku muuttui); päätöksen 0012 Seuraukset tarkennettu (jaettu tallennustila, vanhan ja uuden välimuistin poisto molempiin suuntiin); R1:n kriteerin ja PROGRESS-merkinnän sanamuoto portaalilinkistä; PWA-tarkistuslistan polku; DEVELOPMENT: portaalilinkki toimii vain julkaistussa versiossa. Avoin: PR-07 (ks. Avoimet kysymykset). — **T**
 - [x] R2 (22.12.2026, käyttäjän lupa): julkinen repositorio [Viggum/receipt-calculator](https://github.com/Viggum/receipt-calculator) luotu ja pushattu; Pages-lähde "GitHub Actions" ja Dependabot alerts otettu käyttöön `gh`:lla. Julkaisu onnistui (testit ja koonti läpi Actionsissa). Julkaistu sivusto headless Chromella: molemmat sovellukset avautuvat, service worker rekisteröityy omalla scopellaan, sw.js versio 0.9.1, mallit ja manifest 200, ei epäonnistuneita pyyntöjä (paitsi selaimen oma `/favicon.ico` sivuston juuresta). — **T** (julkaistu versio)
-- [ ] R3: `pwa-apps` staattiseksi portaaliksi
+- [x] R3 (22.12.2026, käyttäjän lupa): `Viggum/pwa-apps` siivottu staattiseksi portaaliksi (commit `56f6009`: `index.html`, `portal/portal.css`, README, CLAUDE.md, `.nojekyll`), Pages-lähde "Deploy from a branch" (`main`, `/`). Julkaistu portaali headless Chromella: kaksi sovellusta (Kuittilaskuri, Reseptikirja), kuvakkeet latautuvat, linkit uusiin osoitteisiin, ei manifestia eikä service workeria, CSP ennallaan. Vanhat `/pwa-apps/receipt-calculator/`, `/receipt-lab/` ja `/counter/` palauttavat 404. Paikalliset `node_modules/` ja `dist/` poistettu `pwa-apps`-kansiosta. — **T** (julkaistu versio)
 - [ ] R4: iPhonella uudelleenasennus
 
 ## Mittaustulokset
