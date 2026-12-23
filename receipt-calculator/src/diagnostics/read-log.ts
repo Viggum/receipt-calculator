@@ -7,10 +7,15 @@
 import type { LogEntry } from '../../../shared/receipt-browser/diagnostics/log.ts';
 import { formatBytes } from '../../../shared/ui/format.ts';
 
+const cropText = ({ adjusted, turns }: { adjusted: boolean; turns: number }): string =>
+  !adjusted ? ', koko kuva' : `, rajattu${turns === 0 ? '' : `, käännetty ${turns * 90}°`}`;
+
 const seconds = (ms: number): string => (ms / 1000).toFixed(1).replace('.', ',');
 
 export const readLogText = {
-  start: (pdf: boolean, type: string, bytes: number): string => `Luku alkaa: ${pdf ? 'PDF' : 'kuva'}, ${type || 'tuntematon tyyppi'}, ${formatBytes(bytes)}.`,
+  /** `crop`: for an image, whether the corners were moved and how many quarter turns (VR-03). */
+  start: (pdf: boolean, type: string, bytes: number, crop?: { adjusted: boolean; turns: number }): string =>
+    `Luku alkaa: ${pdf ? 'PDF' : 'kuva'}, ${type || 'tuntematon tyyppi'}, ${formatBytes(bytes)}${crop === undefined ? '' : cropText(crop)}.`,
   /** `ms`: what the user waited, without the first model download (EV-05, EV-06). */
   done: (pdf: boolean, rows: number, issues: number, ms: number): string =>
     `Luku valmis (${pdf ? 'PDF' : 'kuva'}): ${rows} riviä, ${issues} tarkistettavaa, ${seconds(ms)} s.`,

@@ -392,6 +392,159 @@ progress {
   gap: 10px;
 }
 
+/* ---- Crop (C4, VR-02, VR-03): always dark, as in the U0 mockup ---- */
+
+body:has(#view-crop:not([hidden])) {
+  background: #0b0f0d;
+}
+
+.view-crop {
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  background: #0b0f0d;
+  color: #eef3f0;
+  overflow: hidden;
+}
+
+.crop-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px 8px;
+}
+
+.crop-top h1 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.crop-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 6px;
+  color: #9ee0bf;
+  cursor: pointer;
+}
+
+.crop-cancel {
+  justify-self: end;
+}
+
+/* Room around the image, so a corner on its edge can be grabbed from outside it. */
+.crop-stage {
+  position: relative;
+  min-height: 0;
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.crop-loading {
+  margin: 0;
+  color: #a8b6af;
+}
+
+.crop-frame {
+  position: relative;
+  flex: none;
+}
+
+.crop-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crop-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.crop-shade {
+  fill: rgb(0 0 0 / 0.55);
+  stroke: none;
+}
+
+.crop-outline {
+  fill: none;
+  stroke: #9ee0bf;
+  stroke-width: 1.6;
+}
+
+.crop-handle {
+  fill: #0b0f0d;
+  stroke: #9ee0bf;
+  stroke-width: 2.4;
+}
+
+.crop-handle.active {
+  fill: #9ee0bf;
+}
+
+.crop-hint {
+  margin: 6px 20px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #a8b6af;
+}
+
+.crop-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 18px calc(env(safe-area-inset-bottom) + 18px);
+}
+
+.crop-rotate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid #33403a;
+  border-radius: 16px;
+  background: #151c18;
+  color: #eef3f0;
+}
+
+.crop-rotate svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.crop-go {
+  min-height: 54px;
+  border-radius: 16px;
+  background: #5bc495;
+  color: #062016;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.crop-rotate:disabled,
+.crop-go:disabled {
+  opacity: 0.5;
+}
+
 /* ---- Calculation: top bar and selection bar ---- */
 
 .view-calc {

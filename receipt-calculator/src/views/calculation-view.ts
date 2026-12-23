@@ -55,8 +55,11 @@ import type { ReceiptViewer } from './receipt-viewer.ts';
 import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 import type { Toast } from './toast.ts';
 
-/** What "Tyhjennä laskelma" took away, so Kumoa can put it back (user's decision 23.12.2026). */
-export interface ClearedCalculation {
+/**
+ * The calculation as it was, so it can be put back: Kumoa after "Tyhjennä laskelma" or after
+ * reading the receipt again, and Peruuta in the crop view (user's decisions 23.12.2026).
+ */
+export interface CalculationSnapshot {
   history: History<Calculation>;
   file: File | null;
   /** It was in storage (a receipt typed by hand is stored only from its first change). */
@@ -71,7 +74,11 @@ export interface CalculationViewOptions {
   /** ‹: back to the start. */
   onBack: () => void;
   /** After "Tyhjennä laskelma": the calculation and its saved data are gone (VR-17). */
-  onCleared: (cleared: ClearedCalculation) => void;
+  onCleared: (cleared: CalculationSnapshot) => void;
+  /** "Rajaa kuva uudelleen": the image's crop view; the calculation stays until a new reading replaces it (VR-03). */
+  onRecrop: (current: CalculationSnapshot) => void;
+  /** The file can be cropped and read again (an image, not a PDF). */
+  canRecrop: (file: File) => boolean;
 }
 
 type AmountTarget = { kind: 'printed' } | { kind: 'purchase' } | { kind: 'group'; id: string };
@@ -87,7 +94,7 @@ const classes = (...names: (string | false)[]): string => names.filter(Boolean).
 /** A discount reduces, whichever sign was typed (as in the row editor); 0 stays 0. */
 const asDiscount = (cents: number): number => (cents === 0 ? 0 : -Math.abs(cents));
 
-export function createCalculationView({ store, log, toast, receipt, onBack, onCleared }: CalculationViewOptions) {
+export function createCalculationView({ store, log, toast, receipt, onBack, onCleared, onRecrop, canRecrop }: CalculationViewOptions) {
   const ui = {
     view: byId('view-calc'),
     topbar: byId('topbar'),
@@ -141,6 +148,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     shareAll: byId<HTMLButtonElement>('share-all'),
     clearSplitButton: byId<HTMLButtonElement>('clear-split'),
     toggleReceipt: byId<HTMLButtonElement>('toggle-receipt'),
+    recrop: byId<HTMLButtonElement>('recrop'),
     clearCalculation: byId<HTMLButtonElement>('clear-calculation'),
   };
 
@@ -876,17 +884,27 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   });
   ui.clearCalculation.addEventListener('click', () => {
     closeMenu();
-    const cleared: ClearedCalculation = { history: history!, file: receiptFile, stored };
+    const cleared: CalculationSnapshot = { history: history!, file: receiptFile, stored };
     // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
     if (stored) clearCalculation(store);
     log('info', 'Laskelma tyhjennetty.');
     onCleared(cleared);
   });
 
+  ui.recrop.addEventListener('click', () => {
+    closeMenu();
+    // Valid edits are kept; anything else in an open editor is dropped (as with ‹).
+    leaveEditor();
+    // The receipt shown below the rows would keep the full-size image in memory during recognition.
+    receipt.hide();
+    if (receiptFile !== null) onRecrop({ history: history!, file: receiptFile, stored });
+  });
+
   // The menu opens under the ⋯ button (popovertarget); placed here, since it lives in the top layer.
   ui.menu.addEventListener('beforetoggle', (event) => {
     if ((event as ToggleEvent).newState !== 'open') return;
     ui.toggleReceipt.hidden = receiptFile === null;
+    ui.recrop.hidden = receiptFile === null || !canRecrop(receiptFile);
     ui.toggleReceipt.textContent = receipt.isOpen ? 'Piilota kuitti' : 'Näytä kuitti';
     const anchor = ui.menuButton.getBoundingClientRect();
     ui.menu.style.top = `${Math.round(anchor.bottom + 4)}px`;
@@ -925,8 +943,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       render();
       if (options.newRow) openNewRow();
     },
-    /** Kumoa after "Tyhjennä laskelma": the calculation, its undo history and its file come back and are saved again. */
-    restore(cleared: ClearedCalculation): void {
+    /** Puts a snapshot back: the calculation, its undo history and its file, saved again if they were. */
+    restore(cleared: CalculationSnapshot): void {
       reset();
       history = cleared.history;
       receiptFile = cleared.file;

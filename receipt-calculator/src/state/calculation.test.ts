@@ -20,7 +20,9 @@ import {
   shareAllWithEveryone,
   togglePersonOnRow,
   updateRow,
+  withPeopleOf,
 } from './calculation.ts';
+import { parseStoredCalculation } from '../storage/calculation-store.ts';
 import { draft, draftRow } from './test-helpers.ts';
 
 const NOW = new Date('2026-12-03T12:00:00Z');
@@ -294,4 +296,49 @@ describe('quick actions (VR-10, VR-11)', () => {
 
 it('starts an empty calculation for manual entry', () => {
   expect(emptyCalculation(NOW)).toMatchObject({ source: 'manual', rows: [], nextId: 2, createdAt: NOW.toISOString() });
+});
+
+describe('reading the receipt again (VR-03, user decision 23.12.2026)', () => {
+  function previous() {
+    // Ids reach past the new reading's, so a collision would show.
+    let calc = sample();
+    for (let i = 0; i < 6; i++) calc = addRow(calc, { type: 'item', name: `LISÄ ${i}`, totalCents: 100 }).calc;
+    calc = addPerson(calc, 'Mika').calc;
+    calc = addPerson(calc, 'Sanna').calc;
+    calc = renamePerson(calc, calc.people[0]!.id, 'Aino');
+    return shareAllWithEveryone(calc);
+  }
+  const reread = () => calculationFromDraft(draft([draftRow({ name: 'UUSI', totalCents: 300 }), draftRow({ name: 'TOINEN', totalCents: 120 })]), 'image', NOW);
+
+  it('keeps the people with their names and colours; the new rows are unassigned', () => {
+    const old = previous();
+    const calc = withPeopleOf(reread(), old);
+    expect(calc.people).toEqual(old.people);
+    expect(calc.rows.map((r) => r.name)).toEqual(['UUSI', 'TOINEN']);
+    expect(calc.rows.every((r) => r.people.length === 0)).toBe(true);
+  });
+
+  it('new ids do not collide with the kept people', () => {
+    const old = previous();
+    let calc = withPeopleOf(reread(), old);
+    const added = addPerson(calc, 'Uusi');
+    calc = addRow(added.calc, { type: 'item', name: 'X', totalCents: 1 }).calc;
+    const ids = [...calc.people.map((p) => p.id), ...calc.rows.map((r) => r.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(old.people.map((p) => p.id)).not.toContain(added.id);
+  });
+
+  it('is accepted by the storage check', () => {
+    const calc = withPeopleOf(reread(), previous());
+    const raw = JSON.stringify({ format: 'receipt-calculator-calculation', version: 2, calculation: calc });
+    expect(parseStoredCalculation(raw, NOW)).toEqual(calc);
+  });
+
+  it('leaves both calculations untouched', () => {
+    const old = previous();
+    const fresh = reread();
+    const before = [JSON.stringify(old), JSON.stringify(fresh)];
+    withPeopleOf(fresh, old).people[0]!.name = 'muutettu';
+    expect([JSON.stringify(old), JSON.stringify(fresh)]).toEqual(before);
+  });
 });

@@ -197,6 +197,15 @@ export function calculationFromDraft(draft: ReceiptDraft, source: CalculationSou
   };
 }
 
+/**
+ * A receipt read again after "Rajaa kuva uudelleen" keeps the people of the calculation it
+ * replaces, with their names and colours; its new rows start unassigned, since they do not
+ * match the old ones (user's decision 23.12.2026, VR-03).
+ */
+export function withPeopleOf(calc: Calculation, previous: Calculation): Calculation {
+  return { ...calc, people: previous.people.map((p) => ({ ...p })), nextId: Math.max(calc.nextId, previous.nextId) };
+}
+
 /** An empty calculation for entering rows by hand, with one person "Minä". */
 export function emptyCalculation(now: Date = new Date()): Calculation {
   return {

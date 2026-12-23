@@ -79,7 +79,7 @@ Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `d
 | Näkymä | Sisältö | Vaatimukset |
 | --- | --- | --- |
 | **Alku** | Iso painike "Kuvaa tai valitse kuitti": iOS tarjoaa kameran, kuvakirjaston ja Tiedostot (myös PDF). Vihje: sähköinen kuitti tai kuvakaappaus on tarkin. Jos tallessa on laskelma, "Jatka edellistä" (kauppa, rivien määrä, lukuaika). "Syötä tuotteet käsin". | VR-01, VR-15 |
-| **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa hieman kuvan reunojen sisäpuolella; rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva. Ohje: "Vedä kulmat kuitin kulmiin." | VR-02, VR-03 |
+| **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa kuvan reunoilla (U4, käyttäjän päätös); rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva ja Peruuta. Ohje: "Vedä kulmat kuitin kulmiin." | VR-02, VR-03 |
 | **Tunnistus** | Edistyminen vaiheittain ja Keskeytä. Virheen sattuessa Yritä uudelleen tai Vaihda kuva. Ensimmäisellä kerralla mallien lataus näytetään erikseen (13 Mt). | VR-04, VR-05, VR-19, EV-06 |
 | **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Tyhjennä laskelma). Tilarivi: "Täsmää kuitin summaan X €" tai erotus, ja "N tarkistettavaa" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
 | **Valintatila** | Henkilön napautus: yläpalkki henkilön värillä, nimi muokattavana, "Napauta tuotteet · N valittu · osuus", Poista henkilö ja Valmis. Rivin napautus valitsee tai poistaa valinnan (ympyrä ja ✓); valitsemattomat himmennetään. | VR-09, VR-09a, VR-12 |
@@ -96,10 +96,21 @@ Toteutuksen tarkennukset U3:ssa (23.12.2026):
 - Alennukset (ryhmäalennukset ja koko ostoksen alennus) ja kuitin loppusumma ovat omana listanaan tuotteiden alla, ja ne muokataan samanlaisessa alasvetovalikossa. Tilarivin summamerkki avaa loppusumman. Koko ostoksen alennuksen voi lisätä listan "Lisää koko ostoksen alennus" -rivistä.
 - Näytä kuitti avaa kuvan tai PDF:n tuotteiden alle (Piilota vapauttaa muistin).
 - Tyhjennä laskelma ilman vahvistusta: alkunäkymässä Kumoa palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026).
-- Rajaa kuva uudelleen lisätään ⋯-valikkoon U4:ssä.
+- Rajaa kuva uudelleen lisättiin ⋯-valikkoon U4:ssä (ks. alla).
 - Asetukset ja tiedot ovat alkunäkymän alalaidassa.
 - Uusi henkilö: näppäimistön Valmis (Enter) lisää henkilön ja avaa valintatilan; kentästä poistuminen vain lisää henkilön.
 - Ilmoitus Kumoa-painikkeella: rivin, henkilön ja alennuksen poisto sekä pikatoiminnot. Seuraava muutos sulkee ilmoituksen, joten Kumoa peruu aina ilmoituksen kuvaaman toiminnon.
+
+Toteutuksen tarkennukset U4:ssä (23.12.2026):
+
+- Rajauksen kulmat ovat aluksi kuvan reunoilla, eivät mallin tapaan sisäpuolella, joten pelkkä Tunnista lukee koko kuvan kuten ennen (käyttäjän päätös 23.12.2026). Kuvan ympärillä on tilaa, jotta reunalla olevaan kulmaan ylettyy.
+- Yläpalkissa on mallin "Vaihda kuva" -painikkeen lisäksi Peruuta. Se palaa alkuun tai, uudelleenrajauksessa, laskelmaan. Vaihda kuva aloittaa aina uuden kuitin (VR-17), myös uudelleenrajauksessa: henkilöt säilyvät vain, kun sama kuva luetaan uudelleen. Peruuta palaa silloin alkuun, jossa edellinen laskelma on "Jatka edellistä" -kohdassa.
+- Kulma siirtyy sormen mukana samalla etäisyydellä, joten se ei hyppää sormen alle. Kulmia ei voi vetää ristiin.
+- Käännä kääntää kuvan ja kulmat 90° myötäpäivään. Kulmat pysyvät samoissa kohdissa kuittia.
+- Keskeytä palaa kuvan rajaukseen samoilla kulmilla (malli). PDF:n keskeytys näyttää virhenäkymän kuten ennen.
+- Virhenäkymässä on kuvalle "Rajaa kuva uudelleen", kun kuva luettiin mutta rivejä ei löytynyt.
+- **Rajaa kuva uudelleen** (⋯-valikko, vain kuvalle, kun kuva on vielä muistissa): rajaus alkaa edellisistä kulmista. Uusi luku korvaa rivit, valinnat ja korjaukset, mutta henkilöt nimineen ja väreineen säilyvät. Ilmoituksen Kumoa palauttaa edellisen laskelman. Peruuta palaa laskelmaan muuttamatta sitä (käyttäjän päätös 23.12.2026).
+- Tekninen toteutus: [päätös 0014](decisions/0014-crop-and-perspective-correction.md).
 
 Ulkoasu (A3):
 

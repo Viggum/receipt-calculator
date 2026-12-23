@@ -7,6 +7,7 @@
  */
 import type { ReceiptDraft, TextBox } from '../../receipt-core/types.ts';
 import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../receipt-core/engines/paddle-ocr.ts';
+import { isValidCropQuad, type CropQuad } from '../../receipt-core/preprocess/perspective.ts';
 import { DEFAULT_PREPARE_OPTIONS, type PrepareOptions } from '../../receipt-core/preprocess/prepare.ts';
 
 /** Model files as bytes (the app loads, checks and caches them; decision 0006). */
@@ -60,6 +61,8 @@ export interface RecognizeRequest {
   image: Blob | ArrayBuffer;
   models: RecognitionModels;
   settings: RecognitionSettings;
+  /** The user's crop corners (VR-03); missing = the whole image. */
+  crop?: CropQuad;
 }
 
 export type WorkerResponse =
@@ -109,6 +112,7 @@ export function isRecognizeRequest(value: unknown): value is RecognizeRequest {
   const models = value.models;
   if (!isRecord(models)) return false;
   if (!(models.det instanceof ArrayBuffer) || !(models.rec instanceof ArrayBuffer) || typeof models.dict !== 'string') return false;
+  if (value.crop !== undefined && !isValidCropQuad(value.crop)) return false;
   return isRecognitionSettings(value.settings);
 }
 

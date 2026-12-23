@@ -7,7 +7,7 @@ const entries = (...messages: string[]): LogEntry[] => messages.map((message) =>
 describe('read log and its summary (EV-04, EV-05)', () => {
   it('counts reads, outcomes, crashes and closes in the background from the lines it writes', () => {
     const log = entries(
-      readLogText.start(false, 'image/jpeg', 2_400_000),
+      readLogText.start(false, 'image/jpeg', 2_400_000, { adjusted: true, turns: 1 }),
       readLogText.modelsDownloaded(4200),
       readLogText.done(false, 23, 4, 8100),
       readLogText.start(true, 'application/pdf', 40_000),
@@ -45,6 +45,12 @@ describe('read log and its summary (EV-04, EV-05)', () => {
     expect(readStatsText(stats)).toBe(
       'Luettu 9 kertaa (kuvia 7, PDF:iä 2): onnistui 3, ei rivejä 1, virhe 1, keskeytetty 1, suljettu taustalla 1, kesken tai tuntematon 1. Kaatumisia: 1 (sovellus sulkeutui kesken luvun). Kuvan lukuaika: mediaani 10,3 s, pisin 12,5 s.',
     );
+  });
+
+  it('tells whether an image was cropped or turned, without any content (VR-03)', () => {
+    expect(readLogText.start(false, 'image/jpeg', 2_400_000, { adjusted: false, turns: 0 })).toBe('Luku alkaa: kuva, image/jpeg, 2,3 Mt, koko kuva.');
+    expect(readLogText.start(false, 'image/jpeg', 2_400_000, { adjusted: true, turns: 0 })).toBe('Luku alkaa: kuva, image/jpeg, 2,3 Mt, rajattu.');
+    expect(readLogText.start(false, 'image/jpeg', 2_400_000, { adjusted: true, turns: 3 })).toBe('Luku alkaa: kuva, image/jpeg, 2,3 Mt, rajattu, käännetty 270°.');
   });
 
   it('reports no crashes plainly, leaves PDFs out of the time and handles an empty log', () => {

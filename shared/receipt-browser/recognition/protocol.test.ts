@@ -55,6 +55,15 @@ describe('isRecognizeRequest', () => {
     expect(isRecognizeRequest({ type: 'recognize', image: new ArrayBuffer(3), models: { ...models(), dict: 1 }, settings: {} })).toBe(false);
     expect(isRecognizeRequest({ type: 'recognize', image: new ArrayBuffer(3), models: models() })).toBe(false);
   });
+
+  it('accepts valid crop corners and rejects invalid ones (VR-03)', () => {
+    const request = (crop: unknown) => ({ type: 'recognize', image: new ArrayBuffer(3), models: models(), settings: {}, crop });
+    const turned = [{ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }];
+    expect(isRecognizeRequest(request(turned))).toBe(true);
+    expect(isRecognizeRequest(request([{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 0, y: 1 }]))).toBe(false);
+    expect(isRecognizeRequest(request([{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]))).toBe(false);
+    expect(isRecognizeRequest(request(null))).toBe(false);
+  });
 });
 
 describe('isWorkerResponse', () => {

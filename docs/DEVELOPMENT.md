@@ -156,6 +156,23 @@ Lisäksi samalla kertaa (U3):
 
 Kirjaa tulos: täsmäsikö yhteenveto, ja mikä ei toiminut odotetusti.
 
+### Rajauksen testi (U4)
+
+Tarkistaa, että vinossa kuvattu kuitti rajataan ja tunnistetaan ja että täysikokoinen valokuva ei kaada sovellusta. Kesto noin 10 minuuttia. Tarvitset yhden paperikuitin.
+
+1. Avaa Kuittilaskuri kotinäytöltä. Tarkista **Asetukset ja tiedot** -kohdasta, että versio on vähintään 0.11.0.
+2. Paina **Kuvaa tai valitse kuitti** → **Ota kuva**. Kuvaa kuitti tarkoituksella vinosti: puhelin kallellaan ja kuitti pöydällä niin, että ympärillä näkyy pöytää. Valitse **Käytä kuvaa**.
+3. Rajausnäkymä avautuu tummana, ja kulmat ovat kuvan reunoilla. Vedä jokainen kulma kuitin kulmaan. Kulma liikkuu sormen mukana mutta ei hyppää sormen alle. Kokeile vetää kulma vastakkaisen kulman yli: se pysähtyy.
+4. Paina **Tunnista**. Laskelmasivulla pitää olla kuitin rivit, ja tunnistuksen pitää onnistua ilman, että sovellus sulkeutuu.
+5. ⋯ → **Rajaa kuva uudelleen**: kulmat ovat siellä, mihin ne jätit. Paina **Peruuta**: laskelma on ennallaan.
+6. Lisää henkilö `Mika` ja valitse hänelle yksi tuote. Sitten ⋯ → **Rajaa kuva uudelleen**, siirrä yhtä kulmaa hieman ja paina **Tunnista**. Ilmoitus "Kuitti luettu uudelleen." näkyy, Mika on yhä henkilörivillä, ja tuotteet ovat jakamatta. Paina ilmoituksen **Kumoa**: edellinen laskelma palaa, ja Mikan tuote on valittuna.
+7. Kääntö: ⋯ → **Rajaa kuva uudelleen** → **Käännä** kerran: kuva ja kulmat kääntyvät 90°. Paina **Käännä** vielä kolme kertaa, jolloin kuva on taas pystyssä samoilla kulmilla, ja paina **Peruuta**.
+8. Keskeytä: valitse sama kuva kuvakirjastosta, paina **Tunnista** ja heti **Keskeytä**. Rajausnäkymän pitää palata samoilla kulmilla. Paina **Peruuta**.
+9. Valitse jokin PDF-kuitti Tiedostoista: rajausnäkymää ei tule, ja ⋯-valikossa ei ole **Rajaa kuva uudelleen**.
+10. **Asetukset ja tiedot → Loki**: rivillä "Luku alkaa" lukee "rajattu". Kaatumisia: 0.
+
+Kirjaa tulos: tunnistuiko vino kuitti, kuinka kauan tunnistus kesti (loki), ja mikä ei toiminut odotetusti.
+
 ## Julkaisu ja päivitys
 
 **Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/receipt-calculator](https://github.com/Viggum/receipt-calculator)):

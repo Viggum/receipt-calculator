@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** ⏳ (U3 hyväksytty 23.12.2026, ei aloitettu). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** 🟡 toteutettu ja testattu tietokoneella, iPhone-testi odottaa (`docs/DEVELOPMENT.md`, "Rajauksen testi (U4)"). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -50,7 +50,7 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 | U1 | Laskentaydin usealle henkilölle | ✅ | 23.12.2026 |
 | U2 | Laskelman tila ja tallennus | ✅ | 23.12.2026 |
 | U3 | Laskelmasivu | ✅ | 23.12.2026 |
-| U4 | Rajaus ennen tunnistusta | ⏳ | – |
+| U4 | Rajaus ennen tunnistusta | 🟡 | – |
 | U5 | Viimeistely ja lopputesti | ⏳ | – |
 
 ## Vaiheiden tarkistuslistat
@@ -538,6 +538,19 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Korjaukset iPhonella (versio 0.10.2): yhteenveto ei peitä uutta tuotetta, tuotteen voi syöttää nimellä ja summalla, lomakkeen rivit tasassa, loppusummakenttä näkyy näppäimistön yläpuolella, Tarkista päivitykset toimii (käyttäjä 23.12.2026) — **i**
 - [x] Käyttäjän hyväksyntä 23.12.2026. Käyttäjä havaitsi muutamia pieniä epäkohtia, jotka katsotaan myöhemmin (avoimet kysymykset).
 
+### U4 Rajaus ennen tunnistusta
+
+- [x] Käyttäjän päätökset 23.12.2026: (1) kulmat aluksi kuvan reunoilla, ei mallin sisennystä, jotta pelkkä Tunnista lukee koko kuvan kuten ennen; (2) uudelleenrajauksen luku korvaa rivit, valinnat ja korjaukset, henkilöt säilyvät, ja Kumoa palauttaa edellisen laskelman. Kirjattu C4:ään.
+- [x] Perspektiivin oikaisu puhtaana funktiona (`shared/receipt-core/preprocess/perspective.ts`): homografia, bilineaarinen näytteistys ja ylinäytteistys pienennettäessä, kulmien tarkistus, rajaus suoraan tunnistuksen kokoon. Kääntö sisältyy kulmien järjestykseen. Päätös 0014 (ehdotus). — **T**
+- [x] Tunnistuksen työsäie: valinnainen `crop` pyynnössä ja sen tarkistus; EXIF-suunta ennen rajausta; purku ja esikäsittely omassa funktiossaan, jotta täysikokoinen kuva vapautuu ennen mallien käynnistystä. Kuittitesti ei käytä rajausta. — **T**
+- [x] Rajausnäkymä (`src/views/crop-view.ts`, tila `src/state/crop.ts`): tumma, kulmat kosketuksella (tartunta 44 px, myös kuvan ulkopuolelta), ristiin vetäminen estetty, Käännä, Tunnista, Vaihda kuva, Peruuta. Esikatselu enintään 2048 px; täysikokoinen bitmap ja kankaat vapautetaan. Keskeytä palaa rajaukseen, virhenäkymässä "Rajaa kuva uudelleen", ⋯-valikossa "Rajaa kuva uudelleen" kuvalle. Lokissa "koko kuva" / "rajattu, käännetty N°" (ei sisältöä). Versio 0.11.0. — **T**
+- [x] Testit: 723 läpi (+32 uutta: oikaisu 31 sisältäen ominaisuustestin, rajauksen tila 14, protokolla, pipeline, lukuvirta, loki, henkilöiden säilytys 4), tyyppitarkistus ja koonti onnistuvat. Ominaisuustestit löysivät kaksi oikeaa virhettä, jotka korjattiin: lähes yhteen osuvat kulmat hyväksyttiin (nyt tekniset vähimmäisrajat), ja surkastumistarkistus hylkäsi aidon perspektiivin (nyt 3 × 3 -determinantti). Mutaatiokokeet: ylinäytteistyksen poisto, väärä perspektiivitermi, väärä kääntöjärjestys, EXIF-suunta rajauksen jälkeen ja `nextId` ilman maksimia kaatavat kukin testejä. — **T**
+- [x] Node-koe oikealla tunnistuksella: kehitysjoukon valokuva vinoon ja kyljelleen 4032 × 3024 -kuvaan. r05 ilman rajausta 0/8 riviä, rajattuna 8/8 (sama kuin alkuperäisestä); r06 ja r08 rajattuna samat kuin alkuperäisistä. Oikaisu 0,54 s. — **T**
+- [x] Savutesti koonnista headless Chromella (414 × 896, kosketus), 34/34: rajausnäkymä kuvalle, kulmat reunoilla, kääntö, kyljellään luettu → virhe ja "Rajaa kuva uudelleen", kulmien veto kuitin kulmiin kosketuksella, ristiin veto torjutaan, Keskeytä palaa rajaukseen samoilla kulmilla, rajattu 12 Mpx kuva → 8 riviä, uudelleenrajaus edellisistä kulmista, Peruuta palaa laskelmaan, henkilöt säilyvät ja Kumoa palauttaa, PDF ohittaa rajauksen eikä tarjoa uudelleenrajausta, ei kuvaa tallennuksessa, ei konsolivirheitä. Ei näytetty: savutestin henkilöiden säilytyksen tarkistuksen kaatumista ilman kytkentää (yksikkötesti kaatuu). — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Geometria, muisti työsäikeessä, TS-02, TS-03, CSP ja Kuittitestin ennallaan pysyminen todettu kunnossa. Korjattu: avoin "Näytä kuitti" suljetaan uudelleenrajaukseen siirryttäessä (täysikokoinen kuva olisi jäänyt muistiin tunnistuksen ajaksi); "Vaihda kuva" aloittaa aina uuden kuitin, myös uudelleenrajauksessa (C4); virhenäkymän "Rajaa kuva uudelleen" vain kun rivejä ei löytynyt; rajojen kommentti tarkennettu. Kirjattu rajoituksiksi päätökseen 0014: esikatselu luottaa selaimen EXIF-kääntöön, ja hyvin suuri kuva (> 16 Mpx) voi epäonnistua jo esikatselussa. Testit 723, koonti ja savutesti 34/34 korjausten jälkeen. — **T**
+- [ ] **Hyväksymiskriteeri (i):** vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella, eikä 12 Mpx:n kuva kaada sovellusta (ohje `docs/DEVELOPMENT.md`, "Rajauksen testi (U4)")
+- [ ] Käyttäjän hyväksyntä
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -574,6 +587,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | Rajauksen kulmat aluksi kuvan reunoilla (ei mallin sisennystä) | C4, VR-03 |
+| 23.12.2026 | Rajaa kuva uudelleen: uusi luku korvaa rivit, henkilöt säilyvät, Kumoa palauttaa edellisen | C4, VR-03 |
+| 23.12.2026 | Rajaus ja perspektiivin oikaisu työsäikeessä suoraan tunnistuskokoon (ehdotus, hyväksytään U4:n mukana) | docs/decisions/0014 |
 | 23.12.2026 | Tyhjennä laskelma ilman vahvistusta; Kumoa-ilmoitus palauttaa ja tallentaa laskelman | VR-10, VR-12, VR-17 |
 | 23.12.2026 | Laskelmassa enintään 20 henkilöä, nimi 1–30 merkkiä | REQUIREMENTS VR-09 |
 | 23.12.2026 | U1: yleinen `splitAmongPeople`; kahden hengen `splitReceipt` säilyy kääreenä, mittaustyökalu ennallaan | docs/decisions/0002 (täydennys) |
@@ -609,6 +625,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U4 aloitettu; päätökset: kulmat aluksi kuvan reunoilla, uudelleenluvussa henkilöt säilyvät ja Kumoa palauttaa; toteutettu ja testattu tietokoneella (723 testiä, savutesti 34/34, Node-koe 0/8 → 8/8), katselmointi korjauksineen; päätös 0014; versio 0.11.0; iPhone-testi odottaa |
 | 23.12.2026 | U3 aloitettu; päätös: Tyhjennä laskelma kumottavissa Kumoa-ilmoituksella |
 | 23.12.2026 | U3 toteutettu ja testattu tietokoneella (667 testiä, savutesti 59/59, katselmointi korjauksineen); iPhone-testi odottaa |
 | 23.12.2026 | U3 iPhone-testi: tulos täsmää; palautteesta 0.10.1 (yhteenveto piiloon kirjoitettaessa, valinnaiset kentät painikkeen taakse) |

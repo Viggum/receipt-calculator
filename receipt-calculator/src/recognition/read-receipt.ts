@@ -8,6 +8,7 @@
 import type { PdfRecognitionResult } from '../../../shared/receipt-browser/recognition/pdf.ts';
 import type { RecognitionModels, RecognitionResult, RecognizeOptions, Stage } from '../../../shared/receipt-browser/recognition/client.ts';
 import type { DownloadProgress, LoadedModels, ModelStatus } from '../../../shared/receipt-browser/models/model-store.ts';
+import type { CropQuad } from '../../../shared/receipt-core/preprocess/perspective.ts';
 import type { ReceiptDraft } from '../../../shared/receipt-core/types.ts';
 
 /** Where reading is; image stages come from the recognition worker. */
@@ -24,6 +25,8 @@ export interface ReadDeps {
 
 export interface ReadOptions {
   signal?: AbortSignal;
+  /** The user's crop corners for an image (VR-03); a PDF ignores them. */
+  crop?: CropQuad;
   /** Phase and 0–1 progress within it. */
   onProgress?: (phase: ReadPhase, fraction: number) => void;
 }
@@ -51,7 +54,7 @@ export class ModelsUnavailableError extends Error {
 }
 
 export async function readReceipt(file: File, deps: ReadDeps, options: ReadOptions = {}): Promise<ReadResult> {
-  const { signal, onProgress } = options;
+  const { signal, onProgress, crop } = options;
   signal?.throwIfAborted();
   if (deps.isPdf(file)) {
     onProgress?.('pdf', 0);
@@ -90,6 +93,6 @@ export async function readReceipt(file: File, deps: ReadDeps, options: ReadOptio
   timings.modelReadMs = performance.now() - readStarted;
   signal?.throwIfAborted();
 
-  const result = await deps.recognizeReceipt(file, models, { signal, onProgress });
+  const result = await deps.recognizeReceipt(file, models, { signal, onProgress, ...(crop === undefined ? {} : { crop }) });
   return { draft: result.draft, source: 'image', timings: { ...timings, ...result.timings }, modelsDownloaded };
 }

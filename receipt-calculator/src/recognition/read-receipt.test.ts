@@ -109,6 +109,14 @@ describe('readReceipt (VR-01, VR-02, VR-19)', () => {
     await readReceipt(IMAGE, deps, { signal: controller.signal });
     expect(recognizeReceipt).toHaveBeenCalledWith(IMAGE, expect.anything(), expect.objectContaining({ signal: controller.signal }));
   });
+
+  it('passes the crop corners to the recognition (VR-03)', async () => {
+    const recognizeReceipt = vi.fn(async () => ({ draft: DRAFT, timings: {} }) as never);
+    const { deps } = fakes(true, { recognizeReceipt });
+    const crop = [{ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }] as const;
+    await readReceipt(IMAGE, deps, { crop });
+    expect(recognizeReceipt).toHaveBeenCalledWith(IMAGE, expect.anything(), expect.objectContaining({ crop }));
+  });
 });
 
 describe('progress texts', () => {

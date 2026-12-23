@@ -6,7 +6,8 @@
  */
 import type { OcrEngine } from '../../receipt-core/engines/engine.ts';
 import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../receipt-core/engines/paddle-ocr.ts';
-import type { RasterImage } from '../../receipt-core/preprocess/image.ts';
+import { applyOrientation, type RasterImage } from '../../receipt-core/preprocess/image.ts';
+import { cropToQuad, type CropQuad } from '../../receipt-core/preprocess/perspective.ts';
 import { DEFAULT_PREPARE_OPTIONS, prepareImage, type PrepareOptions } from '../../receipt-core/preprocess/prepare.ts';
 import { draftFromBoxes } from '../../receipt-core/parser/recognize.ts';
 import type { RecognitionResult, RecognitionSettings, Stage, StageTimings } from './protocol.ts';
@@ -69,23 +70,28 @@ export interface PipelineHooks {
 }
 
 /**
- * Runs an already decoded image (upright, `orientation` still to apply) through
- * preparation, model loading, recognition and parsing. `clock` has the decode time ended.
- * The engine is released before returning, also on failure.
+ * The image recognition sees: upright (`orientation` still to apply), cropped to the
+ * user's corners with the perspective corrected (VR-03; `crop` null = the whole image),
+ * downscaled and enhanced. The crop goes straight to the recognition size, so the
+ * full-size image is not copied again.
  */
-export async function recognizeRaster(
-  decoded: RasterImage,
-  orientation: number,
+export function prepareInput(decoded: RasterImage, orientation: number, prepare: PrepareOptions, crop: CropQuad | null): RasterImage {
+  if (crop === null) return prepareImage(decoded, orientation, prepare);
+  return prepareImage(cropToQuad(applyOrientation(decoded, orientation), crop, prepare), 1, prepare);
+}
+
+/**
+ * Runs a prepared image through model loading, recognition and parsing. `clock` has
+ * decoding and preparation ended. The engine is released before returning, also on failure.
+ */
+export async function recognizePrepared(
+  image: RasterImage,
   engine: OcrEngine,
   settings: ResolvedSettings,
   clock: StageClock,
   hooks: PipelineHooks,
 ): Promise<RecognitionResult> {
   try {
-    hooks.onProgress('prepare', 0);
-    const image = prepareImage(decoded, orientation, settings.prepare);
-    clock.end('prepare');
-
     await engine.load({ onProgress: (p) => hooks.onProgress('load', p.fraction) });
     clock.end('load');
 

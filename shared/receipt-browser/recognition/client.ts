@@ -3,6 +3,7 @@
  * terminates it when the run ends, fails or is cancelled (decision 0007), so the
  * WebAssembly memory of one run never carries over to the next.
  */
+import type { CropQuad } from '../../receipt-core/preprocess/perspective.ts';
 import {
   isWorkerResponse,
   type RecognitionModels,
@@ -21,6 +22,8 @@ export interface RecognizeOptions {
   signal?: AbortSignal;
   /** Overrides of the decision 0007 defaults (V6 uses the defaults). */
   settings?: RecognitionSettings;
+  /** The user's crop corners (VR-03); omitted = the whole image. */
+  crop?: CropQuad;
   /**
    * Stall watchdog: the worker is terminated and the run rejected when no message at all
    * arrives for this long (default DEFAULT_STALL_TIMEOUT_MS). Every message restarts it.
@@ -49,7 +52,7 @@ export class RecognitionError extends Error {}
  * The image is passed as a Blob (no copy of the file is made) and is not stored (TS-03).
  */
 export function recognizeReceipt(file: Blob, models: RecognitionModels, options: RecognizeOptions = {}): Promise<RecognitionResult> {
-  const { onProgress, signal, settings = {}, stallTimeoutMs = DEFAULT_STALL_TIMEOUT_MS } = options;
+  const { onProgress, signal, settings = {}, crop, stallTimeoutMs = DEFAULT_STALL_TIMEOUT_MS } = options;
   if (signal?.aborted) return Promise.reject(signal.reason);
 
   return new Promise<RecognitionResult>((resolve, reject) => {
@@ -102,7 +105,7 @@ export function recognizeReceipt(file: Blob, models: RecognitionModels, options:
       finish(() => reject(new RecognitionError('Recognition worker message could not be read.')));
     });
 
-    const request: RecognizeRequest = { type: 'recognize', image: file, models, settings };
+    const request: RecognizeRequest = { type: 'recognize', image: file, models, settings, ...(crop === undefined ? {} : { crop }) };
     try {
       worker.postMessage(request, [models.det, models.rec]);
     } catch (error) {

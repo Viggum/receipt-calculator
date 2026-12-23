@@ -79,6 +79,34 @@
       </div>
     </section>
 
+    <!-- Cropping before recognition (C4, VR-02, VR-03): always dark -->
+    <section id="view-crop" class="view view-crop" hidden>
+      <header class="crop-top">
+        <label role="button" class="crop-link" for="file">Vaihda kuva</label>
+        <h1>Rajaa kuitti</h1>
+        <button id="crop-cancel" type="button" class="crop-link crop-cancel">Peruuta</button>
+      </header>
+      <div id="crop-stage" class="crop-stage">
+        <p id="crop-loading" class="crop-loading">Avataan kuvaa…</p>
+        <div id="crop-frame" class="crop-frame" hidden>
+          <canvas id="crop-canvas" role="img" aria-label="Kuitin kuva ja rajauskulmat"></canvas>
+          <svg id="crop-overlay" class="crop-overlay" aria-hidden="true">
+            <path id="crop-shade" class="crop-shade" fill-rule="evenodd" />
+            <polygon id="crop-outline" class="crop-outline" />
+            <g id="crop-handles"></g>
+          </svg>
+        </div>
+      </div>
+      <p class="crop-hint">Vedä kulmat kuitin kulmiin. Vino kuva oikaistaan.</p>
+      <footer class="crop-actions">
+        <button id="crop-rotate" type="button" class="crop-rotate" aria-label="Käännä 90 astetta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4.5h-4.5" /></svg>
+          <span>Käännä</span>
+        </button>
+        <button id="crop-go" type="button" class="crop-go">Tunnista</button>
+      </footer>
+    </section>
+
     <!-- Reading (VR-04, VR-19) -->
     <section id="view-reading" class="view view-center" hidden>
       <div class="center-inner">
@@ -95,6 +123,7 @@
         <p id="error-text" class="error-text" role="alert"></p>
         <div class="button-stack">
           <button id="retry" type="button" class="primary">Yritä uudelleen</button>
+          <button id="error-crop" type="button" class="secondary">Rajaa kuva uudelleen</button>
           <label role="button" class="button secondary" for="file">Vaihda kuva</label>
           <button id="error-manual" type="button" class="secondary">Syötä tuotteet käsin</button>
           <button id="error-back" type="button" class="text-button">Alkuun</button>
@@ -245,6 +274,7 @@
     <div id="menu" class="menu" popover>
       <button id="share-all" type="button">Jaa kaikki kaikille tasan</button>
       <button id="clear-split" type="button">Tyhjennä jako</button>
+      <button id="recrop" type="button">Rajaa kuva uudelleen</button>
       <button id="toggle-receipt" type="button">Näytä kuitti</button>
       <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
     </div>

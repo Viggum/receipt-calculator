@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { EngineCallOptions, OcrEngine } from '../../receipt-core/engines/engine.ts';
 import { DEFAULT_PADDLE_OPTIONS } from '../../receipt-core/engines/paddle-ocr.ts';
 import { createRaster, type RasterImage } from '../../receipt-core/preprocess/image.ts';
+import type { CropQuad } from '../../receipt-core/preprocess/perspective.ts';
 import { DEFAULT_PREPARE_OPTIONS } from '../../receipt-core/preprocess/prepare.ts';
 import type { Quad, TextBox } from '../../receipt-core/types.ts';
-import { recognizeRaster, resolveSettings, StageClock } from './pipeline.ts';
+import { prepareInput, recognizePrepared, resolveSettings, StageClock } from './pipeline.ts';
 import type { Stage } from './protocol.ts';
 
 /** Clock that advances by the given steps (ms) on each reading. */
@@ -91,14 +92,41 @@ describe('StageClock', () => {
   });
 });
 
-describe('recognizeRaster', () => {
-  it('prepares, recognises and parses, reporting stages and timings', async () => {
+describe('prepareInput', () => {
+  const prepare = { ...DEFAULT_PREPARE_OPTIONS, minShortSide: 0 };
+  const quad = (...xy: number[]): CropQuad => [0, 2, 4, 6].map((i) => ({ x: xy[i]!, y: xy[i + 1]! })) as unknown as CropQuad;
+
+  it('without a crop is the plain preparation', () => {
+    const out = prepareInput(createRaster(40, 30), 6, prepare, null);
+    expect(out).toMatchObject({ width: 30, height: 40 });
+  });
+
+  it('applies the orientation before the crop, so the corners refer to the upright image', () => {
+    // Upright the image is 30 × 40; the left half of it is 15 × 40.
+    const out = prepareInput(createRaster(40, 30), 6, prepare, quad(0, 0, 0.5, 0, 0.5, 1, 0, 1));
+    expect(out).toMatchObject({ width: 15, height: 40 });
+  });
+
+  it('turns by the crop corners', () => {
+    const out = prepareInput(createRaster(40, 30), 1, prepare, quad(0, 1, 0, 0, 1, 0, 1, 1));
+    expect(out).toMatchObject({ width: 30, height: 40 });
+  });
+
+  it('downscales a cropped photo to the recognition size', () => {
+    const out = prepareInput(createRaster(4000, 3000), 1, DEFAULT_PREPARE_OPTIONS, quad(0.1, 0.1, 0.9, 0.1, 0.9, 0.9, 0.1, 0.9));
+    expect(Math.max(out.width, out.height)).toBe(DEFAULT_PREPARE_OPTIONS.maxSide);
+  });
+});
+
+describe('recognizePrepared', () => {
+  it('recognises and parses, reporting stages and timings', async () => {
     const seen: RasterImage[] = [];
     const engine = fakeEngine({ seen });
     const progress: Stage[] = [];
     const clock = new StageClock(steppingClock([1, 2, 3, 4, 5, 6, 7, 8]));
     clock.end('decode');
-    const result = await recognizeRaster(createRaster(40, 30), 1, engine, resolveSettings({ prepare: { minShortSide: 0 } }), clock, {
+    clock.end('prepare');
+    const result = await recognizePrepared(createRaster(40, 30), engine, resolveSettings(), clock, {
       onProgress: (stage) => progress.push(stage),
       wasmMemoryBytes: () => 2048,
     });
@@ -111,23 +139,18 @@ describe('recognizeRaster', () => {
     expect(result.imageSize).toEqual({ width: 40, height: 30 });
     expect(seen[0]?.width).toBe(40);
     expect(result.wasmMemoryBytes).toBe(2048);
-    expect(new Set(progress)).toEqual(new Set(['prepare', 'load', 'detect', 'recognize', 'parse']));
+    expect(new Set(progress)).toEqual(new Set(['load', 'detect', 'recognize', 'parse']));
     const t = result.timings;
     expect(t.decodeMs + t.prepareMs + t.loadMs + t.detectMs + t.recognizeMs + t.parseMs).toBe(t.totalMs);
+    expect(t.prepareMs).toBeGreaterThan(0);
     expect(t.detectMs).toBeGreaterThan(0);
     expect(t.recognizeMs).toBeGreaterThan(0);
     expect(engine.released).toBe(1);
   });
 
-  it('applies the orientation still to apply before recognition', async () => {
-    const seen: RasterImage[] = [];
-    await recognizeRaster(createRaster(40, 30), 6, fakeEngine({ seen }), resolveSettings({ prepare: { minShortSide: 0 } }), new StageClock(() => 0), noHooks);
-    expect(seen[0]).toMatchObject({ width: 30, height: 40 });
-  });
-
   it('releases the engine when recognition fails', async () => {
     const engine = fakeEngine({ fail: true });
-    await expect(recognizeRaster(createRaster(8, 8), 1, engine, resolveSettings(), new StageClock(() => 0), noHooks)).rejects.toThrow('engine failed');
+    await expect(recognizePrepared(createRaster(8, 8), engine, resolveSettings(), new StageClock(() => 0), noHooks)).rejects.toThrow('engine failed');
     expect(engine.released).toBe(1);
   });
 });
