@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { calculationFromDraft } from '../state/calculation.ts';
+import { calculationFromDraft } from '../v1/calculation.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
 import { emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';

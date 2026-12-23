@@ -23,10 +23,10 @@ import {
   type Calculation,
   type CalcRow,
   type Share,
-} from '../state/calculation.ts';
+} from '../v1/calculation.ts';
 import { canUndo, commit, startHistory, undo, type History } from '../state/history.ts';
-import { rowIssues, summarize } from '../state/summary.ts';
-import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
+import { rowIssues, summarize } from '../v1/summary.ts';
+import { clearCalculation, saveCalculation } from '../v1/calculation-store.ts';
 import { byId, element } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
 import { groupLine, issueCountText, issueText, resultView, rowDetail, rowName, summaryView } from './result-texts.ts';
@@ -112,7 +112,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     receiptZoom: byId<HTMLButtonElement>('receipt-zoom'),
   };
 
-  let history: History | null = null;
+  let history: History<Calculation> | null = null;
   let saved = true;
   /** The calculation shown is the one in storage (false for a receipt typed by hand until its first change). */
   let stored = false;

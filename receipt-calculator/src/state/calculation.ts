@@ -1,6 +1,7 @@
 /**
- * The calculation being worked on (APP_IMPLEMENTATION_PLAN C3): the recognised receipt
- * as a draft the user checks and corrects, plus each row's split choice. Plain data,
+ * The calculation being worked on (APP_IMPLEMENTATION_PLAN C3, version 2): the
+ * recognised receipt as a draft the user checks and corrects, the people in the
+ * calculation and the people chosen for each row (VR-09–VR-12). Plain data,
  * changed only by the pure functions below; each returns a new calculation and leaves
  * the old one untouched (so undo can keep it).
  *
@@ -9,10 +10,7 @@
  * koskaan muuteta automaattisesti"). Invalid input throws RangeError; the UI validates
  * fields before calling.
  */
-import type { Share } from '../../../shared/receipt-core/calc/split.ts';
 import type { QuantityUnit, ReceiptDraft, RowType } from '../../../shared/receipt-core/types.ts';
-
-export type { Share } from '../../../shared/receipt-core/calc/split.ts';
 
 /** Where the rows came from. */
 export type CalculationSource = 'image' | 'pdf' | 'manual';
@@ -37,7 +35,17 @@ export interface CalcRow {
   checked: boolean;
   /** Added by the user, not recognised. */
   added: boolean;
-  share: Share;
+  /** Ids of the people the row is chosen for, in the order of the people list; empty = unassigned (VR-09a). */
+  people: string[];
+}
+
+export interface Person {
+  /** Stable id within the calculation. */
+  id: string;
+  /** Trimmed, 1–MAX_PERSON_NAME_LENGTH characters, unique in the calculation ignoring case (VR-09). */
+  name: string;
+  /** Index into the person colours (C4), 0 … PERSON_COLORS − 1; kept when others are removed. */
+  color: number;
 }
 
 export interface CalcGroupDiscount {
@@ -61,7 +69,9 @@ export interface Calculation {
   printedTotalCents: number | null;
   /** Receipt-level warning codes from recognition (validate/flags.ts). */
   warnings: string[];
-  /** Next number for row and group ids. */
+  /** The people, at least one; the first pays the extra cents (A5). Names are kept only with the calculation. */
+  people: Person[];
+  /** Next number for row, group and person ids. */
   nextId: number;
 }
 
@@ -75,15 +85,26 @@ export const MAX_NAME_LENGTH = 200;
 export const MAX_ABS_CENTS = 100_000_000;
 /** Keeps quantity × unit price (in thousandths) within safe integers. */
 export const MAX_QUANTITY = 10_000;
-
-const SHARES: readonly Share[] = ['full', 'half', 'none'];
+/** At most 20 people in a calculation (user's decision 23.12.2026, VR-09). */
+export const MAX_PEOPLE = 20;
+/** A person's name is at most 30 characters (user's decision 23.12.2026, VR-09). */
+export const MAX_PERSON_NAME_LENGTH = 30;
+/** Number of person colours (C4: green, blue, violet, rose, teal, slate). */
+export const PERSON_COLORS = 6;
+/** The calculation starts with this person (VR-09). */
+export const FIRST_PERSON_NAME = 'Minä';
+/**
+ * Ids are made from nextId, one per added row, group or person. A technical bound far
+ * above any real use keeps them safe integers (a stored nextId above it is refused).
+ */
+export const MAX_NEXT_ID = 2 ** 31;
 
 function checkCents(value: number, field: string): void {
   if (!Number.isSafeInteger(value) || Math.abs(value) > MAX_ABS_CENTS) throw new RangeError(`${field} must be whole cents within ±${MAX_ABS_CENTS}`);
 }
 
 /** Checks a row's invariants; throws RangeError. */
-export function checkRow(row: Omit<CalcRow, 'id' | 'recognitionFlags' | 'checked' | 'added' | 'share'>): void {
+export function checkRow(row: Omit<CalcRow, 'id' | 'recognitionFlags' | 'checked' | 'added' | 'people'>): void {
   if (row.type !== 'item' && row.type !== 'bottle-return') throw new RangeError('type is invalid');
   if (typeof row.name !== 'string' || row.name.length > MAX_NAME_LENGTH) throw new RangeError('name is invalid');
   if (row.quantity !== null && !(Number.isFinite(row.quantity) && row.quantity > 0 && row.quantity <= MAX_QUANTITY)) {
@@ -113,15 +134,27 @@ function rowById(calc: Calculation, id: string): CalcRow {
   return row;
 }
 
-/** Group discounts may only hold item rows that still exist; empty groups are dropped. */
+/**
+ * Group discounts may only hold item rows that still exist, each row once and in at most
+ * one group (A5; the first group keeps it); empty groups are dropped. The stored form is
+ * checked by the same rules (calculation-store.ts).
+ */
 function cleanGroups(rows: readonly CalcRow[], groups: readonly CalcGroupDiscount[]): CalcGroupDiscount[] {
   const items = new Set(rows.filter((r) => r.type === 'item').map((r) => r.id));
+  const grouped = new Set<string>();
   return groups
-    .map((g) => ({ ...g, rowIds: g.rowIds.filter((id) => items.has(id)) }))
+    .map((g) => ({
+      ...g,
+      rowIds: g.rowIds.filter((id) => {
+        if (!items.has(id) || grouped.has(id)) return false;
+        grouped.add(id);
+        return true;
+      }),
+    }))
     .filter((g) => g.rowIds.length > 0);
 }
 
-/** A new calculation from the recognised draft (all rows Kokonaan, VR-09). */
+/** A new calculation from the recognised draft: one person "Minä", every row unassigned (VR-09, VR-09a). */
 export function calculationFromDraft(draft: ReceiptDraft, source: CalculationSource, now: Date = new Date()): Calculation {
   let nextId = 1;
   const rows: CalcRow[] = draft.rows.map((r) => {
@@ -138,7 +171,7 @@ export function calculationFromDraft(draft: ReceiptDraft, source: CalculationSou
       recognitionFlags: [...r.flags],
       checked: false,
       added: false,
-      share: 'full',
+      people: [],
     };
     checkRow(row);
     return row;
@@ -159,11 +192,12 @@ export function calculationFromDraft(draft: ReceiptDraft, source: CalculationSou
     printedTotalCents: draft.printedTotalCents,
     // The recognised total difference goes stale as soon as rows are corrected; the views use summarize().
     warnings: draft.warnings.filter((w) => !w.startsWith('total-difference')),
-    nextId,
+    people: [{ id: `p${nextId}`, name: FIRST_PERSON_NAME, color: 0 }],
+    nextId: nextId + 1,
   };
 }
 
-/** An empty calculation for entering rows by hand. */
+/** An empty calculation for entering rows by hand, with one person "Minä". */
 export function emptyCalculation(now: Date = new Date()): Calculation {
   return {
     createdAt: now.toISOString(),
@@ -174,7 +208,8 @@ export function emptyCalculation(now: Date = new Date()): Calculation {
     purchaseDiscountCents: 0,
     printedTotalCents: null,
     warnings: [],
-    nextId: 1,
+    people: [{ id: 'p1', name: FIRST_PERSON_NAME, color: 0 }],
+    nextId: 2,
   };
 }
 
@@ -211,7 +246,7 @@ export interface NewRow {
   depositCents?: number;
 }
 
-/** Adds a row by hand (VR-07), after the row `afterId` or at the end. Returns the calculation and the new row's id. */
+/** Adds a row by hand (VR-07), unassigned, after the row `afterId` or at the end. Returns the calculation and the new row's id. */
 export function addRow(calc: Calculation, fields: NewRow, afterId?: string): { calc: Calculation; id: string } {
   const row: CalcRow = {
     id: `r${calc.nextId}`,
@@ -226,7 +261,7 @@ export function addRow(calc: Calculation, fields: NewRow, afterId?: string): { c
     recognitionFlags: [],
     checked: true,
     added: true,
-    share: 'full',
+    people: [],
   };
   checkRow(row);
   const rows = [...calc.rows];
@@ -264,22 +299,94 @@ export function setPrintedTotal(calc: Calculation, cents: number | null): Calcul
   return { ...calc, printedTotalCents: cents };
 }
 
-/** Split choice of one row (VR-09). */
-export function setShare(calc: Calculation, id: string, share: Share): Calculation {
-  if (!SHARES.includes(share)) throw new RangeError('share is invalid');
-  rowById(calc, id);
-  return { ...calc, rows: calc.rows.map((r) => (r.id === id ? { ...r, share } : r)) };
+function personById(calc: Calculation, id: string): Person {
+  const person = calc.people.find((p) => p.id === id);
+  if (!person) throw new RangeError(`no person ${id}`);
+  return person;
 }
 
-/** Kaikki kokonaan / Kaikki puoliksi (VR-10). */
-export function setAllShares(calc: Calculation, share: Share): Calculation {
-  if (!SHARES.includes(share)) throw new RangeError('share is invalid');
-  // Nothing to change gives the same object, so it is no undo step and no save (S4 review).
-  if (calc.rows.every((r) => r.share === share)) return calc;
-  return { ...calc, rows: calc.rows.map((r) => ({ ...r, share })) };
+/** Names are compared trimmed and ignoring case; both are already in Unicode NFC (checkPersonName). */
+const nameKey = (name: string): string => name.trim().toLocaleLowerCase('fi');
+
+/** The trimmed name in Unicode NFC (a decomposed "ä" becomes "ä"); throws RangeError when it is empty, too long or already used by another person (VR-09). */
+export function checkPersonName(people: readonly Person[], name: string, exceptId?: string): string {
+  if (typeof name !== 'string') throw new RangeError('name is invalid');
+  const trimmed = name.trim().normalize('NFC');
+  if (trimmed === '') throw new RangeError('name is empty');
+  if ([...trimmed].length > MAX_PERSON_NAME_LENGTH) throw new RangeError(`name is longer than ${MAX_PERSON_NAME_LENGTH} characters`);
+  const key = nameKey(trimmed);
+  if (people.some((p) => p.id !== exceptId && nameKey(p.name) === key)) throw new RangeError('name is already in use');
+  return trimmed;
 }
 
-/** Palauta valinnat: only the split choices go back to Kokonaan; corrections and added rows stay (VR-11). */
-export function resetShares(calc: Calculation): Calculation {
-  return setAllShares(calc, 'full');
+/** Adds a person at the end of the list (VR-09). Returns the calculation and the new person's id. */
+export function addPerson(calc: Calculation, name: string): { calc: Calculation; id: string } {
+  if (calc.people.length >= MAX_PEOPLE) throw new RangeError(`at most ${MAX_PEOPLE} people`);
+  const trimmed = checkPersonName(calc.people, name);
+  // The first colour nobody has; when all are taken they repeat in turn.
+  const used = new Set(calc.people.map((p) => p.color));
+  const free = Array.from({ length: PERSON_COLORS }, (_, i) => i).find((i) => !used.has(i));
+  const person: Person = { id: `p${calc.nextId}`, name: trimmed, color: free ?? calc.people.length % PERSON_COLORS };
+  return { calc: { ...calc, people: [...calc.people, person], nextId: calc.nextId + 1 }, id: person.id };
+}
+
+/** Renames a person (VR-09); the same name again changes nothing. */
+export function renamePerson(calc: Calculation, id: string, name: string): Calculation {
+  const person = personById(calc, id);
+  const trimmed = checkPersonName(calc.people, name, id);
+  if (trimmed === person.name) return calc;
+  return { ...calc, people: calc.people.map((p) => (p.id === id ? { ...p, name: trimmed } : p)) };
+}
+
+/** Removes a person and takes them off their rows (VR-09, VR-12); at least one person stays. */
+export function removePerson(calc: Calculation, id: string): Calculation {
+  personById(calc, id);
+  if (calc.people.length <= 1) throw new RangeError('at least one person must stay');
+  return {
+    ...calc,
+    people: calc.people.filter((p) => p.id !== id),
+    rows: calc.rows.map((r) => (r.people.includes(id) ? { ...r, people: r.people.filter((p) => p !== id) } : r)),
+  };
+}
+
+/** The given people in the order of the people list; throws for an unknown or repeated id. */
+function orderedPeople(calc: Calculation, ids: readonly string[]): string[] {
+  const wanted = new Set(ids);
+  if (wanted.size !== ids.length) throw new RangeError('a person is chosen twice');
+  for (const id of wanted) personById(calc, id);
+  return calc.people.filter((p) => wanted.has(p.id)).map((p) => p.id);
+}
+
+const samePeople = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
+
+/** Chooses the people for a row (VR-09a); the row is shared equally among them, none = unassigned. */
+export function setRowPeople(calc: Calculation, rowId: string, personIds: readonly string[]): Calculation {
+  const row = rowById(calc, rowId);
+  const people = orderedPeople(calc, personIds);
+  // Nothing to change gives the same object, so it is no undo step and no save.
+  if (samePeople(row.people, people)) return calc;
+  return { ...calc, rows: calc.rows.map((r) => (r.id === rowId ? { ...r, people } : r)) };
+}
+
+/** Chooses or unchooses one person for a row: a tap in the selection mode or the row's Kenelle choice (VR-09a). */
+export function togglePersonOnRow(calc: Calculation, rowId: string, personId: string): Calculation {
+  const row = rowById(calc, rowId);
+  personById(calc, personId);
+  const people = row.people.includes(personId) ? row.people.filter((p) => p !== personId) : [...row.people, personId];
+  return setRowPeople(calc, rowId, people);
+}
+
+function setEveryRow(calc: Calculation, people: string[]): Calculation {
+  if (calc.rows.every((r) => samePeople(r.people, people))) return calc;
+  return { ...calc, rows: calc.rows.map((r) => ({ ...r, people: [...people] })) };
+}
+
+/** Jaa kaikki kaikille tasan: every row for every person (VR-10). Only the split changes (VR-11). */
+export function shareAllWithEveryone(calc: Calculation): Calculation {
+  return setEveryRow(calc, calc.people.map((p) => p.id));
+}
+
+/** Tyhjennä jako: every row unassigned (VR-10). Only the split changes (VR-11). */
+export function clearSplit(calc: Calculation): Calculation {
+  return setEveryRow(calc, []);
 }

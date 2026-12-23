@@ -62,8 +62,8 @@ export interface PeopleSplitResult {
  * Splits a receipt among the people chosen for each row (A5).
  *
  * Throws RangeError for invalid input:
- * - a person count that is not a positive safe integer (there is no upper limit;
- *   TODO(decision): a huge count allocates a huge array before any error)
+ * - a person count that is not a positive safe integer (no upper limit here: the
+ *   caller limits it, the app to 20 people, VR-09)
  * - a row person index that is not an integer in [0, personCount), or appears twice on a row
  * - everything valueRows rejects (amounts, row kinds, discounts)
  * - a result outside the safe integer range.

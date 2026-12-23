@@ -1,9 +1,10 @@
 /**
- * Everything the views show that is derived from the calculation: the friend's share
- * (always from the A5 calculation core, never computed here), the difference to the
- * printed total and which rows still need checking (VR-08, VR-13, VR-14).
+ * Everything the views show that is derived from the calculation: each person's share
+ * and the unassigned rows (always from the A5 calculation core, never computed here),
+ * the difference to the printed total and which rows still need checking (VR-08,
+ * VR-13, VR-14).
  */
-import { splitReceipt, type SplitResult } from '../../../shared/receipt-core/calc/split.ts';
+import { splitAmongPeople, type PeopleSplitResult } from '../../../shared/receipt-core/calc/split-people.ts';
 import { hasQuantityMismatch } from '../../../shared/receipt-core/validate/validate-draft.ts';
 import type { Calculation, CalcRow } from './calculation.ts';
 
@@ -32,24 +33,42 @@ export function rowIssues(row: CalcRow): RowIssue[] {
  */
 export type SplitProblem = 'purchase-discount' | 'group-discount' | 'rows';
 
+export interface PersonSummary {
+  personId: string;
+  /** What the person pays; negative means they get money back (A5). */
+  cents: number;
+  /** Rows chosen for the person (the person row shows it, C4). */
+  rowCount: number;
+}
+
 export interface CalculationSummary {
   /** T: rows + group discounts + D (A5). */
   totalCents: number;
   printedTotalCents: number | null;
   /** T − printed total; null when the printed total is not known. */
   differenceCents: number | null;
-  /** The split; null when the rows cannot be split (see splitProblem). */
-  split: SplitResult | null;
+  /** Each person's share in the order of the people list; null when the rows cannot be split (see splitProblem). */
+  people: PersonSummary[] | null;
+  /** ⌊U⌋: the Jakamatta row; null when the rows cannot be split. */
+  unassignedCents: number | null;
+  /** Rows chosen for nobody (VR-13: Jakamatta shows the count, only when there are some). */
+  unassignedRowCount: number;
   splitProblem: SplitProblem | null;
   /** Rows that have at least one issue. */
   rowsWithIssues: number;
 }
 
-function trySplit(calc: Calculation, withGroups: boolean, withPurchaseDiscount: boolean): SplitResult | null {
+function trySplit(calc: Calculation, withGroups: boolean, withPurchaseDiscount: boolean): PeopleSplitResult | null {
   const index = new Map(calc.rows.map((row, i) => [row.id, i]));
+  const personIndex = new Map(calc.people.map((person, i) => [person.id, i]));
   try {
-    return splitReceipt({
-      rows: calc.rows.map((row) => ({ kind: row.type, amountCents: row.totalCents, share: row.share })),
+    return splitAmongPeople({
+      personCount: calc.people.length,
+      rows: calc.rows.map((row) => ({
+        kind: row.type,
+        amountCents: row.totalCents,
+        people: row.people.map((id) => personIndex.get(id)!),
+      })),
       groupDiscounts: withGroups
         ? calc.groupDiscounts.map((g) => ({ rowIndexes: g.rowIds.map((id) => index.get(id)!), discountCents: g.discountCents }))
         : [],
@@ -79,7 +98,16 @@ export function summarize(calc: Calculation): CalculationSummary {
     totalCents,
     printedTotalCents: calc.printedTotalCents,
     differenceCents: calc.printedTotalCents === null ? null : totalCents - calc.printedTotalCents,
-    split,
+    people:
+      split === null
+        ? null
+        : calc.people.map((person, i) => ({
+            personId: person.id,
+            cents: split.sharesCents[i]!,
+            rowCount: calc.rows.filter((row) => row.people.includes(person.id)).length,
+          })),
+    unassignedCents: split?.unassignedCents ?? null,
+    unassignedRowCount: calc.rows.filter((row) => row.people.length === 0).length,
     splitProblem,
     rowsWithIssues: calc.rows.filter((row) => rowIssues(row).length > 0).length,
   };

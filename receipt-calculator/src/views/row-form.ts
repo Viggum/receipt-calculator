@@ -7,7 +7,7 @@
 import { formatCents } from '../../../shared/ui/format.ts';
 import { extendedCents, hasQuantityMismatch } from '../../../shared/receipt-core/validate/validate-draft.ts';
 import type { RowType } from '../../../shared/receipt-core/types.ts';
-import { MAX_NAME_LENGTH, type CalcRow, type NewRow } from '../state/calculation.ts';
+import { MAX_NAME_LENGTH, type CalcRow, type NewRow } from '../v1/calculation.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
 
 export interface RowFormValues {

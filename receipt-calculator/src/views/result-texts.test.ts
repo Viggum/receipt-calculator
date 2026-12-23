@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addRow, calculationFromDraft, emptyCalculation, markRowChecked, setPurchaseDiscount, setShare, type Calculation, type Share } from '../state/calculation.ts';
-import { summarize } from '../state/summary.ts';
+import { addRow, calculationFromDraft, emptyCalculation, markRowChecked, setPurchaseDiscount, setShare, type Calculation, type Share } from '../v1/calculation.ts';
+import { summarize } from '../v1/summary.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
 import { groupLine, issueCountText, issueText, resultView, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
 

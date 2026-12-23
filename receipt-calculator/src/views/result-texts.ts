@@ -3,8 +3,8 @@
  * tested in Node. Amounts come from the state and are only formatted here (A5).
  */
 import { formatCents, formatQuantity } from '../../../shared/ui/format.ts';
-import type { Calculation, CalcRow } from '../state/calculation.ts';
-import { rowIssues, type CalculationSummary, type RowIssue } from '../state/summary.ts';
+import type { Calculation, CalcRow } from '../v1/calculation.ts';
+import { rowIssues, type CalculationSummary, type RowIssue } from '../v1/summary.ts';
 
 const ISSUE_TEXTS: Record<RowIssue, string> = {
   unchecked: 'tunnistus epävarma',

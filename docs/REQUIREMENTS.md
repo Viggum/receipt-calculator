@@ -63,7 +63,7 @@ Käyttö etenee neljässä vaiheessa: kuitti sisään ja rajaus, tiedot tarkiste
 | VR-06 | Korjaus | Tuotteen nimeä, määrää, painoa ja hintaa voi muokata tuotteen omassa alasvetovalikossa samalla sivulla, samoin koko ostoksen alennusta ja usean rivin yhteisiä alennuksia. |
 | VR-07 | Korjaus | Virheellisiä rivejä voi poistaa ja puuttuvia tuotteita lisätä käsin. |
 | VR-08 | Korjaus | Epävarmat rivit ja summien erotus näytetään selvästi. |
-| VR-09 | Jako | Kaikki henkilöt ovat nimettyjä ja tasavertaisia; erityistä käyttäjä- tai maksajahenkilöä ei ole. Laskelma alkaa henkilöllä "Minä". Henkilön voi lisätä, nimetä uudelleen ja poistaa; vähintään yksi henkilö jää. Samaa nimeä ei voi olla kahdesti. |
+| VR-09 | Jako | Kaikki henkilöt ovat nimettyjä ja tasavertaisia; erityistä käyttäjä- tai maksajahenkilöä ei ole. Laskelma alkaa henkilöllä "Minä". Henkilön voi lisätä, nimetä uudelleen ja poistaa; vähintään yksi ja enintään 20 henkilöä. Nimi on 1–30 merkkiä, eikä samaa nimeä voi olla kahdesti (kirjainkoosta riippumatta). |
 | VR-09a | Jako | Henkilön napautus avaa valintatilan, jossa napautetaan hänen tuotteensa. Tuotteen alasvetovalikossa voi valita samat henkilöt. Tuote jaetaan valittujen kesken tasan. Tuote, jota ei ole valittu kenellekään, ei kuulu kenellekään: se näytetään yhteenvedossa omana Jakamatta-rivinään. |
 | VR-10 | Jako | Pikatoiminnot: Jaa kaikki kaikille tasan, Tyhjennä jako, Tyhjennä laskelma. |
 | VR-11 | Jako | Pikatoiminnot muuttavat vain jakoa; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
@@ -255,4 +255,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 23.12.2026 | U0 hyväksytty (päätös 0013, tarkennukset): ei erityistä käyttäjä- eikä maksajahenkilöä; laskelma alkaa henkilöllä "Minä"; ylimääräiset sentit listan ensimmäiselle; jakamattomat omana rivinään; A1, A3, VR-09, VR-09a, VR-13, VR-14 ja A5 päivitetty | Käyttäjä |
 | 23.12.2026 | Versio 2 (päätös 0013): A1 ja A2 useampi henkilö ja tasajako, A4 VR-02, VR-03, VR-06, VR-09–VR-14 ja VR-16 (rajaus ennen tunnistusta, henkilöt ja valintatila, yhteenveto samalla sivulla), A5 yleistetty usealle henkilölle. A3:n ulkoasu päivitetään U0:n mallin hyväksynnän jälkeen. | Käyttäjä |
 | 23.12.2026 | A5: usean hengen esimerkit lisätty (U1); sääntöihin ei muutoksia | Käyttäjä |
+| 23.12.2026 | VR-09: enintään 20 henkilöä, nimi 1–30 merkkiä, nimien vertailu kirjainkoosta riippumatta (U2) | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

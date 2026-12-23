@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addPerson,
   addRow,
   calculationFromDraft,
+  clearSplit,
   deleteGroupDiscount,
   deleteRow,
   emptyCalculation,
   markRowChecked,
-  resetShares,
-  setAllShares,
+  MAX_PEOPLE,
+  MAX_PERSON_NAME_LENGTH,
+  PERSON_COLORS,
+  removePerson,
+  renamePerson,
   setGroupDiscount,
   setPrintedTotal,
   setPurchaseDiscount,
-  setShare,
+  setRowPeople,
+  shareAllWithEveryone,
+  togglePersonOnRow,
   updateRow,
 } from './calculation.ts';
 import { draft, draftRow } from './test-helpers.ts';
@@ -35,19 +42,20 @@ function sample() {
 }
 
 describe('calculationFromDraft', () => {
-  it('takes the rows as recognised, all Kokonaan, with stable ids and the recognition flags', () => {
+  it('takes the rows as recognised, all unassigned, with stable ids and the recognition flags', () => {
     const calc = sample();
     expect(calc.createdAt).toBe(NOW.toISOString());
-    expect(calc.rows.map((r) => [r.id, r.name, r.totalCents, r.share, r.checked])).toEqual([
-      ['r1', 'OMENAMEHU', 249, 'full', false],
-      ['r2', 'KAURAKEKSI', 180, 'full', false],
-      ['r3', 'NAPPULA', 150, 'full', false],
-      ['r4', 'PULLOPALAUTUS', -40, 'full', false],
+    expect(calc.rows.map((r) => [r.id, r.name, r.totalCents, r.people, r.checked])).toEqual([
+      ['r1', 'OMENAMEHU', 249, [], false],
+      ['r2', 'KAURAKEKSI', 180, [], false],
+      ['r3', 'NAPPULA', 150, [], false],
+      ['r4', 'PULLOPALAUTUS', -40, [], false],
     ]);
     expect(calc.rows[0]!.recognitionFlags).toEqual(['low-confidence']);
     expect(calc.groupDiscounts).toEqual([{ id: 'g5', rowIds: ['r1', 'r2'], discountCents: -29 }]);
     expect(calc.purchaseDiscountCents).toBe(-10);
-    expect(calc.nextId).toBe(6);
+    expect(calc.people).toEqual([{ id: 'p6', name: 'Minä', color: 0 }]);
+    expect(calc.nextId).toBe(7);
   });
 
   it('keeps no recognition internals (boxes, confidence)', () => {
@@ -59,6 +67,24 @@ describe('calculationFromDraft', () => {
   it('drops the recognised total difference, which goes stale once rows are corrected', () => {
     const calc = calculationFromDraft(draft([draftRow({ name: 'A', totalCents: 1 })], { warnings: ['total-difference:-5', 'total-not-found'] }), 'image');
     expect(calc.warnings).toEqual(['total-not-found']);
+  });
+
+  it('keeps each row in at most one group discount, once', () => {
+    const rows = [draftRow({ name: 'A', totalCents: 100 }), draftRow({ name: 'B', totalCents: 100 })];
+    const calc = calculationFromDraft(
+      draft(rows, {
+        groupDiscounts: [
+          { rowIndexes: [0, 0], discountCents: -10 },
+          { rowIndexes: [0, 1], discountCents: -20 },
+          { rowIndexes: [0], discountCents: -30 },
+        ],
+      }),
+      'image',
+    );
+    expect(calc.groupDiscounts.map((g) => [g.id, g.rowIds])).toEqual([
+      ['g3', ['r1']],
+      ['g4', ['r2']],
+    ]);
   });
 
   it('rejects impossible input from recognition', () => {
@@ -106,10 +132,10 @@ describe('editing (VR-06, VR-07)', () => {
 
   it('adds a row at the end or after a given row, with a new id', () => {
     const { calc, id } = addRow(sample(), { name: 'LISÄTTY', totalCents: 99 });
-    expect(id).toBe('r6');
-    expect(calc.rows.at(-1)).toMatchObject({ id: 'r6', name: 'LISÄTTY', totalCents: 99, added: true, checked: true, share: 'full' });
+    expect(id).toBe('r7');
+    expect(calc.rows.at(-1)).toMatchObject({ id: 'r7', name: 'LISÄTTY', totalCents: 99, added: true, checked: true, people: [] });
     const second = addRow(calc, { name: 'TOINEN', totalCents: 10 }, 'r1');
-    expect(second.calc.rows.map((r) => r.id)).toEqual(['r1', 'r7', 'r2', 'r3', 'r4', 'r6']);
+    expect(second.calc.rows.map((r) => r.id)).toEqual(['r1', 'r8', 'r2', 'r3', 'r4', 'r7']);
     expect(() => addRow(calc, { name: 'X', totalCents: 1 }, 'r99')).toThrow(RangeError);
   });
 
@@ -126,26 +152,146 @@ describe('editing (VR-06, VR-07)', () => {
   });
 });
 
-describe('split choices (VR-09–VR-11)', () => {
-  it('sets one, all, and resets only the choices, keeping corrections and added rows', () => {
-    let calc = updateRow(sample(), 'r2', { name: 'KORJATTU' });
+describe('people (VR-09)', () => {
+  it('starts with one person "Minä", the first colour', () => {
+    expect(sample().people).toEqual([{ id: 'p6', name: 'Minä', color: 0 }]);
+    expect(emptyCalculation().people).toEqual([{ id: 'p1', name: 'Minä', color: 0 }]);
+  });
+
+  it('adds people at the end with new ids and the next free colour', () => {
+    let calc = sample();
+    const mika = addPerson(calc, '  Mika ');
+    expect(mika.id).toBe('p7');
+    calc = addPerson(mika.calc, 'Jenna').calc;
+    expect(calc.people).toEqual([
+      { id: 'p6', name: 'Minä', color: 0 },
+      { id: 'p7', name: 'Mika', color: 1 },
+      { id: 'p8', name: 'Jenna', color: 2 },
+    ]);
+    expect(calc.nextId).toBe(9);
+    // A removed person's colour is free again; the others keep theirs.
+    calc = addPerson(removePerson(calc, 'p7'), 'Sami').calc;
+    expect(calc.people.map((p) => [p.name, p.color])).toEqual([
+      ['Minä', 0],
+      ['Jenna', 2],
+      ['Sami', 1],
+    ]);
+  });
+
+  it('repeats the colours in turn when all are taken', () => {
+    let calc = emptyCalculation();
+    for (let i = 1; i < PERSON_COLORS + 2; i++) calc = addPerson(calc, `H${i}`).calc;
+    expect(calc.people.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 5, 0, 1]);
+  });
+
+  it('rejects an empty, too long or already used name (case and spaces ignored)', () => {
+    const calc = addPerson(emptyCalculation(), 'Mika').calc;
+    expect(() => addPerson(calc, '   ')).toThrow(RangeError);
+    expect(() => addPerson(calc, 'x'.repeat(MAX_PERSON_NAME_LENGTH + 1))).toThrow(RangeError);
+    expect(addPerson(calc, 'ä'.repeat(MAX_PERSON_NAME_LENGTH)).calc.people).toHaveLength(3);
+    expect(() => addPerson(calc, ' MIKA')).toThrow(RangeError);
+    expect(() => addPerson(calc, 'minä')).toThrow(RangeError);
+    expect(() => addPerson(calc, 'Mina\u0308')).toThrow(RangeError); // decomposed "ä"
+  });
+
+  it('keeps names in Unicode NFC', () => {
+    const name = addPerson(emptyCalculation(), ' Jo\u0308rn ').calc.people[1]!.name;
+    expect(name).toBe('J\u00f6rn');
+    expect(name).toHaveLength(4);
+  });
+
+  it(`allows at most ${MAX_PEOPLE} people`, () => {
+    let calc = emptyCalculation();
+    for (let i = 1; i < MAX_PEOPLE; i++) calc = addPerson(calc, `H${i}`).calc;
+    expect(calc.people).toHaveLength(MAX_PEOPLE);
+    expect(() => addPerson(calc, 'Liikaa')).toThrow(RangeError);
+  });
+
+  it('renames a person; the same name changes nothing, another person\'s name is refused', () => {
+    let calc = addPerson(emptyCalculation(), 'Mika').calc;
+    calc = renamePerson(calc, 'p1', ' Vikke ');
+    expect(calc.people[0]!.name).toBe('Vikke');
+    expect(renamePerson(calc, 'p1', 'Vikke')).toBe(calc);
+    expect(renamePerson(calc, 'p2', 'MIKA').people[1]!.name).toBe('MIKA'); // own name in other case is fine
+    expect(() => renamePerson(calc, 'p2', 'vikke')).toThrow(RangeError);
+    expect(() => renamePerson(calc, 'p9', 'X')).toThrow(RangeError);
+  });
+
+  it('removes a person from the list and from their rows; the last person stays (VR-12)', () => {
+    let calc = addPerson(sample(), 'Mika').calc;
+    calc = setRowPeople(calc, 'r1', ['p6', 'p7']);
+    calc = setRowPeople(calc, 'r2', ['p7']);
+    const removed = removePerson(calc, 'p7');
+    expect(removed.people.map((p) => p.id)).toEqual(['p6']);
+    expect(removed.rows.map((r) => r.people)).toEqual([['p6'], [], [], []]);
+    expect(() => removePerson(removed, 'p6')).toThrow(RangeError);
+    expect(() => removePerson(calc, 'p9')).toThrow(RangeError);
+  });
+
+  it('removing the first makes the next one first', () => {
+    const calc = addPerson(emptyCalculation(), 'Mika').calc;
+    expect(removePerson(calc, 'p1').people.map((p) => p.name)).toEqual(['Mika']);
+  });
+});
+
+describe('choosing people for rows (VR-09a)', () => {
+  function three() {
+    let calc = addPerson(sample(), 'Mika').calc; // p7
+    calc = addPerson(calc, 'Jenna').calc; // p8
+    return calc;
+  }
+
+  it('sets the people of a row in the order of the people list', () => {
+    const calc = setRowPeople(three(), 'r1', ['p8', 'p6']);
+    expect(calc.rows[0]!.people).toEqual(['p6', 'p8']);
+    expect(setRowPeople(calc, 'r1', ['p6', 'p8'])).toBe(calc); // no change, same object
+    expect(setRowPeople(calc, 'r1', []).rows[0]!.people).toEqual([]);
+  });
+
+  it('rejects an unknown row or person and a person chosen twice', () => {
+    const calc = three();
+    expect(() => setRowPeople(calc, 'r9', ['p6'])).toThrow(RangeError);
+    expect(() => setRowPeople(calc, 'r1', ['p9'])).toThrow(RangeError);
+    expect(() => setRowPeople(calc, 'r1', ['p6', 'p6'])).toThrow(RangeError);
+    expect(() => togglePersonOnRow(calc, 'r1', 'p9')).toThrow(RangeError);
+  });
+
+  it('toggles one person on a row (selection mode and Kenelle)', () => {
+    let calc = togglePersonOnRow(three(), 'r2', 'p8');
+    calc = togglePersonOnRow(calc, 'r2', 'p6');
+    expect(calc.rows[1]!.people).toEqual(['p6', 'p8']);
+    calc = togglePersonOnRow(calc, 'r2', 'p8');
+    expect(calc.rows[1]!.people).toEqual(['p6']);
+  });
+
+  it('bottle returns are chosen like items', () => {
+    expect(togglePersonOnRow(three(), 'r4', 'p7').rows[3]!.people).toEqual(['p7']);
+  });
+});
+
+describe('quick actions (VR-10, VR-11)', () => {
+  it('share all with everyone and clear the split, keeping corrections and added rows', () => {
+    let calc = addPerson(sample(), 'Mika').calc;
+    calc = updateRow(calc, 'r2', { name: 'KORJATTU' });
     calc = addRow(calc, { name: 'LISÄTTY', totalCents: 99 }).calc;
-    calc = setShare(calc, 'r1', 'half');
-    expect(calc.rows.map((r) => r.share)).toEqual(['half', 'full', 'full', 'full', 'full']);
-    calc = setAllShares(calc, 'none');
-    expect(calc.rows.every((r) => r.share === 'none')).toBe(true);
-    const reset = resetShares(calc);
-    expect(reset.rows.every((r) => r.share === 'full')).toBe(true);
-    expect(reset.rows[1]!.name).toBe('KORJATTU');
-    expect(reset.rows.at(-1)!.name).toBe('LISÄTTY');
-    expect(() => setShare(calc, 'r1', 'third' as never)).toThrow(RangeError);
+    calc = setRowPeople(calc, 'r1', ['p7']);
+    const all = shareAllWithEveryone(calc);
+    expect(all.rows.every((r) => r.people.join() === 'p6,p7')).toBe(true);
+    expect(all.rows.map((r) => r.name)).toEqual(calc.rows.map((r) => r.name));
+    expect(all.rows.map((r) => r.totalCents)).toEqual(calc.rows.map((r) => r.totalCents));
+    expect(all.people).toBe(calc.people);
+    const cleared = clearSplit(all);
+    expect(cleared.rows.every((r) => r.people.length === 0)).toBe(true);
+    expect(cleared.rows[1]!.name).toBe('KORJATTU');
+    expect(cleared.rows.at(-1)!.name).toBe('LISÄTTY');
     // No change: the same object, so history and storage see nothing.
-    expect(setAllShares(reset, 'full')).toBe(reset);
+    expect(shareAllWithEveryone(all)).toBe(all);
+    expect(clearSplit(cleared)).toBe(cleared);
     const empty = emptyCalculation();
-    expect(resetShares(empty)).toBe(empty);
+    expect(clearSplit(empty)).toBe(empty);
   });
 });
 
 it('starts an empty calculation for manual entry', () => {
-  expect(emptyCalculation(NOW)).toMatchObject({ source: 'manual', rows: [], nextId: 1, createdAt: NOW.toISOString() });
+  expect(emptyCalculation(NOW)).toMatchObject({ source: 'manual', rows: [], nextId: 2, createdAt: NOW.toISOString() });
 });

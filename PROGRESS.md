@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U2 Laskelman tila ja tallennus** 🔄 (U1 hyväksytty 23.12.2026). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U3 Laskelmasivu** ⏳ (U2 hyväksytty 23.12.2026). Ensin päätös: kumotaanko Tyhjennä laskelma (Avoimet kysymykset). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -48,7 +48,7 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 | --- | --- | --- | --- |
 | U0 | Ulkoasumalli | ✅ | 23.12.2026 |
 | U1 | Laskentaydin usealle henkilölle | ✅ | 23.12.2026 |
-| U2 | Laskelman tila ja tallennus | 🔄 | – |
+| U2 | Laskelman tila ja tallennus | ✅ | 23.12.2026 |
 | U3 | Laskelmasivu | ⏳ | – |
 | U4 | Rajaus ennen tunnistusta | ⏳ | – |
 | U5 | Viimeistely ja lopputesti | ⏳ | – |
@@ -513,6 +513,17 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä eikä tärkeitä havaintoja; `splitReceipt`in käytös todettu samaksi (ainoa ero useamman virheen syötteen virheviestin järjestys), A5:n esimerkit laskettu käsin. Korjattu: viidennen esimerkin sanamuoto (kaksi henkeä), testin nimi, testi osuuden ylivuodolle, kun T on alueella, `valueRows` ei enää exportattu, henkilömäärän ylärajan puute kirjattu `TODO(decision)` (ks. Avoimet kysymykset). Muutoshistorian hyväksyjä päivitetään hyväksynnässä. — **T**
 - [x] Käyttäjän hyväksyntä 23.12.2026 (myös A5:n esimerkkitaulukko); muutoshistorian hyväksyjä päivitetty
 
+### U2 Laskelman tila ja tallennus
+
+- [x] Käyttäjän päätös 23.12.2026: enintään 20 henkilöä, nimi 1–30 merkkiä (VR-09 päivitetty)
+- [x] Toteutustapa: version 1 tila, yhteenveto ja tallennus siirretty kansioon `receipt-calculator/src/v1/`, jota nykyinen näkymä käyttää U3:een asti (sovellus toimii ennallaan); uusi tila suunnitelman C3 paikoilla `src/state/` ja `src/storage/`. U3 poistaa `src/v1/`:n. Kumoamishistoria (`history.ts`) yleistetty molemmille. — **T**
+- [x] Tila (`src/state/calculation.ts`): henkilöt (alussa "Minä", lisäys, nimen muutos, poisto, vähintään yksi, nimet uniikkeja kirjainkoosta riippumatta, väri pysyy), rivin henkilöt (valinta, yhden henkilön vaihto, tyhjä = jakamatta), pikatoiminnot Jaa kaikki kaikille tasan ja Tyhjennä jako (muuttavat vain jakoa, ei muutosta → sama olio). Tunnistetut ja lisätyt rivit alkavat jakamattomina (malli). — **T**
+- [x] Yhteenveto (`src/state/summary.ts`) U1:n `splitAmongPeople`illa: jokaisen osuus ja rivimäärä, Jakamatta (summa ja rivit), erotus, ongelman syy. — **T**
+- [x] Tallennusmuoto 2 (`src/storage/calculation-store.ts`): henkilöt ja rivien henkilöt tarkistetaan luettaessa; version 1 laskelma poistetaan muuntamatta. — **T**
+- [x] Testit: tila 25 (+ kumoaminen 4), yhteenveto 18 (A5:n kahden hengen esimerkit henkilöinä, mallin kuitti, usean hengen esimerkit, ominaisuudet 1–6 hengellä), tallennus 29. VR-09–VR-17 katettu (VR-13:n ja VR-14:n esitys on U3:a). Neljä tahallista virhettä (poisto ei poista riveiltä, nimet kirjainkoon mukaan, henkilöjärjestystä ei tarkisteta, viimeisen poisto sallittu) kaatoivat testejä. Koko sarja 691 läpi, tyyppitarkistus ja koonti onnistuvat. — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä eikä tärkeitä havaintoja; `src/v1/`-siirto todettu pelkiksi polkumuutoksiksi. Korjattu: ryhmäalennuksen rivi vain kerran ja yhdessä ryhmässä jo luonnoksesta (muuten tallennettu laskelma olisi hylätty), henkilöiden nimet Unicode NFC -muotoon (hajotettu "ä" = "ä"), tallennetun `nextId`:n tekninen yläraja 2³¹. Uusi ominaisuustesti: mikä tahansa tilafunktioilla tehty laskelma palautuu tallennuksesta samana (300 satunnaista muutossarjaa). Korjausten testit kaatuvat ilman korjauksia. Koko sarja 696 läpi, tyyppitarkistus ja koonti onnistuvat. — **T**
+- [x] Käyttäjän hyväksyntä 23.12.2026
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -540,13 +551,15 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 - [x] Dependabot alerts päällä (käyttäjä vahvistanut 3.12.2026)
 - [ ] Ensimmäiset 12–16 testikuittia, myös PDF-kuitteja, jos saatavilla
 - [ ] PR-07 ("uusi sovellus kopioimalla sovelluspohja") ei täyty: `counter`-pohja ja ohje poistettiin (päätös 0012). Käyttäjän päätös: muutetaanko vaatimus vai tehdäänkö pohja.
-- [ ] U1: `splitAmongPeople`illa ei ole henkilömäärän ylärajaa (valtava määrä varaa valtavan taulukon ennen virhettä). Käyttöliittymä ei tuota sellaista; ratkaistaan viimeistään U2:ssa (raja tilassa tai ytimessä), `TODO(decision)` koodissa
+- [x] U1: `splitAmongPeople`illa ei ole henkilömäärän ylärajaa → raja tilassa: enintään 20 henkeä, nimi 30 merkkiä (käyttäjän päätös 23.12.2026, VR-09)
+- [ ] U3: kumotaanko "Tyhjennä laskelma" (VR-12 koskee pikatoimintoja, VR-17: Tyhjennä poistaa tallennetut tiedot)? Hyväksytyssä mallissa se ei ole kumottavissa; ratkaistaan U3:ssa ennen toteutusta
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 
 ## Päätökset
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | Laskelmassa enintään 20 henkilöä, nimi 1–30 merkkiä | REQUIREMENTS VR-09 |
 | 23.12.2026 | U1: yleinen `splitAmongPeople`; kahden hengen `splitReceipt` säilyy kääreenä, mittaustyökalu ennallaan | docs/decisions/0002 (täydennys) |
 | 23.12.2026 | U0: kaikki henkilöt tasavertaisia (ei Sinä- eikä maksajahenkilöä), laskelma alkaa henkilöllä "Minä", ylimääräiset sentit listan ensimmäiselle, jakamattomat omana rivinään, ulkoasu mallin mukaan | docs/decisions/0013, REQUIREMENTS A3, A5, VR-09–VR-14, APP_IMPLEMENTATION_PLAN C4 |
 | 23.12.2026 | Versio 2: useampi henkilö (tasajako valituille, jakamaton tuote käyttäjälle, nimet vain laskelmassa), yhden sivun laskelma, rajaus ennen tunnistusta iOS:n kameran jälkeen, ulkoasumalli ensin; A1, A2, A4, A5 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0013, REQUIREMENTS, APP_IMPLEMENTATION_PLAN C10 |
@@ -580,6 +593,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U2 hyväksytty |
+| 23.12.2026 | U2 toteutettu ja testattu tietokoneella: henkilöt, rivien henkilövalinnat, pikatoiminnot, kumoaminen, yhteenveto ja tallennusmuoto 2; VR-09: enintään 20 henkeä, nimi 30 merkkiä |
 | 23.12.2026 | U1 hyväksytty; U2 aloitettu |
 | 23.12.2026 | U1 toteutettu ja testattu tietokoneella: laskentaydin usealle henkilölle, 33 uutta testiä, A5:n usean hengen esimerkit, päätöksen 0002 täydennys |
 | 23.12.2026 | U0 hyväksytty: ei Sinä- eikä maksajahenkilöä, ylimääräiset sentit listan ensimmäiselle, Jakamatta-rivi; A1, A3, VR-09, VR-09a, VR-13, VR-14, A5, päätös 0013 ja C4 päivitetty |
