@@ -90,7 +90,7 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 
 **Kuittilaskurin lopputesti (S6, EV-04):**
 
-1. Päivitä Kuittilaskuri uusimpaan versioon: Asetukset ja tiedot → Versio → päivitä (tarvittaessa sulje sovellus ja avaa uudelleen) ja tarkista versionumero. Paina Loki-kohdassa **Tyhjennä loki**, jotta lukutilasto alkaa alusta.
+1. Päivitä Kuittilaskuri uusimpaan versioon: Asetukset ja tiedot → Versio → **Tarkista päivitykset** → **Uusi versio saatavilla – päivitä**, ja tarkista versionumero. Paina Loki-kohdassa **Tyhjennä loki**, jotta lukutilasto alkaa alusta.
 2. Lue vähintään 10 eri kuittia koko polku läpi: lue, tarkista ja korjaa, jaa. Mukaan PDF, kuvakaappaus ja valokuvia. Älä siirry toiseen sovellukseen luvun aikana; jos jouduit sulkemaan sovelluksen, kerro se.
 3. Syötä lisäksi [kolmen hengen testikuitti](#kolmen-hengen-testikuitti) käsin ja tarkista, että tulos täsmää.
 4. Avaa Asetukset ja tiedot → Loki ja lähetä lukutilaston teksti. "Luettu N kertaa" sisältää myös uudelleenyritykset. Hyväksymisehto: "Kaatumisia: 0". Taustalla suljetut ja virheet käydään läpi erikseen.
@@ -113,7 +113,7 @@ Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttä
 
 Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testeissä. Kesto noin 5 minuuttia. Kaikki tarvittava on tässä kohdassa.
 
-1. Avaa Kuittilaskuri kotinäytöltä. Tarkista alareunan **Asetukset ja tiedot** -kohdasta, että versio on vähintään 0.10.1. Jos alkunäkymässä on keskeneräinen laskelma, sen voi jättää: uusi korvaa sen.
+1. Avaa Kuittilaskuri kotinäytöltä. Tarkista alareunan **Asetukset ja tiedot** -kohdasta, että versio on vähintään 0.10.2 (tarvittaessa **Tarkista päivitykset** ja päivitä). Jos alkunäkymässä on keskeneräinen laskelma, sen voi jättää: uusi korvaa sen.
 2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
 3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Rivin summa €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
 4. Lisää henkilöt valintatilassa:
@@ -165,7 +165,7 @@ Kirjaa tulos: täsmäsikö yhteenveto, ja mikä ei toiminut odotetusti.
 
 **Julkaisu:** push `main`-haaraan käynnistää työnkulun [.github/workflows/deploy.yml](../.github/workflows/deploy.yml): `npm ci` → `npm test` → `npm run build` → julkaisu. Epäonnistunut testi estää julkaisun.
 
-**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION` (Kuittitestissä ja Kuittilaskurissa myös `<sovellus>/src/app-version.ts`; testi pitää ne samoina). Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
+**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION` (Kuittitestissä ja Kuittilaskurissa myös `<sovellus>/src/app-version.ts`; testi pitää ne samoina). Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Kuittilaskurin Asetukset ja tiedot -kohdan **Tarkista päivitykset** hakee uuden version heti (`setupServiceWorker`-funktion `checkButton`); muuten tarkistus tehdään käynnistyessä ja kun sovellus palaa etualalle. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
 
 **Ennen jokaista committia:** `git status` – ei `testdata/`-sisältöä, oikeita kuitteja, henkilötietoja eikä salaisuuksia.
 

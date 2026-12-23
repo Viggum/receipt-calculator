@@ -1,7 +1,8 @@
 /**
  * Registers an app's own service worker (scope = the app's directory, PR-03)
  * and shows its status. A new version is detected automatically but taken
- * into use only when the user presses the update button.
+ * into use only when the user presses the update button. An optional check
+ * button looks for a new version at once.
  */
 
 export interface ServiceWorkerUi {
@@ -11,10 +12,13 @@ export interface ServiceWorkerUi {
   status: HTMLElement;
   /** Hidden until a new version is waiting. */
   updateButton: HTMLButtonElement;
+  /** Optional: checks for a new version when pressed; hidden without a service worker. */
+  checkButton?: HTMLButtonElement;
 }
 
-export function setupServiceWorker({ appDir, status, updateButton }: ServiceWorkerUi): void {
+export function setupServiceWorker({ appDir, status, updateButton, checkButton }: ServiceWorkerUi): void {
   updateButton.hidden = true;
+  if (checkButton) checkButton.hidden = true;
 
   if (!('serviceWorker' in navigator)) {
     status.textContent = 'Service worker ei ole tuettu tässä selaimessa.';
@@ -63,6 +67,30 @@ export function setupServiceWorker({ appDir, status, updateButton }: ServiceWork
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration.update().catch(() => undefined);
       });
+      if (checkButton) {
+        checkButton.hidden = false;
+        checkButton.onclick = () => {
+          checkButton.disabled = true;
+          status.textContent = 'Tarkistetaan päivityksiä…';
+          registration
+            .update()
+            .then(
+              () => {
+                // A found version installs first; the update button appears when it is ready.
+                status.textContent =
+                  registration.waiting !== null || registration.installing !== null
+                    ? 'Uusi versio löytyi. Kun se on ladattu, yläpuolelle tulee päivityspainike.'
+                    : 'Käytössä on uusin versio.';
+              },
+              () => {
+                status.textContent = 'Päivitysten tarkistus epäonnistui. Onko verkkoyhteys päällä?';
+              },
+            )
+            .finally(() => {
+              checkButton.disabled = false;
+            });
+        };
+      }
       return container.ready;
     })
     .then((registration) => {

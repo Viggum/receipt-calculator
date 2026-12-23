@@ -344,4 +344,5 @@ setupServiceWorker({
   appDir: `${APP_ID}/`,
   status: byId('sw-status'),
   updateButton: ui.update,
+  checkButton: byId<HTMLButtonElement>('update-check'),
 });

@@ -883,9 +883,10 @@ progress {
   display: none;
 }
 
+/* Six columns: name across, total and type in halves, quantity, unit and unit price in thirds. */
 .fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -897,13 +898,21 @@ progress {
   color: var(--muted);
 }
 
-.field.wide {
+.fields .field {
+  grid-column: span 3;
+}
+
+.fields .field.third {
+  grid-column: span 2;
+}
+
+.fields .field.wide,
+.fields-note {
   grid-column: 1 / -1;
 }
 
 /* Quantity, unit price, discount and deposit are optional: shown when the row has them or on request. */
 .item-edit:not([data-more]) .more-field,
-.item-edit:not([data-more]) .more-only,
 .item-edit[data-more] .more-toggle {
   display: none;
 }
@@ -933,6 +942,11 @@ progress {
   font-size: 16px; /* iOS does not zoom on focus */
   color: var(--text);
   min-height: 44px;
+}
+
+/* A select is a pixel taller than a text field by its own line height: same height, so rows line up. */
+.field select {
+  height: 44px;
 }
 
 .field input:focus,
@@ -1062,6 +1076,11 @@ progress {
  */
 #view-calc:has(input:focus) .sheet {
   display: none;
+}
+
+/* Room below the last fields (the printed total), so they can be scrolled above the keyboard. */
+#view-calc:has(input:focus) .calc-body {
+  padding-bottom: 60vh;
 }
 
 .sheet {

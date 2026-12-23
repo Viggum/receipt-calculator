@@ -534,7 +534,8 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu: kosketusalueet 44 px (tilamerkit, yhteenvedon kahva, pienet painikkeet), ⋯-valikko ei enää sulje Kumoa-ilmoitusta eikä vierityksen vuoksi sulkeudu, virheellisestä muokkauksesta pääsee pois rivin napautuksella, avoin muokkaus suljetaan ennen pikatoimintoa ja ilmoitus ennen muokkausta (Kumoa ei hukkaa kenttiä), nimikentästä poistuminen ei avaa valintatilaa, vieritys noudattaa vähennetyn liikkeen asetusta. Ei muutettu: nimen 30 merkin `maxlength` laskee UTF-16-yksiköitä (tila tarkistaa merkit oikein); `calculation-view.ts` (~920 riviä) voisi jakaa osiin myöhemmin. — **T**
 - [x] Kolmen hengen kuitti jaettu iPhonella kotinäytön PWA:na (versio 0.10.0, ohje `docs/DEVELOPMENT.md` "Kolmen hengen testikuitti"): tulos täsmää laskentaytimen testeihin (käyttäjä 23.12.2026). — **i**
 - [x] iPhone-palautteen korjaukset (versio 0.10.1): yhteenveto ponnahti näppäimistön päälle uuden tuotteen eteen → piilotetaan, kun tekstikentässä on fokus; käsin syötettäessä määrä ja yksikköhinta tuntuivat pakollisilta → lomakkeessa ensin nimi, summa ja tyyppi, muut kentät painikkeesta tai kun rivillä on niitä (C4). Testit 668 läpi (uusi lomaketesti), savutesti 63/63 (4 uutta tarkistusta). — **T**
-- [ ] Korjaukset iPhonella (versio 0.10.1): yhteenveto ei peitä uutta tuotetta näppäimistön ollessa auki, ja tuotteen voi syöttää pelkällä nimellä ja summalla — **i**
+- [x] Toinen iPhone-palaute (versio 0.10.2): lomakkeen rivit eivät olleet tasassa pitkän summaselitteen vuoksi → kuuden sarakkeen asettelu, selite omana huomautuksenaan, valintakentät samaan 44 px korkeuteen; loppusumman avaus avasi näppäimistön ja kenttä jäi sen taakse → avaus ei kohdista kenttään, kirjoitettaessa sivun loppuun tilaa ja kenttä vieritetään näkyviin (`keepFocusedFieldVisible`); uusi **Tarkista päivitykset** -painike (aiemmin vain automaattinen tarkistus käynnistyessä ja etualalle palatessa). Testit 668 läpi, savutesti 66/66, päivitystarkistus koonnilla 6/6 (ei uutta versiota → "Käytössä on uusin versio"; muutettu `sw.js` → päivityspainike → uusi versio käytössä). — **T**
+- [ ] Korjaukset iPhonella (versio 0.10.2): yhteenveto ei peitä uutta tuotetta, tuotteen voi syöttää nimellä ja summalla, lomakkeen rivit tasassa, loppusummakenttä näkyy näppäimistön yläpuolella, Tarkista päivitykset toimii — **i**
 - [ ] Käyttäjän hyväksyntä
 
 ## Mittaustulokset
@@ -610,6 +611,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 23.12.2026 | U3 aloitettu; päätös: Tyhjennä laskelma kumottavissa Kumoa-ilmoituksella |
 | 23.12.2026 | U3 toteutettu ja testattu tietokoneella (667 testiä, savutesti 59/59, katselmointi korjauksineen); iPhone-testi odottaa |
 | 23.12.2026 | U3 iPhone-testi: tulos täsmää; palautteesta 0.10.1 (yhteenveto piiloon kirjoitettaessa, valinnaiset kentät painikkeen taakse) |
+| 23.12.2026 | U3 toinen palaute → 0.10.2: lomakkeen asettelu, loppusumma ilman automaattista näppäimistöä, Tarkista päivitykset |
 | 23.12.2026 | U2 hyväksytty |
 | 23.12.2026 | U2 toteutettu ja testattu tietokoneella: henkilöt, rivien henkilövalinnat, pikatoiminnot, kumoaminen, yhteenveto ja tallennusmuoto 2; VR-09: enintään 20 henkeä, nimi 30 merkkiä |
 | 23.12.2026 | U1 hyväksytty; U2 aloitettu |

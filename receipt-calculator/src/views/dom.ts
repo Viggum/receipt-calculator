@@ -60,3 +60,22 @@ export function syncChildren(parent: Element, nodes: readonly Element[]): void {
     if (current !== node) parent.insertBefore(node, current ?? null);
   });
 }
+
+/**
+ * iOS does not always lift a focused field above the keyboard, least of all near the end
+ * of the page. When the keyboard opens (the visual viewport shrinks) or the focus moves,
+ * scroll the field into the part of the page left visible.
+ */
+export function keepFocusedFieldVisible(root: HTMLElement): void {
+  const viewport = window.visualViewport;
+  if (viewport === null) return;
+  const reveal = (): void => {
+    const field = document.activeElement;
+    if (!(field instanceof HTMLInputElement) || !root.contains(field)) return;
+    const rect = field.getBoundingClientRect();
+    const visibleBottom = viewport.offsetTop + viewport.height - 16;
+    if (rect.bottom > visibleBottom) window.scrollBy({ top: rect.bottom - visibleBottom, behavior: scrollBehavior() });
+  };
+  viewport.addEventListener('resize', reveal);
+  root.addEventListener('focusin', () => requestAnimationFrame(reveal));
+}

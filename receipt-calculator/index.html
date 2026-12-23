@@ -58,6 +58,7 @@
             <p id="version" class="muted"></p>
             <p id="sw-status" class="muted">Tarkistetaan…</p>
             <button id="update" type="button" class="primary" hidden>Uusi versio saatavilla – päivitä</button>
+            <button id="update-check" type="button" class="secondary" hidden>Tarkista päivitykset</button>
           </div>
 
           <h2>Tallennustila tällä sivulla</h2>
@@ -183,7 +184,7 @@
             <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
             <span class="field-error" data-error="name"></span>
           </label>
-          <label class="field"><span>Rivin summa €<span class="more-only"> alennuksen ja pantin kanssa</span></span>
+          <label class="field">Rivin summa €
             <input id="row-total" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="total"></span>
           </label>
@@ -194,17 +195,17 @@
             </select>
           </label>
           <button id="row-more" type="button" class="more-toggle item-only">Lisää määrä, yksikköhinta, alennus tai pantti</button>
-          <label class="field item-only more-field">Määrä
+          <label class="field third item-only more-field">Määrä
             <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="quantity"></span>
           </label>
-          <label class="field item-only more-field">Yksikkö
+          <label class="field third item-only more-field">Yksikkö
             <select id="row-unit">
               <option value="pcs">kpl</option>
               <option value="kg">kg</option>
             </select>
           </label>
-          <label class="field item-only more-field">Yksikköhinta €
+          <label class="field third item-only more-field">Yksikköhinta €
             <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="unitPrice"></span>
           </label>
@@ -216,6 +217,7 @@
             <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="deposit"></span>
           </label>
+          <p class="edit-hint fields-note item-only more-field">Rivin summa kuitilta alennuksen ja pantin kanssa.</p>
         </div>
         <p id="row-hint" class="edit-hint"></p>
         <p class="edit-label">Kenelle</p>

@@ -49,7 +49,7 @@ import {
   summarySheet,
   totalStatus,
 } from './calculation-texts.ts';
-import { button, byId, element, icon, scrollBehavior, syncChildren } from './dom.ts';
+import { button, byId, element, icon, keepFocusedFieldVisible, scrollBehavior, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
 import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
@@ -719,7 +719,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.amountInput.value = centsInput(texts.value);
     ui.amountError.textContent = '';
     render();
-    ui.amountInput.focus();
+    // Opening an amount to look at it does not raise the keyboard; a new discount is typed at once (as a new row).
+    if (target.kind === 'purchase' && texts.value === null) ui.amountInput.focus();
     totalNodes.get(amountKey(target))?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
   }
 
@@ -846,6 +847,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--sheet-h', `${Math.ceil(ui.sheet.getBoundingClientRect().height)}px`);
   }).observe(ui.sheet);
+  keepFocusedFieldVisible(ui.view);
 
   // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
 
