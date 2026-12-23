@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { calculationFromDraft } from '../state/calculation.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
-import { changesRow, emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';
+import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';
 
 describe('parseEuroCents', () => {
   it.each<[string, number | null]>([
@@ -102,6 +102,18 @@ describe('row form (VR-06, VR-07)', () => {
     expect(parsed.ok && changesRow(ROW, parsed.fields)).toBe(false);
     const edited = parseRowForm({ ...rowFormValues(ROW), total: '0,92' });
     expect(edited.ok && changesRow(ROW, edited.fields)).toBe(true);
+  });
+
+  it('needs only a name and a total; the item details are shown only when there are some', () => {
+    const simple = { ...emptyRowForm(), name: 'MAITO', total: '1,19' };
+    expect(parseRowForm(simple)).toEqual({
+      ok: true,
+      fields: { type: 'item', name: 'MAITO', quantity: null, unit: null, unitPriceCents: null, discountCents: 0, depositCents: 0, totalCents: 119 },
+    });
+    expect(hasItemDetails(simple)).toBe(false);
+    expect(hasItemDetails({ ...simple, unit: 'kg' })).toBe(false);
+    for (const field of ['quantity', 'unitPrice', 'discount', 'deposit'] as const) expect(hasItemDetails({ ...simple, [field]: '1' })).toBe(true);
+    expect(hasItemDetails({ ...simple, quantity: '  ' })).toBe(false);
   });
 
   it('names every field that is wrong, in Finnish', () => {

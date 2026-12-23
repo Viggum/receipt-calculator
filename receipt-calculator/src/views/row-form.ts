@@ -49,6 +49,12 @@ const negative = (cents: number): number => (cents === 0 ? 0 : -Math.abs(cents))
 /** The fields a bottle return does not show (C4: name and total only); their values are ignored for it. */
 export const ITEM_ONLY_FIELDS = ['quantity', 'unitPrice', 'discount', 'deposit'] as const;
 
+/**
+ * The quantity, unit price, discount and deposit are optional: a row needs only its name
+ * and total. The editor shows them when the row has any of them, or when asked.
+ */
+export const hasItemDetails = (values: RowFormValues): boolean => ITEM_ONLY_FIELDS.some((field) => values[field].trim() !== '');
+
 export function parseRowForm(input: RowFormValues): RowFormResult {
   const values: RowFormValues =
     input.type === 'bottle-return' ? { ...input, ...Object.fromEntries(ITEM_ONLY_FIELDS.map((f) => [f, ''])), unit: 'pcs' } : input;

@@ -901,6 +901,23 @@ progress {
   grid-column: 1 / -1;
 }
 
+/* Quantity, unit price, discount and deposit are optional: shown when the row has them or on request. */
+.item-edit:not([data-more]) .more-field,
+.item-edit:not([data-more]) .more-only,
+.item-edit[data-more] .more-toggle {
+  display: none;
+}
+
+.more-toggle {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
 /* A bottle return has a name and a total only (C4). */
 .item-edit[data-type='bottle-return'] .item-only {
   display: none;
@@ -1038,6 +1055,14 @@ progress {
 }
 
 /* ---- The fixed summary (VR-13, VR-14) ---- */
+
+/*
+ * With the keyboard open iOS lifts the fixed summary onto it, where it covers the field
+ * being typed: hidden while a text field has focus (it returns when the keyboard closes).
+ */
+#view-calc:has(input:focus) .sheet {
+  display: none;
+}
 
 .sheet {
   position: fixed;

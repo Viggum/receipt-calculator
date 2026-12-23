@@ -183,27 +183,9 @@
             <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
             <span class="field-error" data-error="name"></span>
           </label>
-          <label class="field item-only">Määrä
-            <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="quantity"></span>
-          </label>
-          <label class="field item-only">Yksikkö
-            <select id="row-unit">
-              <option value="pcs">kpl</option>
-              <option value="kg">kg</option>
-            </select>
-          </label>
-          <label class="field item-only">Yksikköhinta €
-            <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="unitPrice"></span>
-          </label>
-          <label class="field item-only">Alennus €
-            <input id="row-discount" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="discount"></span>
-          </label>
-          <label class="field item-only">Pantti €
-            <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="deposit"></span>
+          <label class="field"><span>Rivin summa €<span class="more-only"> alennuksen ja pantin kanssa</span></span>
+            <input id="row-total" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="total"></span>
           </label>
           <label class="field">Tyyppi
             <select id="row-type">
@@ -211,9 +193,28 @@
               <option value="bottle-return">Pullonpalautus</option>
             </select>
           </label>
-          <label class="field wide">Rivin summa € alennuksen ja pantin kanssa
-            <input id="row-total" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="total"></span>
+          <button id="row-more" type="button" class="more-toggle item-only">Lisää määrä, yksikköhinta, alennus tai pantti</button>
+          <label class="field item-only more-field">Määrä
+            <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="quantity"></span>
+          </label>
+          <label class="field item-only more-field">Yksikkö
+            <select id="row-unit">
+              <option value="pcs">kpl</option>
+              <option value="kg">kg</option>
+            </select>
+          </label>
+          <label class="field item-only more-field">Yksikköhinta €
+            <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="unitPrice"></span>
+          </label>
+          <label class="field item-only more-field">Alennus €
+            <input id="row-discount" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="discount"></span>
+          </label>
+          <label class="field item-only more-field">Pantti €
+            <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="deposit"></span>
           </label>
         </div>
         <p id="row-hint" class="edit-hint"></p>

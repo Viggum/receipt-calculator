@@ -532,7 +532,9 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Testit: näkymien tekstit 23 ja rivilomake (yhteensä 55): U0:n mallikuitti (Minä 3,79, Mika 6,59, Jenna 5,85, Jakamatta 1,99, yhteensä 18,22), A5:n esimerkit, ostoksen alennus jakamattomilla riveillä, mahdoton jako. Kolme tahallista virhettä (Jakamatta-ehto, `changesRow`, pullonpalautuksen kentät) kaatoivat testejä. Koko sarja 667 läpi (version 1 testit poistettu), tyyppitarkistus ja koonti onnistuvat. — **T**
 - [x] Savutesti koonnista Chromella (414 × 896, kosketus, vaalea ja tumma tila), 59 tarkistusta: mallikuitti käsin kolmelle → osuudet vastaavat laskentaytimen testejä, valintatila, rivin muokkaus ja virheet, erotus, henkilön poisto ja nimen muutos, pikatoiminnot ja Kumoa, ostoksen alennus, pienennetty yhteenveto, kosketusalueet ≥ 44 px, jatkaminen uudelleenlatauksen jälkeen, Tyhjennä laskelma + Kumoa, PDF- ja kuvatiedoston luku ja Näytä kuitti, tarkistettavat rivit, tallennusavaimet. Uuden henkilön kentästä poistumisen tarkistus kaatui tahallisella virheellä. — **T**
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu: kosketusalueet 44 px (tilamerkit, yhteenvedon kahva, pienet painikkeet), ⋯-valikko ei enää sulje Kumoa-ilmoitusta eikä vierityksen vuoksi sulkeudu, virheellisestä muokkauksesta pääsee pois rivin napautuksella, avoin muokkaus suljetaan ennen pikatoimintoa ja ilmoitus ennen muokkausta (Kumoa ei hukkaa kenttiä), nimikentästä poistuminen ei avaa valintatilaa, vieritys noudattaa vähennetyn liikkeen asetusta. Ei muutettu: nimen 30 merkin `maxlength` laskee UTF-16-yksiköitä (tila tarkistaa merkit oikein); `calculation-view.ts` (~920 riviä) voisi jakaa osiin myöhemmin. — **T**
-- [ ] Kolmen hengen kuitti jaetaan iPhonella kotinäytön PWA:na (versio 0.10.0) ja tulos vastaa laskentaytimen testejä — **i**
+- [x] Kolmen hengen kuitti jaettu iPhonella kotinäytön PWA:na (versio 0.10.0, ohje `docs/DEVELOPMENT.md` "Kolmen hengen testikuitti"): tulos täsmää laskentaytimen testeihin (käyttäjä 23.12.2026). — **i**
+- [x] iPhone-palautteen korjaukset (versio 0.10.1): yhteenveto ponnahti näppäimistön päälle uuden tuotteen eteen → piilotetaan, kun tekstikentässä on fokus; käsin syötettäessä määrä ja yksikköhinta tuntuivat pakollisilta → lomakkeessa ensin nimi, summa ja tyyppi, muut kentät painikkeesta tai kun rivillä on niitä (C4). Testit 668 läpi (uusi lomaketesti), savutesti 63/63 (4 uutta tarkistusta). — **T**
+- [ ] Korjaukset iPhonella (versio 0.10.1): yhteenveto ei peitä uutta tuotetta näppäimistön ollessa auki, ja tuotteen voi syöttää pelkällä nimellä ja summalla — **i**
 - [ ] Käyttäjän hyväksyntä
 
 ## Mittaustulokset
@@ -607,6 +609,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | --- | --- |
 | 23.12.2026 | U3 aloitettu; päätös: Tyhjennä laskelma kumottavissa Kumoa-ilmoituksella |
 | 23.12.2026 | U3 toteutettu ja testattu tietokoneella (667 testiä, savutesti 59/59, katselmointi korjauksineen); iPhone-testi odottaa |
+| 23.12.2026 | U3 iPhone-testi: tulos täsmää; palautteesta 0.10.1 (yhteenveto piiloon kirjoitettaessa, valinnaiset kentät painikkeen taakse) |
 | 23.12.2026 | U2 hyväksytty |
 | 23.12.2026 | U2 toteutettu ja testattu tietokoneella: henkilöt, rivien henkilövalinnat, pikatoiminnot, kumoaminen, yhteenveto ja tallennusmuoto 2; VR-09: enintään 20 henkeä, nimi 30 merkkiä |
 | 23.12.2026 | U1 hyväksytty; U2 aloitettu |

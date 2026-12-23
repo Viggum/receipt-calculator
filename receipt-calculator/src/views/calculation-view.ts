@@ -52,7 +52,7 @@ import {
 import { button, byId, element, icon, scrollBehavior, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
-import { changesRow, emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
+import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 import type { Toast } from './toast.ts';
 
 /** What "Tyhjennä laskelma" took away, so Kumoa can put it back (user's decision 23.12.2026). */
@@ -128,6 +128,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     rowDeposit: byId<HTMLInputElement>('row-deposit'),
     rowTotal: byId<HTMLInputElement>('row-total'),
     rowHint: byId('row-hint'),
+    rowMore: byId<HTMLButtonElement>('row-more'),
     rowPeople: byId('row-people'),
     rowDelete: byId<HTMLButtonElement>('row-delete'),
     amountForm: byId<HTMLFormElement>('amount-form'),
@@ -553,6 +554,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.rowDeposit.value = values.deposit;
     ui.rowTotal.value = values.total;
     ui.rowForm.dataset.type = values.type;
+    ui.rowForm.toggleAttribute('data-more', hasItemDetails(values));
     ui.rowIssue.textContent = row === null ? '' : issueText(row);
     ui.rowDelete.textContent = row === null ? 'Peruuta' : 'Poista rivi';
     showRowErrors({});
@@ -616,6 +618,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   ui.rowForm.addEventListener('submit', (event) => {
     event.preventDefault(); // never submitted anywhere
     submitRow();
+  });
+  ui.rowMore.addEventListener('click', () => {
+    ui.rowForm.toggleAttribute('data-more', true);
+    ui.rowQuantity.focus();
   });
   ui.rowForm.addEventListener('input', updateHint);
   ui.rowForm.addEventListener('change', updateHint);

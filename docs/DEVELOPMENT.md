@@ -92,7 +92,7 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 
 1. Päivitä Kuittilaskuri uusimpaan versioon: Asetukset ja tiedot → Versio → päivitä (tarvittaessa sulje sovellus ja avaa uudelleen) ja tarkista versionumero. Paina Loki-kohdassa **Tyhjennä loki**, jotta lukutilasto alkaa alusta.
 2. Lue vähintään 10 eri kuittia koko polku läpi: lue, tarkista ja korjaa, jaa. Mukaan PDF, kuvakaappaus ja valokuvia. Älä siirry toiseen sovellukseen luvun aikana; jos jouduit sulkemaan sovelluksen, kerro se.
-3. Syötä lisäksi U0:n mallin kuitti käsin ("Syötä tuotteet käsin"; A5, usean hengen esimerkit): henkilöt Minä, Mika ja Jenna ja tuotteet 1,19 € Minä, 1,79 € Minä ja Mika, 5,49 € Mika ja Jenna, 1,00 € Jenna, 2,89 € Minä ja Jenna, 1,99 € jakamatta, 1,98 € kaikki kolme, 2,29 € Mika ja pullonpalautus 0,40 € Minä → Minä 3,79 €, Mika 6,59 €, Jenna 5,85 €, Jakamatta 1,99 €, kuitti yhteensä 18,22 €.
+3. Syötä lisäksi [kolmen hengen testikuitti](#kolmen-hengen-testikuitti) käsin ja tarkista, että tulos täsmää.
 4. Avaa Asetukset ja tiedot → Loki ja lähetä lukutilaston teksti. "Luettu N kertaa" sisältää myös uudelleenyritykset. Hyväksymisehto: "Kaatumisia: 0". Taustalla suljetut ja virheet käydään läpi erikseen.
 
 **Eristys:** V0:n eristystesti tehtiin `counter`-testisovelluksella, joka poistettiin 22.12.2026 (päätös 0012). Jos eristystä pitää todentaa uudelleen, käytä samaa menetelmää Kuittilaskurilla ja Kuittitestillä: kotinäytön sovelluksen Tallennustila-listassa ei saa näkyä rivejä "MUU SOVELLUS", ja yhden sovelluksen versionnosto antaa päivitysilmoituksen vain siinä.
@@ -108,6 +108,53 @@ Safarissa (ei kotinäytöllä) molemmat sovellukset näkevät toistensa tiedot, 
 5. Tietokoneella: `npm run import-lab -- --file testdata/<vienti>.json --run iphone` (uusi vienti uudella nimellä, olemassa olevaa ajoa ei korvata) ja sen jälkeen `npm run bench -- --run iphone-1 --set dev` (sekä `-2` ja `-3`). Ajat ja muisti: `testdata/runs/iphone-timings.json`.
 
 Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttää ilmoituksen ja kirjaa ajon kaatuneeksi.
+
+### Kolmen hengen testikuitti
+
+Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testeissä. Kesto noin 5 minuuttia. Kaikki tarvittava on tässä kohdassa.
+
+1. Avaa Kuittilaskuri kotinäytöltä. Tarkista alareunan **Asetukset ja tiedot** -kohdasta, että versio on vähintään 0.10.1. Jos alkunäkymässä on keskeneräinen laskelma, sen voi jättää: uusi korvaa sen.
+2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
+3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Rivin summa €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
+4. Lisää henkilöt valintatilassa:
+   - Paina **Lisää henkilö**, kirjoita `Mika` ja paina näppäimistön **Valmis**. Yläreunaan tulee valintapalkki. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
+   - Tee sama nimellä `Jenna`.
+   - Napauta henkilöriviltä **Minä**, napauta Minän tuotteet ja paina **Valmis**.
+5. Paina tilarivin **Kuitin summa puuttuu**, syötä `18,22` ja paina **Valmis**. Tilarivillä pitää lukea "Täsmää kuitin summaan 18,22 €".
+
+| Tuote (nimi vapaa) | Rivin summa € | Minä | Mika | Jenna |
+| --- | --- | --- | --- | --- |
+| MAITO | 1,19 | ✓ | | |
+| RUISLEIPÄ | 1,79 | ✓ | ✓ | |
+| KANANFILEE | 5,49 | | ✓ | ✓ |
+| BANAANI | 1,00 | | | ✓ |
+| JUUSTO | 2,89 | ✓ | | ✓ |
+| TOMAATTI | 1,99 | | | |
+| JOGURTTI | 1,98 | ✓ | ✓ | ✓ |
+| SUKLAA | 2,29 | | ✓ | |
+| PULLONPALAUTUS (tyyppi Pullonpalautus) | 0,40 | ✓ | | |
+
+TOMAATTI jää tahallaan jakamatta.
+
+**Oikea tulos** alalaidan yhteenvedossa:
+
+| Rivi | Summa |
+| --- | --- |
+| Minä | 3,79 € |
+| Mika | 6,59 € |
+| Jenna | 5,85 € |
+| Jakamatta (1 tuote) | 1,99 € |
+| Kuitti yhteensä | 18,22 € |
+
+Henkilörivillä pitää lukea Minä 5, Mika 4 ja Jenna 4. Samat luvut tarkistetaan laskentaytimen testeissä (`receipt-calculator/src/views/calculation-texts.test.ts`, vaatimusten A5 usean hengen esimerkit).
+
+Lisäksi samalla kertaa (U3):
+
+- ⋯ → **Jaa kaikki kaikille tasan**: Minä 6,08 €, Mika 6,07 €, Jenna 6,07 €. Paina ilmoituksen **Kumoa**: oikea tulos palaa.
+- Avaa jokin tuote ja muuta summaa: lomake ja näppäimistö pysyvät näkyvissä, ja Kenelle-valinta ei sulje näppäimistöä. Palauta summa ja paina **Valmis**.
+- Sulje sovellus kokonaan ja avaa uudelleen: alkunäkymässä on **Jatka edellistä**, ja se palauttaa saman tuloksen.
+
+Kirjaa tulos: täsmäsikö yhteenveto, ja mikä ei toiminut odotetusti.
 
 ## Julkaisu ja päivitys
 

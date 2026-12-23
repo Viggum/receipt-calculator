@@ -89,6 +89,8 @@ Toteutuksen tarkennukset U3:ssa (23.12.2026):
 
 - Rivin kentät tallentuvat Valmis-painikkeesta (tai rivin uudesta napautuksesta) yhtenä kumoamisaskeleena. Kenelle-valinnat tallentuvat heti, kuten valintatilassa. Valmis ilman muutoksia kuittaa tarkistettavan rivin. Jos kentissä on virhe, Valmis pitää valikon auki syineen, eikä toista riviä avata ennen korjausta; rivin uusi napautus hylkää virheelliset muutokset ja sulkee valikon. Tyhjänä jätetty uusi rivi hylätään.
 - Pullonpalautuksella näytetään vain nimi, tyyppi ja summa.
+- Rivin lomakkeessa näkyvät ensin nimi, rivin summa ja tyyppi. Määrä, yksikköhinta, alennus ja pantti ovat valinnaisia: ne näkyvät, kun rivillä on jokin niistä, tai painikkeesta "Lisää määrä, yksikköhinta, alennus tai pantti" (iPhone-palaute 23.12.2026: toistoa käsin syötettäessä).
+- Yhteenveto piilotetaan, kun tekstikentässä on fokus, koska iOS nostaa kiinteän yhteenvedon näppäimistön päälle muokattavan rivin eteen (iPhone-palaute 23.12.2026).
 - Alennukset (ryhmäalennukset ja koko ostoksen alennus) ja kuitin loppusumma ovat omana listanaan tuotteiden alla, ja ne muokataan samanlaisessa alasvetovalikossa. Tilarivin summamerkki avaa loppusumman. Koko ostoksen alennuksen voi lisätä listan "Lisää koko ostoksen alennus" -rivistä.
 - Näytä kuitti avaa kuvan tai PDF:n tuotteiden alle (Piilota vapauttaa muistin).
 - Tyhjennä laskelma ilman vahvistusta: alkunäkymässä Kumoa palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026).
