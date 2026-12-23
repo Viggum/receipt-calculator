@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U3 Laskelmasivu** 🔄 (U2 hyväksytty 23.12.2026). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** ⏳ (U3 hyväksytty 23.12.2026, ei aloitettu). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -49,7 +49,7 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 | U0 | Ulkoasumalli | ✅ | 23.12.2026 |
 | U1 | Laskentaydin usealle henkilölle | ✅ | 23.12.2026 |
 | U2 | Laskelman tila ja tallennus | ✅ | 23.12.2026 |
-| U3 | Laskelmasivu | 🔄 | – |
+| U3 | Laskelmasivu | ✅ | 23.12.2026 |
 | U4 | Rajaus ennen tunnistusta | ⏳ | – |
 | U5 | Viimeistely ja lopputesti | ⏳ | – |
 
@@ -535,8 +535,8 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Kolmen hengen kuitti jaettu iPhonella kotinäytön PWA:na (versio 0.10.0, ohje `docs/DEVELOPMENT.md` "Kolmen hengen testikuitti"): tulos täsmää laskentaytimen testeihin (käyttäjä 23.12.2026). — **i**
 - [x] iPhone-palautteen korjaukset (versio 0.10.1): yhteenveto ponnahti näppäimistön päälle uuden tuotteen eteen → piilotetaan, kun tekstikentässä on fokus; käsin syötettäessä määrä ja yksikköhinta tuntuivat pakollisilta → lomakkeessa ensin nimi, summa ja tyyppi, muut kentät painikkeesta tai kun rivillä on niitä (C4). Testit 668 läpi (uusi lomaketesti), savutesti 63/63 (4 uutta tarkistusta). — **T**
 - [x] Toinen iPhone-palaute (versio 0.10.2): lomakkeen rivit eivät olleet tasassa pitkän summaselitteen vuoksi → kuuden sarakkeen asettelu, selite omana huomautuksenaan, valintakentät samaan 44 px korkeuteen; loppusumman avaus avasi näppäimistön ja kenttä jäi sen taakse → avaus ei kohdista kenttään, kirjoitettaessa sivun loppuun tilaa ja kenttä vieritetään näkyviin (`keepFocusedFieldVisible`); uusi **Tarkista päivitykset** -painike (aiemmin vain automaattinen tarkistus käynnistyessä ja etualalle palatessa). Testit 668 läpi, savutesti 66/66, päivitystarkistus koonnilla 6/6 (ei uutta versiota → "Käytössä on uusin versio"; muutettu `sw.js` → päivityspainike → uusi versio käytössä). — **T**
-- [ ] Korjaukset iPhonella (versio 0.10.2): yhteenveto ei peitä uutta tuotetta, tuotteen voi syöttää nimellä ja summalla, lomakkeen rivit tasassa, loppusummakenttä näkyy näppäimistön yläpuolella, Tarkista päivitykset toimii — **i**
-- [ ] Käyttäjän hyväksyntä
+- [x] Korjaukset iPhonella (versio 0.10.2): yhteenveto ei peitä uutta tuotetta, tuotteen voi syöttää nimellä ja summalla, lomakkeen rivit tasassa, loppusummakenttä näkyy näppäimistön yläpuolella, Tarkista päivitykset toimii (käyttäjä 23.12.2026) — **i**
+- [x] Käyttäjän hyväksyntä 23.12.2026. Käyttäjä havaitsi muutamia pieniä epäkohtia, jotka katsotaan myöhemmin (avoimet kysymykset).
 
 ## Mittaustulokset
 
@@ -567,6 +567,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 - [ ] PR-07 ("uusi sovellus kopioimalla sovelluspohja") ei täyty: `counter`-pohja ja ohje poistettiin (päätös 0012). Käyttäjän päätös: muutetaanko vaatimus vai tehdäänkö pohja.
 - [x] U1: `splitAmongPeople`illa ei ole henkilömäärän ylärajaa → raja tilassa: enintään 20 henkeä, nimi 30 merkkiä (käyttäjän päätös 23.12.2026, VR-09)
 - [x] U3: kumotaanko "Tyhjennä laskelma"? → Kyllä: ei vahvistuskyselyä, laskelma poistetaan heti ja alkunäkymässä näkyy Kumoa-ilmoitus, joka palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026; VR-12 täyttyy sellaisenaan)
+- [ ] U3:n iPhone-testissä havaitut pienet epäkohdat (käyttäjä 23.12.2026): käydään läpi myöhemmin, viimeistään U5:n viimeistelyssä. Sisältöä ei vielä kirjattu.
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 
 ## Päätökset
@@ -612,6 +613,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 23.12.2026 | U3 toteutettu ja testattu tietokoneella (667 testiä, savutesti 59/59, katselmointi korjauksineen); iPhone-testi odottaa |
 | 23.12.2026 | U3 iPhone-testi: tulos täsmää; palautteesta 0.10.1 (yhteenveto piiloon kirjoitettaessa, valinnaiset kentät painikkeen taakse) |
 | 23.12.2026 | U3 toinen palaute → 0.10.2: lomakkeen asettelu, loppusumma ilman automaattista näppäimistöä, Tarkista päivitykset |
+| 23.12.2026 | U3 testattu iPhonella (0.10.2) ja hyväksytty; pienet epäkohdat myöhemmin |
 | 23.12.2026 | U2 hyväksytty |
 | 23.12.2026 | U2 toteutettu ja testattu tietokoneella: henkilöt, rivien henkilövalinnat, pikatoiminnot, kumoaminen, yhteenveto ja tallennusmuoto 2; VR-09: enintään 20 henkeä, nimi 30 merkkiä |
 | 23.12.2026 | U1 hyväksytty; U2 aloitettu |
