@@ -56,7 +56,7 @@ receipt-calculator/         UUSI sovellus
   main.ts                   käynnistys ja näkymien vaihto
   src/state/                laskelman tila: rivit, korjaukset, jakovalinnat, kumoaminen (puhtaat funktiot)
   src/storage/              keskeneräinen laskelma 24 h (VR-15–VR-18)
-  src/views/                näkymät: syöttö, tarkistus, jako ja tulos, asetukset
+  src/views/                näkymät: alku, lukeminen, laskelmasivu (versio 2, U3), asetukset
 public/receipt-calculator/  manifest, sw.js, kuvakkeet
 public/models/pp-ocrv5-mobile/  mallit siirretään yhteiseen paikkaan; molemmat sovellukset hakevat ne täältä omiin välimuisteihinsa
 ```
@@ -84,6 +84,18 @@ Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `d
 | **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Tyhjennä laskelma). Tilarivi: "Täsmää kuitin summaan X €" tai erotus, ja "N tarkistettavaa" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
 | **Valintatila** | Henkilön napautus: yläpalkki henkilön värillä, nimi muokattavana, "Napauta tuotteet · N valittu · osuus", Poista henkilö ja Valmis. Rivin napautus valitsee tai poistaa valinnan (ympyrä ja ✓); valitsemattomat himmennetään. | VR-09, VR-09a, VR-12 |
 | **Asetukset** (pieni) | Mallien koko, mallien poisto ja uudelleenlataus, versio ja päivitys, loki vianetsintään | VR-20 |
+
+Toteutuksen tarkennukset U3:ssa (23.12.2026):
+
+- Rivin kentät tallentuvat Valmis-painikkeesta (tai rivin uudesta napautuksesta) yhtenä kumoamisaskeleena. Kenelle-valinnat tallentuvat heti, kuten valintatilassa. Valmis ilman muutoksia kuittaa tarkistettavan rivin. Jos kentissä on virhe, Valmis pitää valikon auki syineen, eikä toista riviä avata ennen korjausta; rivin uusi napautus hylkää virheelliset muutokset ja sulkee valikon. Tyhjänä jätetty uusi rivi hylätään.
+- Pullonpalautuksella näytetään vain nimi, tyyppi ja summa.
+- Alennukset (ryhmäalennukset ja koko ostoksen alennus) ja kuitin loppusumma ovat omana listanaan tuotteiden alla, ja ne muokataan samanlaisessa alasvetovalikossa. Tilarivin summamerkki avaa loppusumman. Koko ostoksen alennuksen voi lisätä listan "Lisää koko ostoksen alennus" -rivistä.
+- Näytä kuitti avaa kuvan tai PDF:n tuotteiden alle (Piilota vapauttaa muistin).
+- Tyhjennä laskelma ilman vahvistusta: alkunäkymässä Kumoa palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026).
+- Rajaa kuva uudelleen lisätään ⋯-valikkoon U4:ssä.
+- Asetukset ja tiedot ovat alkunäkymän alalaidassa.
+- Uusi henkilö: näppäimistön Valmis (Enter) lisää henkilön ja avaa valintatilan; kentästä poistuminen vain lisää henkilön.
+- Ilmoitus Kumoa-painikkeella: rivin, henkilön ja alennuksen poisto sekä pikatoiminnot. Seuraava muutos sulkee ilmoituksen, joten Kumoa peruu aina ilmoituksen kuvaaman toiminnon.
 
 Ulkoasu (A3):
 

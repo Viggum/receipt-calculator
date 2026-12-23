@@ -1,9 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { calculationFromDraft } from '../v1/calculation.ts';
+import { calculationFromDraft } from '../state/calculation.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
-import { emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';
+import { changesRow, emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';
 
 describe('parseEuroCents', () => {
   it.each<[string, number | null]>([
@@ -86,6 +86,22 @@ describe('row form (VR-06, VR-07)', () => {
 
   it('drops the unit when there is no quantity', () => {
     expect(parseRowForm({ ...emptyRowForm(), name: 'X', unit: 'kg', total: '1' })).toMatchObject({ ok: true, fields: { quantity: null, unit: null } });
+  });
+
+  it('ignores the item fields a bottle return does not show (C4)', () => {
+    const values: RowFormValues = { ...emptyRowForm(), type: 'bottle-return', name: 'PALAUTUS', quantity: 'x', unitPrice: '1,00', discount: '0,10', deposit: '0,15', total: '0,40' };
+    expect(parseRowForm(values)).toEqual({
+      ok: true,
+      fields: { type: 'bottle-return', name: 'PALAUTUS', quantity: null, unit: null, unitPriceCents: null, discountCents: 0, depositCents: 0, totalCents: -40 },
+    });
+    expect(quantityHint(values)).toBe('');
+  });
+
+  it('tells whether the form changes the row (Valmis without changes is no undo step)', () => {
+    const parsed = parseRowForm(rowFormValues(ROW));
+    expect(parsed.ok && changesRow(ROW, parsed.fields)).toBe(false);
+    const edited = parseRowForm({ ...rowFormValues(ROW), total: '0,92' });
+    expect(edited.ok && changesRow(ROW, edited.fields)).toBe(true);
   });
 
   it('names every field that is wrong, in Finnish', () => {

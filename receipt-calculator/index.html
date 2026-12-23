@@ -8,8 +8,8 @@
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef2ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1310" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="Kuittilaskuri" />
     <link rel="manifest" href="/receipt-calculator/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/receipt-calculator/icons/icon-180.png" />
@@ -17,223 +17,238 @@
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
-    <main>
-      <header class="app-bar">
-        <!-- Shown while reviewing: back to the start, and the quick actions (VR-10). -->
-        <button id="review-back" type="button" class="icon-button" aria-label="Alkuun" hidden>
+    <!-- One file input for every view; its labels open the camera / photo / file menu (VR-01). -->
+    <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" aria-hidden="true" />
+
+    <!-- Start (C4) -->
+    <section id="view-start" class="view view-start">
+      <div class="start-inner">
+        <h1 class="start-title">Kuittilaskuri</h1>
+        <p class="start-lead">Jaa kuitin ostokset kavereiden kanssa.</p>
+        <div id="crash" class="alert" hidden></div>
+        <label role="button" class="start-primary" for="file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" /><path d="M15.5 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z" /></svg>
+          <span>Kuvaa tai valitse kuitti</span>
+        </label>
+        <p class="start-hint">
+          Sähköinen kuitti (PDF) tai kuvakaappaus luetaan tarkimmin. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
+          tallenneta.
+        </p>
+        <button id="resume-button" type="button" class="start-resume" hidden>
+          <span class="resume-title">Jatka edellistä</span>
+          <span id="resume-text" class="resume-meta"></span>
+        </button>
+        <button id="manual" type="button" class="text-button">Syötä tuotteet käsin</button>
+
+        <details id="settings" class="settings">
+          <summary>Asetukset ja tiedot</summary>
+
+          <h2>Tunnistusmallit</h2>
+          <div class="card stack">
+            <p id="model-status" class="muted">Tarkistetaan…</p>
+            <progress id="model-progress" max="1" value="0" hidden></progress>
+            <div class="buttons">
+              <button id="model-download" type="button" class="secondary">Lataa mallit uudelleen</button>
+              <button id="model-delete" type="button" class="secondary">Poista mallit</button>
+            </div>
+          </div>
+
+          <h2>Versio</h2>
+          <div class="card stack">
+            <p id="version" class="muted"></p>
+            <p id="sw-status" class="muted">Tarkistetaan…</p>
+            <button id="update" type="button" class="primary" hidden>Uusi versio saatavilla – päivitä</button>
+          </div>
+
+          <h2>Tallennustila tällä sivulla</h2>
+          <div class="card">
+            <ul id="storage" class="plain"></ul>
+          </div>
+
+          <h2>Loki</h2>
+          <div class="card stack">
+            <p class="muted">Vain tällä laitteella. Ei kuitin sisältöä eikä nimiä: vain vaiheet, ajat ja virheet.</p>
+            <p id="read-stats"></p>
+            <ul id="log" class="plain log"></ul>
+            <button id="clear-log" type="button" class="secondary">Tyhjennä loki</button>
+          </div>
+        </details>
+
+        <p class="muted footer"><a href="/pwa-apps/">Sovellusportaali</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
+      </div>
+    </section>
+
+    <!-- Reading (VR-04, VR-19) -->
+    <section id="view-reading" class="view view-center" hidden>
+      <div class="center-inner">
+        <p id="reading-label" class="reading-step" aria-live="polite">Luetaan kuittia…</p>
+        <progress id="reading-progress" max="1" value="0"></progress>
+        <p id="reading-note" class="muted"></p>
+        <button id="cancel" type="button" class="text-button">Keskeytä</button>
+      </div>
+    </section>
+
+    <!-- A failed read (VR-05) -->
+    <section id="view-error" class="view view-center" hidden>
+      <div class="center-inner">
+        <p id="error-text" class="error-text" role="alert"></p>
+        <div class="button-stack">
+          <button id="retry" type="button" class="primary">Yritä uudelleen</button>
+          <label role="button" class="button secondary" for="file">Vaihda kuva</label>
+          <button id="error-manual" type="button" class="secondary">Syötä tuotteet käsin</button>
+          <button id="error-back" type="button" class="text-button">Alkuun</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- The calculation on one page (C4, VR-06–VR-14) -->
+    <section id="view-calc" class="view view-calc" hidden>
+      <header id="topbar" class="topbar">
+        <button id="calc-back" type="button" class="icon-btn" aria-label="Alkuun">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <h1>Kuittilaskuri</h1>
-        <button id="review-menu" type="button" class="icon-button" aria-label="Toiminnot" popovertarget="menu" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+        <div class="topbar-title">
+          <h1 id="calc-title"></h1>
+          <p id="calc-time"></p>
+        </div>
+        <button id="calc-menu" type="button" class="icon-btn" aria-label="Toiminnot" popovertarget="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dot-icon" d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
         </button>
       </header>
 
-      <!-- One file input for every view; its labels open the camera / photo / file menu (VR-01). -->
-      <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" aria-hidden="true" />
-
-      <div id="crash" class="card alert" hidden></div>
-
-      <section id="view-start" class="stack">
-        <p class="muted">
-          Jakaa yhden kuitin ostokset sinun ja kaverin kesken. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
-          tallenneta.
-        </p>
-        <label role="button" class="button primary-action" for="file">Kuvaa tai valitse kuitti</label>
-        <p class="muted">Sähköisen kuitin PDF luetaan tarkimmin. Valokuvasta luettu kuitti kannattaa tarkistaa.</p>
-        <button id="manual" type="button" class="link">Syötä kuitti käsin</button>
-        <div id="resume" class="card stack" hidden>
-          <p id="resume-text"></p>
-          <button id="resume-button" type="button" class="secondary">Jatka edellistä</button>
+      <!-- Selection mode (VR-09a): the person's colour, the name to edit, their rows. -->
+      <header id="selectbar" class="selectbar" hidden>
+        <span class="sel-dot"></span>
+        <div class="sel-text">
+          <input id="sel-name" class="sel-name" type="text" aria-label="Nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
+          <span id="sel-meta" class="sel-meta" aria-live="polite"></span>
         </div>
-      </section>
+        <button id="sel-remove" type="button" class="sel-remove" aria-label="Poista henkilö">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+        </button>
+        <button id="sel-done" type="button" class="sel-done">Valmis</button>
+      </header>
 
-      <section id="view-reading" class="card stack" hidden>
-        <p id="reading-label" class="reading-label" aria-live="polite">Luetaan kuittia…</p>
-        <progress id="reading-progress" max="1" value="0"></progress>
-        <p id="reading-note" class="muted"></p>
-        <button id="cancel" type="button" class="secondary">Keskeytä</button>
-      </section>
-
-      <section id="view-error" class="card stack" hidden>
-        <p id="error-text" role="alert"></p>
-        <div class="buttons">
-          <button id="retry" type="button">Yritä uudelleen</button>
-          <label role="button" class="button secondary" for="file">Vaihda kuva</label>
-          <button id="error-manual" type="button" class="secondary">Syötä käsin</button>
-          <button id="error-back" type="button" class="secondary">Alkuun</button>
-        </div>
-      </section>
-
-      <section id="view-review" class="stack" hidden>
-        <h2 class="rows-heading"><span id="rows-heading">Ostosrivit</span><span id="rows-issues" class="issue-count"></span></h2>
-        <div class="card">
-          <ul id="review-rows" class="rows"></ul>
-          <button id="add-row" type="button" class="secondary wide">+ Lisää rivi</button>
+      <div id="calc-body" class="calc-body">
+        <div class="status">
+          <button id="status-total" type="button" class="pill"></button>
+          <button id="status-issues" type="button" class="pill warn" hidden></button>
         </div>
 
-        <!-- The receipt as chosen, below the rows to compare them; in memory only while the app is open (TS-03, C5). -->
-        <details id="receipt-panel" class="card receipt-panel" hidden>
-          <summary id="receipt-summary">Näytä kuitti</summary>
+        <div id="people" class="people" role="group" aria-label="Henkilöt">
+          <input id="person-input" class="person-input" type="text" placeholder="Nimi" aria-label="Uuden henkilön nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" hidden />
+          <button id="person-add" type="button" class="person-add">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Lisää henkilö
+          </button>
+        </div>
+        <p id="people-error" class="people-error" role="alert"></p>
+
+        <ul id="items" class="items" aria-label="Tuotteet"></ul>
+        <button id="add-row" type="button" class="add-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Lisää tuote
+        </button>
+
+        <!-- Discounts as rows of their own, and the printed total (VR-06, VR-08). -->
+        <ul id="totals" class="items totals" aria-label="Alennukset ja loppusumma"></ul>
+
+        <!-- The receipt as chosen, in memory only while the app is open (TS-03, C5). -->
+        <div id="receipt-panel" class="receipt-panel" hidden>
           <div class="receipt-bar">
             <p id="receipt-status" class="muted"></p>
-            <button id="receipt-zoom" type="button" class="secondary">Suurenna</button>
+            <button id="receipt-zoom" type="button" class="secondary small">Suurenna</button>
+            <button id="receipt-hide" type="button" class="secondary small">Piilota</button>
           </div>
           <div id="receipt-pages" class="receipt-pages"></div>
-        </details>
-
-        <h2>Alennukset</h2>
-        <div class="card">
-          <ul id="review-discounts" class="rows"></ul>
-          <button id="add-purchase-discount" type="button" class="secondary wide">+ Koko ostoksen alennus</button>
         </div>
 
-        <h2>Summat</h2>
-        <div class="card summary">
-          <div class="summary-line"><span>Yhteensä (rivit ja alennukset)</span><span id="sum-rows" class="amount"></span></div>
-          <button id="sum-printed-button" type="button" class="summary-line summary-edit">
-            <span>Kuitin loppusumma</span><span id="sum-printed" class="amount"></span>
-          </button>
-          <div id="sum-difference-line" class="summary-line difference">
-            <span>Erotus</span><span id="sum-difference" class="amount"></span>
-          </div>
-          <p id="sum-note" class="muted"></p>
-        </div>
+        <p id="calc-saved" class="calc-note"></p>
+      </div>
 
-        <p id="review-saved" class="muted"></p>
-        <div class="buttons">
-          <label role="button" class="button secondary" for="file">Lue uusi kuitti</label>
-        </div>
+      <!-- Always visible with the rows (VR-13, VR-14); not a live region, so VoiceOver does not read every change. -->
+      <footer id="sheet" class="sheet">
+        <button id="sheet-handle" type="button" class="sheet-handle" aria-expanded="true" aria-label="Pienennä yhteenveto"></button>
+        <div id="total-bar" class="total-bar" aria-hidden="true"></div>
+        <ul id="owes" class="owes" aria-label="Osuudet"></ul>
+        <p id="sheet-problem" class="sheet-problem" hidden></p>
+        <div class="sheet-meta"><span>Kuitti yhteensä</span><strong id="sheet-total"></strong></div>
+      </footer>
+    </section>
 
-        <!-- Always visible while reviewing (VR-13, VR-14). -->
-        <div id="result-bar" class="result-bar">
-          <p id="result-headline" class="result-headline"></p>
-          <p id="result-detail" class="result-detail"></p>
-        </div>
-      </section>
-
-      <!-- Row editor (VR-06, VR-07). The form is never submitted anywhere (CSP form-action 'none'). -->
-      <dialog id="row-dialog" class="sheet" aria-labelledby="row-title">
-        <form id="row-form" class="stack" novalidate>
-          <h3 id="row-title" tabindex="-1" autofocus>Muokkaa riviä</h3>
-          <p id="row-issue" class="issue-text"></p>
+    <!-- The inline editors; moved into the row that is open. Forms are never submitted anywhere (CSP form-action 'none'). -->
+    <div id="editor-store" hidden>
+      <form id="row-form" class="item-edit" novalidate>
+        <p id="row-issue" class="flag-note"></p>
+        <div class="fields">
+          <label class="field wide">Nimi
+            <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
+            <span class="field-error" data-error="name"></span>
+          </label>
+          <label class="field item-only">Määrä
+            <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="quantity"></span>
+          </label>
+          <label class="field item-only">Yksikkö
+            <select id="row-unit">
+              <option value="pcs">kpl</option>
+              <option value="kg">kg</option>
+            </select>
+          </label>
+          <label class="field item-only">Yksikköhinta €
+            <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="unitPrice"></span>
+          </label>
+          <label class="field item-only">Alennus €
+            <input id="row-discount" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="discount"></span>
+          </label>
+          <label class="field item-only">Pantti €
+            <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+            <span class="field-error" data-error="deposit"></span>
+          </label>
           <label class="field">Tyyppi
             <select id="row-type">
               <option value="item">Tuote</option>
               <option value="bottle-return">Pullonpalautus</option>
             </select>
           </label>
-          <label class="field">Nimi
-            <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
-            <span class="field-error" data-error="name"></span>
-          </label>
-          <div class="field-row">
-            <label class="field">Määrä
-              <input id="row-quantity" type="text" inputmode="decimal" autocomplete="off" />
-              <span class="field-error" data-error="quantity"></span>
-            </label>
-            <label class="field">Yksikkö
-              <select id="row-unit">
-                <option value="pcs">kpl</option>
-                <option value="kg">kg</option>
-              </select>
-            </label>
-            <label class="field">Yksikköhinta €
-              <input id="row-unit-price" type="text" inputmode="decimal" autocomplete="off" />
-              <span class="field-error" data-error="unitPrice"></span>
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">Alennus €
-              <input id="row-discount" type="text" inputmode="decimal" autocomplete="off" />
-              <span class="field-error" data-error="discount"></span>
-            </label>
-            <label class="field">Pantti €
-              <input id="row-deposit" type="text" inputmode="decimal" autocomplete="off" />
-              <span class="field-error" data-error="deposit"></span>
-            </label>
-          </div>
-          <label class="field">Rivin summa € alennuksen ja pantin kanssa
-            <input id="row-total" type="text" inputmode="decimal" autocomplete="off" class="total-input" />
+          <label class="field wide">Rivin summa € alennuksen ja pantin kanssa
+            <input id="row-total" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="total"></span>
           </label>
-          <p id="row-hint" class="muted"></p>
-          <div class="buttons">
-            <button id="row-save" type="submit">Valmis</button>
-            <button id="row-cancel" type="button" class="secondary">Peruuta</button>
-            <button id="row-delete" type="button" class="danger">Poista rivi</button>
-          </div>
-        </form>
-      </dialog>
-
-      <!-- One amount: the printed total, the purchase discount or a group discount (VR-06, VR-08). -->
-      <dialog id="amount-dialog" class="sheet" aria-labelledby="amount-title">
-        <form id="amount-form" class="stack" novalidate>
-          <h3 id="amount-title"></h3>
-          <p id="amount-info" class="muted"></p>
-          <label class="field"><span id="amount-label"></span>
-            <input id="amount-input" type="text" inputmode="decimal" autocomplete="off" class="total-input" />
-            <span id="amount-error" class="field-error"></span>
-          </label>
-          <div class="buttons">
-            <button id="amount-save" type="submit">Valmis</button>
-            <button id="amount-cancel" type="button" class="secondary">Peruuta</button>
-            <button id="amount-remove" type="button" class="danger"></button>
-          </div>
-        </form>
-      </dialog>
-
-      <!-- Quick actions (VR-10, VR-11, VR-17): a small list under the ⋯ button; a tap outside closes it. -->
-      <div id="menu" class="menu-popover" popover>
-        <button id="all-half" type="button" class="menu-item"><span class="menu-icon" aria-hidden="true">½</span>Kaikki puoliksi</button>
-        <button id="all-full" type="button" class="menu-item">
-          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>Kaikki kokonaan
-        </button>
-        <button id="clear-calculation" type="button" class="menu-item danger">
-          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6L6 18" /></svg>Tyhjennä laskelma
-        </button>
-      </div>
-
-      <div id="toast" class="toast" role="status" hidden>
-        <span id="toast-text"></span>
-        <button id="toast-undo" type="button" class="secondary">Kumoa</button>
-      </div>
-
-      <details id="settings" class="settings">
-        <summary>Asetukset ja tiedot</summary>
-
-        <h2>Tunnistusmallit</h2>
-        <div class="card stack">
-          <p id="model-status" class="muted">Tarkistetaan…</p>
-          <progress id="model-progress" max="1" value="0" hidden></progress>
-          <div class="buttons">
-            <button id="model-download" type="button" class="secondary">Lataa mallit uudelleen</button>
-            <button id="model-delete" type="button" class="secondary">Poista mallit</button>
-          </div>
         </div>
-
-        <h2>Versio</h2>
-        <div class="card stack">
-          <p id="version" class="muted"></p>
-          <p id="sw-status" class="muted">Tarkistetaan…</p>
-          <button id="update" type="button" hidden>Uusi versio saatavilla – päivitä</button>
+        <p id="row-hint" class="edit-hint"></p>
+        <p class="edit-label">Kenelle</p>
+        <div id="row-people" class="who-toggles" role="group" aria-label="Kenelle"></div>
+        <div class="edit-foot">
+          <button id="row-delete" type="button" class="row-delete">Poista rivi</button>
+          <button id="row-done" type="submit" class="row-close">Valmis</button>
         </div>
+      </form>
 
-        <h2>Tallennustila tällä sivulla</h2>
-        <div class="card">
-          <ul id="storage" class="plain"></ul>
+      <form id="amount-form" class="item-edit" novalidate>
+        <p id="amount-info" class="edit-hint"></p>
+        <label class="field wide"><span id="amount-label"></span>
+          <input id="amount-input" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
+          <span id="amount-error" class="field-error"></span>
+        </label>
+        <div class="edit-foot">
+          <button id="amount-remove" type="button" class="row-delete"></button>
+          <button id="amount-done" type="submit" class="row-close">Valmis</button>
         </div>
+      </form>
+    </div>
 
-        <h2>Loki</h2>
-        <div class="card stack">
-          <p class="muted">Vain tällä laitteella. Ei kuitin sisältöä: vain vaiheet, ajat ja virheet.</p>
-          <p id="read-stats"></p>
-          <ul id="log" class="plain log"></ul>
-          <button id="clear-log" type="button" class="secondary">Tyhjennä loki</button>
-        </div>
-      </details>
+    <!-- Quick actions (VR-10, VR-11, VR-17): a small list under the ⋯ button; a tap outside closes it. -->
+    <div id="menu" class="menu" popover>
+      <button id="share-all" type="button">Jaa kaikki kaikille tasan</button>
+      <button id="clear-split" type="button">Tyhjennä jako</button>
+      <button id="toggle-receipt" type="button">Näytä kuitti</button>
+      <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
+    </div>
 
-      <p class="muted footer"><a href="/pwa-apps/">Sovellusportaali</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
-    </main>
+    <div id="toast" class="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-undo" type="button">Kumoa</button>
+    </div>
   </body>
 </html>

@@ -6,22 +6,21 @@ Sovelluksessa ei ole palvelinta eikä maksullisia palveluita. Kaikki tapahtuu pu
 
 ## Mitä se tekee
 
-Kuittilaskuri jakaa yhden kuitin ostokset kahden kesken: kuka maksaa kenelle ja kuinka paljon.
+Kuittilaskuri jakaa yhden kuitin ostokset kahden tai useamman henkilön kesken ja näyttää jokaisen osuuden.
 
 - **Kuitti luetaan puhelimessa.** Valokuva tai kuvakaappaus tunnistetaan laitteella ([PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) ja [ONNX Runtime Web](https://onnxruntime.ai/)), ja sähköisen kuitin PDF:stä luetaan sen tekstikerros ([pdf.js](https://mozilla.github.io/pdf.js/)). Kuvaa tai PDF:ää ei lähetetä minnekään eikä tallenneta.
 - **Tunnistus on luonnos, jonka käyttäjä tarkistaa.** Epävarmat rivit merkitään. Rivien summaa verrataan kuitin loppusummaan, ja mahdollinen erotus näytetään. Hintoja ei koskaan muuteta automaattisesti täsmäämään. Kuitin voi avata rivien alle vertailtavaksi.
-- **Jako riveittäin.** Jokainen rivi on oletuksena kaverin. Rivin voi puolittaa tai jättää pois kaverin osuudesta, ja tulos näkyy alareunassa: "Kaveri maksaa X €".
+- **Jako henkilöille.** Laskelmaan lisätään henkilöt nimillä. Henkilöä napauttamalla valitaan hänen tuotteensa, ja usealle valittu tuote jaetaan heidän kesken tasan. Jokaisen osuus näkyy alareunan yhteenvedossa, samoin tuotteet, joita ei ole vielä jaettu. Nimet ovat vain laskelmassa.
 - **Laskenta on tarkka.** Rahat käsitellään kokonaislukusentteinä, jako lasketaan tarkkoina murtolukuina, ja tulos pyöristetään vain kerran lopussa. Alennukset ja pantit jaetaan sääntöjen mukaan ([vaatimukset, A5](docs/REQUIREMENTS.md)).
 
 ### Käyttöönotto
 
 1. Avaa iPhonen Safarissa <https://viggum.github.io/receipt-calculator/receipt-calculator/> ja valitse Jaa → **Lisää Koti-valikkoon**.
 2. Avaa sovellus kotinäytöltä ja valitse **Kuvaa tai valitse kuitti**. Ensimmäinen kuvan luku lataa tunnistusmallit (noin 13 Mt) laitteelle. Lataus tehdään vain kerran.
-3. Tarkista oranssilla merkityt rivit napauttamalla niitä. Valitse sitten rivien jako:
-   - **Roskakori** rivin vasemmassa reunassa: rivi ei kuulu kaverille.
-   - **½** rivin oikeassa reunassa: rivi jaetaan puoliksi.
+3. Tarkista oranssilla merkityt rivit: rivin napautus avaa sen tiedot ja Kenelle-valinnat.
+4. Lisää henkilöt (**Lisää henkilö**) ja napauta kunkin tuotteet. Laskelma alkaa henkilöllä "Minä"; listan ensimmäinen maksaa pyöristyksestä jäävät sentit.
 
-Laskelma säilyy laitteella 24 tuntia, ja uusi kuitti korvaa sen. Oikean yläkulman ⋯-valikosta voi puolittaa tai palauttaa kaikki rivit kerralla tai tyhjentää laskelman.
+Laskelma säilyy laitteella 24 tuntia, ja uusi kuitti korvaa sen. Oikean yläkulman ⋯-valikosta voi jakaa kaikki tuotteet kaikille tasan, tyhjentää jaon, näyttää kuitin tai tyhjentää laskelman. Poistot ja pikatoiminnot voi perua Kumoa-painikkeella.
 
 ## Kuittitesti
 

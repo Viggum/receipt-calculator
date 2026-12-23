@@ -12,3 +12,51 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''
   if (className) node.className = className;
   return node;
 }
+
+export function button(text: string, className = ''): HTMLButtonElement {
+  const node = element('button', text, className);
+  node.type = 'button';
+  return node;
+}
+
+/** Smooth scrolling only when the user has not asked for reduced motion (A3). */
+export const scrollBehavior = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Line icons drawn with DOM calls (no markup strings); paths in a 24 × 24 box. */
+export const ICONS = {
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  chevron: ['M6 9l6 6 6-6'],
+  plus: ['M12 5v14M5 12h14'],
+  trash: ['M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12'],
+  warn: ['M12 8v5M12 16.5v.5', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
+} satisfies Record<string, string[]>;
+
+export function icon(name: keyof typeof ICONS, className = ''): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  if (className) svg.setAttribute('class', className);
+  for (const d of ICONS[name]) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/**
+ * Makes `nodes` the children of `parent`, in order, without moving a node that is already
+ * in its place: a moved element loses the focus, and iOS then closes the keyboard of the
+ * row being edited. Other children are removed.
+ */
+export function syncChildren(parent: Element, nodes: readonly Element[]): void {
+  // Removing first keeps the remaining nodes in place when only some are dropped.
+  const wanted = new Set(nodes);
+  for (const child of [...parent.children]) if (!wanted.has(child)) child.remove();
+  nodes.forEach((node, i) => {
+    const current = parent.children[i];
+    if (current !== node) parent.insertBefore(node, current ?? null);
+  });
+}

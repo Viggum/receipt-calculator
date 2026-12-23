@@ -7,7 +7,7 @@
 import { formatCents } from '../../../shared/ui/format.ts';
 import { extendedCents, hasQuantityMismatch } from '../../../shared/receipt-core/validate/validate-draft.ts';
 import type { RowType } from '../../../shared/receipt-core/types.ts';
-import { MAX_NAME_LENGTH, type CalcRow, type NewRow } from '../v1/calculation.ts';
+import { MAX_NAME_LENGTH, type CalcRow, type NewRow } from '../state/calculation.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
 
 export interface RowFormValues {
@@ -46,7 +46,12 @@ export type RowFormResult = { ok: true; fields: RowFields } | { ok: false; error
 /** −|cents|, but 0 stays 0 (never −0, which would differ in comparisons and storage). */
 const negative = (cents: number): number => (cents === 0 ? 0 : -Math.abs(cents));
 
-export function parseRowForm(values: RowFormValues): RowFormResult {
+/** The fields a bottle return does not show (C4: name and total only); their values are ignored for it. */
+export const ITEM_ONLY_FIELDS = ['quantity', 'unitPrice', 'discount', 'deposit'] as const;
+
+export function parseRowForm(input: RowFormValues): RowFormResult {
+  const values: RowFormValues =
+    input.type === 'bottle-return' ? { ...input, ...Object.fromEntries(ITEM_ONLY_FIELDS.map((f) => [f, ''])), unit: 'pcs' } : input;
   const errors: Partial<Record<RowField, string>> = {};
   const name = values.name.trim();
   if (name.length > MAX_NAME_LENGTH) errors.name = 'Nimi on liian pitkä.';
@@ -102,4 +107,9 @@ export function quantityHint(values: RowFormValues): string {
   return hasQuantityMismatch(row)
     ? `Määrä × hinta = ${formatCents(product)} €, mutta rivin hinta${extra} on ${formatCents(before)} €. Tarkista kuitilta; summaa ei muuteta itsestään.`
     : `Määrä × hinta = ${formatCents(product)} € täsmää.`;
+}
+
+/** The form would change the row (otherwise Valmis only marks it checked, no undo step). */
+export function changesRow(row: CalcRow, fields: RowFields): boolean {
+  return (Object.keys(fields) as (keyof RowFields)[]).some((key) => row[key] !== fields[key]);
 }

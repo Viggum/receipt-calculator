@@ -2,7 +2,7 @@
  * Parsing what the user types into amounts (VR-06). Euros become integer cents with
  * string arithmetic only, never through a float (A5). No DOM, so it can be tested in Node.
  */
-import { MAX_ABS_CENTS, MAX_QUANTITY } from '../v1/calculation.ts';
+import { MAX_ABS_CENTS, MAX_QUANTITY } from '../state/calculation.ts';
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 

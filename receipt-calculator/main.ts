@@ -10,12 +10,14 @@ import { APP_VERSION } from './src/app-version.ts';
 import { readLogText, readStats, readStatsText } from './src/diagnostics/read-log.ts';
 import { canRetry, classifyReadError, failureText, progressView, type ReadFailure } from './src/recognition/read-messages.ts';
 import { readReceipt, type ReadDeps } from './src/recognition/read-receipt.ts';
-import { calculationFromDraft, emptyCalculation, type Calculation } from './src/v1/calculation.ts';
-import { summarize } from './src/v1/summary.ts';
-import { loadCalculation } from './src/v1/calculation-store.ts';
+import { calculationFromDraft, emptyCalculation, type Calculation } from './src/state/calculation.ts';
+import { summarize } from './src/state/summary.ts';
+import { loadCalculation } from './src/storage/calculation-store.ts';
+import { resumeText } from './src/views/calculation-texts.ts';
+import { createCalculationView } from './src/views/calculation-view.ts';
 import { byId, element } from './src/views/dom.ts';
-import { resumeText } from './src/views/result-texts.ts';
-import { createReview } from './src/views/review.ts';
+import { createReceiptViewer } from './src/views/receipt-viewer.ts';
+import { createToast } from './src/views/toast.ts';
 
 /** Prefix for every cache name and storage key of this app (TS-04). Must match sw.js. */
 const APP_ID = 'receipt-calculator';
@@ -29,9 +31,8 @@ const ui = {
     start: byId('view-start'),
     reading: byId('view-reading'),
     error: byId('view-error'),
-    review: byId('view-review'),
+    calc: byId('view-calc'),
   },
-  resume: byId('resume'),
   resumeText: byId('resume-text'),
   resumeButton: byId<HTMLButtonElement>('resume-button'),
   readingLabel: byId('reading-label'),
@@ -43,8 +44,6 @@ const ui = {
   errorBack: byId<HTMLButtonElement>('error-back'),
   errorManual: byId<HTMLButtonElement>('error-manual'),
   manual: byId<HTMLButtonElement>('manual'),
-  reviewBack: byId<HTMLButtonElement>('review-back'),
-  reviewMenu: byId<HTMLButtonElement>('review-menu'),
   modelStatus: byId('model-status'),
   modelProgress: byId<HTMLProgressElement>('model-progress'),
   modelDownload: byId<HTMLButtonElement>('model-download'),
@@ -117,31 +116,42 @@ document.addEventListener('visibilitychange', () => {
 
 type View = keyof typeof ui.views;
 
+const toast = createToast();
+
 function show(view: View): void {
   for (const [name, section] of Object.entries(ui.views)) section.hidden = name !== view;
-  // The ‹ and ⋯ buttons in the top bar belong to the review.
-  ui.reviewBack.hidden = view !== 'review';
-  ui.reviewMenu.hidden = view !== 'review';
+  toast.hide();
   window.scrollTo(0, 0);
 }
 
-const review = createReview({
+const calculation = createCalculationView({
   store,
   log,
-  onCleared: () => {
+  toast,
+  receipt: createReceiptViewer(log),
+  onBack: () => showStart(),
+  onCleared: (cleared) => {
+    // Kumoa brings the calculation back, with its file (user's decision 23.12.2026, VR-12).
+    const file = readReceiptFile;
     readReceiptFile = null;
     showStart();
+    toast.show('Laskelma tyhjennetty.', () => {
+      readReceiptFile = file;
+      show('calc');
+      calculation.restore(cleared);
+      log('info', 'Tyhjennys kumottu.');
+    });
   },
 });
 
 function showStart(): void {
   currentFile = null;
-  review.close();
+  calculation.close();
   const calc = loadCalculation(store);
   // The file belongs to one calculation; once that is replaced or gone, let it go (C5).
   if (readReceiptFile !== null && readReceiptFile.createdAt !== calc?.createdAt) readReceiptFile = null;
-  ui.resume.hidden = calc === null;
-  if (calc !== null) ui.resumeText.textContent = resumeText(calc, summarize(calc));
+  ui.resumeButton.hidden = calc === null;
+  if (calc !== null) ui.resumeText.textContent = resumeText(calc);
   show('start');
 }
 
@@ -152,10 +162,10 @@ function showError(failure: ReadFailure): void {
   ui.errorText.textContent = failureText(failure);
 }
 
-function showReview(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean } = {}): void {
-  show('review');
+function showCalculation(calc: Calculation, options: { newRow?: boolean; saveNow?: boolean } = {}): void {
+  show('calc');
   const file = readReceiptFile !== null && readReceiptFile.createdAt === calc.createdAt ? readReceiptFile.file : null;
-  review.open(calc, { ...options, file });
+  calculation.open(calc, { ...options, file });
 }
 
 // ---- Reading a receipt ----
@@ -205,7 +215,7 @@ async function read(file: File): Promise<void> {
     log('info', readLogText.done(pdf, calc.rows.length, summarize(calc).rowsWithIssues, totalMs));
     readReceiptFile = { file, createdAt: calc.createdAt };
     currentFile = null;
-    showReview(calc); // saves it, replacing the previous receipt (VR-17)
+    showCalculation(calc); // saves it, replacing the previous receipt (VR-17)
   } catch (error) {
     const failure = classifyReadError(error, { aborted: signal.aborted, pdf });
     log(failure === 'cancelled' ? 'info' : 'error', failure === 'cancelled' ? readLogText.cancelled() : readLogText.failed(failure, errorText(error)));
@@ -233,18 +243,17 @@ ui.retry.addEventListener('click', () => {
   if (currentFile !== null) void read(currentFile);
 });
 ui.errorBack.addEventListener('click', showStart);
-ui.reviewBack.addEventListener('click', showStart);
 ui.resumeButton.addEventListener('click', () => {
   const calc = loadCalculation(store);
   if (calc === null) showStart();
-  else showReview(calc);
+  else showCalculation(calc);
 });
 // Entering a receipt by hand (VR-07), e.g. when it cannot be read; replaces the previous one at its first row.
 const enterByHand = (): void => {
   if (busy) return;
   currentFile = null;
   log('info', 'Kuitti syötetään käsin.');
-  showReview(emptyCalculation(), { addRow: true, saveNow: false });
+  showCalculation(emptyCalculation(), { newRow: true, saveNow: false });
 };
 ui.manual.addEventListener('click', enterByHand);
 ui.errorManual.addEventListener('click', enterByHand);

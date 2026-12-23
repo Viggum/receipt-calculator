@@ -1,8 +1,7 @@
 /**
  * Undo (VR-12): every change keeps the previous calculation, so a deletion, a split
  * choice or an edit can be taken back. Kept in memory only; a restored calculation
- * starts with an empty history. Generic over the calculation type (version 1 views
- * use it until U3).
+ * starts with an empty history.
  */
 
 export const MAX_UNDO = 50;

@@ -92,7 +92,7 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 
 1. Päivitä Kuittilaskuri uusimpaan versioon: Asetukset ja tiedot → Versio → päivitä (tarvittaessa sulje sovellus ja avaa uudelleen) ja tarkista versionumero. Paina Loki-kohdassa **Tyhjennä loki**, jotta lukutilasto alkaa alusta.
 2. Lue vähintään 10 eri kuittia koko polku läpi: lue, tarkista ja korjaa, jaa. Mukaan PDF, kuvakaappaus ja valokuvia. Älä siirry toiseen sovellukseen luvun aikana; jos jouduit sulkemaan sovelluksen, kerro se.
-3. Syötä lisäksi yksi A5:n esimerkki käsin ("Syötä kuitti käsin"): 3,49 € kokonaan ja 1,99 € puoliksi → "Kaveri maksaa 4,48 €".
+3. Syötä lisäksi U0:n mallin kuitti käsin ("Syötä tuotteet käsin"; A5, usean hengen esimerkit): henkilöt Minä, Mika ja Jenna ja tuotteet 1,19 € Minä, 1,79 € Minä ja Mika, 5,49 € Mika ja Jenna, 1,00 € Jenna, 2,89 € Minä ja Jenna, 1,99 € jakamatta, 1,98 € kaikki kolme, 2,29 € Mika ja pullonpalautus 0,40 € Minä → Minä 3,79 €, Mika 6,59 €, Jenna 5,85 €, Jakamatta 1,99 €, kuitti yhteensä 18,22 €.
 4. Avaa Asetukset ja tiedot → Loki ja lähetä lukutilaston teksti. "Luettu N kertaa" sisältää myös uudelleenyritykset. Hyväksymisehto: "Kaatumisia: 0". Taustalla suljetut ja virheet käydään läpi erikseen.
 
 **Eristys:** V0:n eristystesti tehtiin `counter`-testisovelluksella, joka poistettiin 22.12.2026 (päätös 0012). Jos eristystä pitää todentaa uudelleen, käytä samaa menetelmää Kuittilaskurilla ja Kuittitestillä: kotinäytön sovelluksen Tallennustila-listassa ei saa näkyä rivejä "MUU SOVELLUS", ja yhden sovelluksen versionnosto antaa päivitysilmoituksen vain siinä.

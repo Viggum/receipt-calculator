@@ -1,0 +1,937 @@
+/**
+ * The calculation on one page (C4, VR-06–VR-14): the people, the rows with their split bars,
+ * each row's drop-down editor, the discounts and the printed total as rows of their own,
+ * the person's selection mode and the fixed summary at the bottom. Every change goes
+ * through the pure state functions and is saved at once (C5); deleting a row or a person
+ * and the quick actions can be undone from the toast (VR-12). Amounts are only ever what
+ * the user typed; nothing is recomputed to match the total.
+ *
+ * Lists are updated in place (syncChildren), so the open editor is never moved while the
+ * user types in it.
+ */
+import type { AppStore } from '../../../shared/pwa/app-storage.ts';
+import {
+  addPerson,
+  addRow,
+  clearSplit,
+  deleteGroupDiscount,
+  deleteRow,
+  markRowChecked,
+  MAX_PEOPLE,
+  removePerson,
+  renamePerson,
+  setGroupDiscount,
+  setPrintedTotal,
+  setPurchaseDiscount,
+  setRowPeople,
+  shareAllWithEveryone,
+  togglePersonOnRow,
+  updateRow,
+  type Calculation,
+  type CalcRow,
+} from '../state/calculation.ts';
+import { canUndo, commit, startHistory, undo, type History } from '../state/history.ts';
+import { rowIssues, summarize, type CalculationSummary } from '../state/summary.ts';
+import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
+import {
+  calculationTitle,
+  differenceNote,
+  euros,
+  groupLine,
+  issueCountText,
+  issueText,
+  personNameProblem,
+  personRowCount,
+  readTime,
+  rowName,
+  rowPeopleText,
+  selectionText,
+  summarySheet,
+  totalStatus,
+} from './calculation-texts.ts';
+import { button, byId, element, icon, scrollBehavior, syncChildren } from './dom.ts';
+import { centsInput, parseEuroCents } from './input-parse.ts';
+import type { ReceiptViewer } from './receipt-viewer.ts';
+import { changesRow, emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
+import type { Toast } from './toast.ts';
+
+/** What "Tyhjennä laskelma" took away, so Kumoa can put it back (user's decision 23.12.2026). */
+export interface ClearedCalculation {
+  history: History<Calculation>;
+  file: File | null;
+  /** It was in storage (a receipt typed by hand is stored only from its first change). */
+  stored: boolean;
+}
+
+export interface CalculationViewOptions {
+  store: AppStore;
+  log: (level: 'info' | 'warn' | 'error', message: string) => void;
+  toast: Toast;
+  receipt: ReceiptViewer;
+  /** ‹: back to the start. */
+  onBack: () => void;
+  /** After "Tyhjennä laskelma": the calculation and its saved data are gone (VR-17). */
+  onCleared: (cleared: ClearedCalculation) => void;
+}
+
+type AmountTarget = { kind: 'printed' } | { kind: 'purchase' } | { kind: 'group'; id: string };
+
+/** The one drop-down editor that is open. */
+type Editing = { kind: 'row'; id: string } | { kind: 'new-row'; people: string[] } | { kind: 'amount'; target: AmountTarget };
+
+const NEW_ROW = 'new';
+const EMPTY = 'empty';
+
+const classes = (...names: (string | false)[]): string => names.filter(Boolean).join(' ');
+
+/** A discount reduces, whichever sign was typed (as in the row editor); 0 stays 0. */
+const asDiscount = (cents: number): number => (cents === 0 ? 0 : -Math.abs(cents));
+
+export function createCalculationView({ store, log, toast, receipt, onBack, onCleared }: CalculationViewOptions) {
+  const ui = {
+    view: byId('view-calc'),
+    topbar: byId('topbar'),
+    title: byId('calc-title'),
+    time: byId('calc-time'),
+    back: byId<HTMLButtonElement>('calc-back'),
+    menuButton: byId<HTMLButtonElement>('calc-menu'),
+    selectbar: byId('selectbar'),
+    selName: byId<HTMLInputElement>('sel-name'),
+    selMeta: byId('sel-meta'),
+    selRemove: byId<HTMLButtonElement>('sel-remove'),
+    selDone: byId<HTMLButtonElement>('sel-done'),
+    statusTotal: byId<HTMLButtonElement>('status-total'),
+    statusIssues: byId<HTMLButtonElement>('status-issues'),
+    people: byId('people'),
+    personInput: byId<HTMLInputElement>('person-input'),
+    personAdd: byId<HTMLButtonElement>('person-add'),
+    peopleError: byId('people-error'),
+    items: byId('items'),
+    addRow: byId<HTMLButtonElement>('add-row'),
+    totals: byId('totals'),
+    saved: byId('calc-saved'),
+    sheet: byId('sheet'),
+    sheetHandle: byId<HTMLButtonElement>('sheet-handle'),
+    totalBar: byId('total-bar'),
+    owes: byId('owes'),
+    sheetProblem: byId('sheet-problem'),
+    sheetTotal: byId('sheet-total'),
+    editorStore: byId('editor-store'),
+    rowForm: byId<HTMLFormElement>('row-form'),
+    rowIssue: byId('row-issue'),
+    rowType: byId<HTMLSelectElement>('row-type'),
+    rowName: byId<HTMLInputElement>('row-name'),
+    rowQuantity: byId<HTMLInputElement>('row-quantity'),
+    rowUnit: byId<HTMLSelectElement>('row-unit'),
+    rowUnitPrice: byId<HTMLInputElement>('row-unit-price'),
+    rowDiscount: byId<HTMLInputElement>('row-discount'),
+    rowDeposit: byId<HTMLInputElement>('row-deposit'),
+    rowTotal: byId<HTMLInputElement>('row-total'),
+    rowHint: byId('row-hint'),
+    rowPeople: byId('row-people'),
+    rowDelete: byId<HTMLButtonElement>('row-delete'),
+    amountForm: byId<HTMLFormElement>('amount-form'),
+    amountInfo: byId('amount-info'),
+    amountLabel: byId('amount-label'),
+    amountInput: byId<HTMLInputElement>('amount-input'),
+    amountError: byId('amount-error'),
+    amountRemove: byId<HTMLButtonElement>('amount-remove'),
+    menu: byId('menu'),
+    shareAll: byId<HTMLButtonElement>('share-all'),
+    clearSplitButton: byId<HTMLButtonElement>('clear-split'),
+    toggleReceipt: byId<HTMLButtonElement>('toggle-receipt'),
+    clearCalculation: byId<HTMLButtonElement>('clear-calculation'),
+  };
+
+  let history: History<Calculation> | null = null;
+  let saved = true;
+  /** The calculation shown is the one in storage (false for a receipt typed by hand until its first change). */
+  let stored = false;
+  /** The receipt as chosen, in memory only while the app is open (TS-03); null when not available. */
+  let receiptFile: File | null = null;
+  let editing: Editing | null = null;
+  /** The person whose rows are being chosen (selection mode, VR-09a). */
+  let selecting: string | null = null;
+  let addingPerson = false;
+  let nameProblem: string | null = null;
+  let compact = false;
+
+  const present = (): Calculation => history!.present;
+
+  // ---- State changes ----
+
+  /** Applies a change and saves it; the caller renders. A new change ends the previous toast's undo. */
+  function tryApply(change: () => Calculation): boolean {
+    let next: Calculation;
+    try {
+      next = change();
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      log('warn', `Muutos hylättiin: ${error.message}`);
+      return false;
+    }
+    if (next === present()) return true;
+    history = commit(history!, next);
+    toast.hide();
+    persist();
+    return true;
+  }
+
+  function persist(): void {
+    stored = true;
+    const ok = saveCalculation(store, present());
+    if (!ok && saved) log('warn', 'Laskelman tallennus epäonnistui.');
+    saved = ok;
+  }
+
+  function undoLast(): void {
+    if (history === null || !canUndo(history)) return;
+    history = undo(history);
+    persist();
+    // An editor might show a row as it was before; it is closed without saving.
+    closeEditor();
+    render();
+  }
+
+  // ---- Rendering ----
+
+  function render(): void {
+    const calc = present();
+    const summary = summarize(calc);
+    if (selecting !== null && !calc.people.some((p) => p.id === selecting)) selecting = null;
+    if (editing?.kind === 'row' && !calc.rows.some((r) => r.id === (editing as { id: string }).id)) closeEditor();
+    const target = editing?.kind === 'amount' ? editing.target : null;
+    if (target?.kind === 'group' && !calc.groupDiscounts.some((g) => g.id === target.id)) closeEditor();
+
+    ui.title.textContent = calculationTitle(calc);
+    ui.time.textContent = readTime(calc.createdAt);
+    renderSelectbar(calc, summary);
+    renderStatus(summary);
+    renderPeople(calc);
+    renderItems(calc);
+    ui.addRow.hidden = selecting !== null || editing?.kind === 'new-row';
+    renderTotals(calc, summary);
+    renderSheet(calc, summary);
+    ui.saved.textContent = saved
+      ? 'Laskelma säilyy tällä laitteella 24 tuntia kuitin lukemisesta. Kuvaa ei tallenneta.'
+      : 'Laskelmaa ei voitu tallentaa (tallennustila täynnä?). Se katoaa, jos sovellus suljetaan.';
+  }
+
+  function renderStatus(summary: CalculationSummary): void {
+    const status = totalStatus(summary);
+    ui.statusTotal.className = classes('pill', status.state !== 'ok' && 'warn');
+    ui.statusTotal.replaceChildren(icon(status.state === 'ok' ? 'check' : 'warn'), status.text);
+    ui.statusIssues.textContent = issueCountText(summary.rowsWithIssues);
+    ui.statusIssues.hidden = summary.rowsWithIssues === 0 || selecting !== null;
+  }
+
+  function colorDot(color: number | null): HTMLSpanElement {
+    return element('span', '', color === null ? 'dot unassigned' : `dot pc${color}`);
+  }
+
+  // ---- People and the selection mode (VR-09, VR-09a, VR-12) ----
+
+  const chipNodes = new Map<string, HTMLButtonElement>();
+
+  function renderPeople(calc: Calculation): void {
+    const chips = calc.people.map((person) => {
+      let chip = chipNodes.get(person.id);
+      if (chip === undefined) {
+        chip = button('', 'person');
+        chip.addEventListener('click', () => toggleSelecting(person.id));
+        chipNodes.set(person.id, chip);
+      }
+      const count = personRowCount(calc, person.id);
+      chip.className = `person pc${person.color}`;
+      chip.replaceChildren(colorDot(person.color), person.name, element('span', String(count), 'count'));
+      chip.setAttribute('aria-label', `${person.name}, ${count} ${count === 1 ? 'tuote' : 'tuotetta'}`);
+      chip.setAttribute('aria-pressed', String(selecting === person.id));
+      return chip;
+    });
+    for (const id of chipNodes.keys()) if (!calc.people.some((p) => p.id === id)) chipNodes.delete(id);
+    ui.personInput.hidden = !addingPerson;
+    ui.personAdd.hidden = addingPerson || calc.people.length >= MAX_PEOPLE;
+    syncChildren(ui.people, [...chips, ui.personInput, ui.personAdd]);
+  }
+
+  function renderSelectbar(calc: Calculation, summary: CalculationSummary): void {
+    const person = calc.people.find((p) => p.id === selecting);
+    ui.view.classList.toggle('selecting', person !== undefined);
+    ui.topbar.hidden = person !== undefined;
+    ui.selectbar.hidden = person === undefined;
+    if (person === undefined) return;
+    ui.view.dataset.sel = String(person.color);
+    ui.selRemove.hidden = calc.people.length < 2;
+    ui.selName.classList.toggle('invalid', nameProblem !== null);
+    ui.selMeta.classList.toggle('invalid', nameProblem !== null);
+    ui.selMeta.textContent = nameProblem ?? selectionText(calc, summary, person.id);
+  }
+
+  function enterSelecting(id: string | null): void {
+    selecting = id;
+    nameProblem = null;
+    const person = id === null ? undefined : present().people.find((p) => p.id === id);
+    if (person !== undefined) ui.selName.value = person.name;
+  }
+
+  function toggleSelecting(id: string): void {
+    if (!leaveEditor()) return;
+    endAdding();
+    enterSelecting(selecting === id ? null : id);
+    render();
+  }
+
+  /** Renames on Enter or when the field is left; an unusable name stays shown with the reason (VR-09). */
+  function commitRename(): boolean {
+    const id = selecting;
+    if (id === null) return true;
+    nameProblem = personNameProblem(present().people, ui.selName.value, id);
+    if (nameProblem === null) {
+      tryApply(() => renamePerson(present(), id, ui.selName.value));
+      ui.selName.value = present().people.find((p) => p.id === id)?.name ?? ui.selName.value;
+    }
+    render();
+    return nameProblem === null;
+  }
+
+  ui.selName.addEventListener('change', commitRename);
+  ui.selName.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') ui.selName.blur();
+  });
+  ui.selDone.addEventListener('click', () => {
+    commitRename(); // a name that cannot be used is left as it was
+    enterSelecting(null);
+    render();
+  });
+  ui.selRemove.addEventListener('click', () => {
+    const person = present().people.find((p) => p.id === selecting);
+    if (person === undefined || !tryApply(() => removePerson(present(), person.id))) return;
+    enterSelecting(null);
+    render();
+    toast.show(`Poistettu: ${person.name}`, undoLast);
+  });
+
+  function endAdding(): void {
+    addingPerson = false;
+    ui.personInput.classList.remove('invalid');
+    ui.peopleError.textContent = '';
+  }
+
+  /**
+   * Enter (the keyboard's done key) adds the person and goes straight to the selection mode
+   * (C4). Leaving the field only adds them, so the tap that left it does not choose a row.
+   */
+  function commitNewPerson(select = true): void {
+    if (!addingPerson) return;
+    const name = ui.personInput.value;
+    if (name.trim() === '') {
+      endAdding();
+      render();
+      return;
+    }
+    const problem = personNameProblem(present().people, name);
+    if (problem !== null) {
+      ui.personInput.classList.add('invalid');
+      ui.peopleError.textContent = problem;
+      return;
+    }
+    let id: string | null = null;
+    const ok = tryApply(() => {
+      const added = addPerson(present(), name);
+      id = added.id;
+      return added.calc;
+    });
+    endAdding();
+    if (ok && select) enterSelecting(id);
+    render();
+  }
+
+  ui.personAdd.addEventListener('click', () => {
+    if (!leaveEditor()) return;
+    enterSelecting(null);
+    addingPerson = true;
+    ui.personInput.value = '';
+    render();
+    ui.personInput.focus();
+  });
+  ui.personInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitNewPerson();
+    } else if (event.key === 'Escape') {
+      endAdding();
+      render();
+    }
+  });
+  ui.personInput.addEventListener('input', () => {
+    ui.personInput.classList.remove('invalid');
+    ui.peopleError.textContent = '';
+  });
+  ui.personInput.addEventListener('blur', () => commitNewPerson(false));
+
+  // ---- Rows ----
+
+  /** A list item kept by key between renders: its head button and, when open, the editor. */
+  function keyedNode(nodes: Map<string, HTMLLIElement>, key: string, onTap: () => void): HTMLLIElement {
+    let li = nodes.get(key);
+    if (li === undefined) {
+      li = element('li', '', 'item');
+      const head = button('', 'item-head');
+      head.addEventListener('click', onTap);
+      li.append(head);
+      nodes.set(key, li);
+    }
+    return li;
+  }
+
+  /** Forgets the nodes that are no longer shown. */
+  function prune(nodes: Map<string, HTMLLIElement>, shown: readonly HTMLLIElement[]): void {
+    const keep = new Set(shown);
+    for (const [key, li] of nodes) if (!keep.has(li)) nodes.delete(key);
+  }
+
+  const itemNodes = new Map<string, HTMLLIElement>();
+
+  /** Keeps the editor in the open row only; elsewhere it waits, hidden, in its store. */
+  function placeEditor(li: HTMLLIElement, editor: HTMLFormElement, open: boolean): void {
+    if (open && editor.parentElement !== li) li.append(editor);
+    else if (!open && editor.parentElement === li) ui.editorStore.append(editor);
+  }
+
+  function splitBar(calc: Calculation, row: CalcRow): HTMLSpanElement {
+    const bar = element('span', '', row.people.length === 0 ? 'split-bar empty' : 'split-bar');
+    const colors = new Map(calc.people.map((p) => [p.id, p.color]));
+    if (row.people.length === 0) bar.append(element('span'));
+    for (const id of row.people) bar.append(element('span', '', `pc${colors.get(id) ?? 0}`));
+    return bar;
+  }
+
+  function drawRow(calc: Calculation, row: CalcRow): HTMLLIElement {
+    const li = keyedNode(itemNodes, row.id, () => tapRow(row.id));
+    const open = selecting === null && editing?.kind === 'row' && editing.id === row.id;
+    const picked = selecting !== null && row.people.includes(selecting);
+    const issue = rowIssues(row).length > 0;
+    // On a receipt typed by hand every row is added; the mark only helps on a read one.
+    li.className = classes('item', open && 'open', picked && 'picked', issue && 'issue', row.added && calc.source !== 'manual' && 'added');
+    const head = li.firstElementChild as HTMLButtonElement;
+    const text = element('span', '', 'item-text');
+    text.append(element('span', rowName(row), 'item-name'), element('span', rowPeopleText(calc, row), row.people.length === 0 ? 'item-who unassigned' : 'item-who'));
+    const price = element('span', '', 'item-price');
+    if (issue) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
+    price.append(euros(row.totalCents));
+    const trailing = selecting !== null ? element('span', '', 'check') : icon('chevron', 'chev');
+    if (selecting !== null) trailing.append(icon('check'));
+    head.replaceChildren(splitBar(calc, row), text, price, trailing);
+    if (selecting !== null) {
+      head.setAttribute('aria-pressed', String(picked));
+      head.removeAttribute('aria-expanded');
+    } else {
+      head.setAttribute('aria-expanded', String(open));
+      head.removeAttribute('aria-pressed');
+    }
+    placeEditor(li, ui.rowForm, open);
+    if (open) renderToggles(calc, row.people);
+    return li;
+  }
+
+  function drawNewRow(calc: Calculation, people: string[]): HTMLLIElement {
+    const li = keyedNode(itemNodes, NEW_ROW, () => collapse(submitRow));
+    li.className = 'item open new';
+    const head = li.firstElementChild as HTMLButtonElement;
+    head.setAttribute('aria-expanded', 'true');
+    const text = element('span', '', 'item-text');
+    text.append(element('span', 'Uusi tuote', 'item-name'));
+    head.replaceChildren(element('span', '', 'split-bar empty'), text, element('span', '', 'item-price'), icon('chevron', 'chev'));
+    placeEditor(li, ui.rowForm, true);
+    renderToggles(calc, people);
+    return li;
+  }
+
+  function renderItems(calc: Calculation): void {
+    const nodes = calc.rows.map((row) => drawRow(calc, row));
+    if (editing?.kind === 'new-row') nodes.push(drawNewRow(calc, editing.people));
+    if (nodes.length === 0) {
+      const empty = keyedNode(itemNodes, EMPTY, () => openNewRow());
+      empty.className = 'item empty';
+      (empty.firstElementChild as HTMLButtonElement).textContent = 'Ei tuotteita. Lisää tuotteet kuitilta.';
+      nodes.push(empty);
+    }
+    prune(itemNodes, nodes);
+    syncChildren(ui.items, nodes);
+  }
+
+  function tapRow(id: string): void {
+    if (selecting !== null) {
+      const person = selecting;
+      tryApply(() => togglePersonOnRow(present(), id, person));
+      render();
+      return;
+    }
+    if (editing?.kind === 'row' && editing.id === id) {
+      collapse(submitRow);
+      return;
+    }
+    openRow(id);
+  }
+
+  function openRow(id: string): void {
+    const row = present().rows.find((r) => r.id === id);
+    if (row === undefined || !leaveEditor()) return;
+    toast.hide(); // Kumoa never meets an open editor's unsaved fields
+    endAdding();
+    editing = { kind: 'row', id };
+    fillRowForm(rowFormValues(row), row);
+    render();
+    itemNodes.get(id)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  }
+
+  function openNewRow(): void {
+    if (!leaveEditor()) return;
+    toast.hide();
+    endAdding();
+    enterSelecting(null);
+    editing = { kind: 'new-row', people: [] };
+    fillRowForm(emptyRowForm(), null);
+    render();
+    ui.rowName.focus();
+    itemNodes.get(NEW_ROW)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  }
+
+  // ---- The row editor (VR-06, VR-07, VR-09a) ----
+
+  const toggleNodes = new Map<string, HTMLButtonElement>();
+
+  /** The Kenelle choices in the open editor. */
+  function renderToggles(calc: Calculation, chosen: readonly string[]): void {
+    const nodes = calc.people.map((person) => {
+      let toggle = toggleNodes.get(person.id);
+      if (toggle === undefined) {
+        toggle = button('', 'person');
+        toggle.addEventListener('click', () => toggleEditorPerson(person.id));
+        toggleNodes.set(person.id, toggle);
+      }
+      toggle.className = `person pc${person.color}`;
+      toggle.replaceChildren(colorDot(person.color), person.name);
+      toggle.setAttribute('aria-pressed', String(chosen.includes(person.id)));
+      return toggle;
+    });
+    for (const id of toggleNodes.keys()) if (!calc.people.some((p) => p.id === id)) toggleNodes.delete(id);
+    syncChildren(ui.rowPeople, nodes);
+  }
+
+  /** Who the row is for changes at once (as in the selection mode); for a new row when it is added. */
+  function toggleEditorPerson(personId: string): void {
+    const e = editing;
+    if (e?.kind === 'row') tryApply(() => togglePersonOnRow(present(), e.id, personId));
+    else if (e?.kind === 'new-row') {
+      const people = e.people.includes(personId) ? e.people.filter((p) => p !== personId) : [...e.people, personId];
+      editing = { kind: 'new-row', people: present().people.filter((p) => people.includes(p.id)).map((p) => p.id) };
+    }
+    render();
+  }
+
+  function rowFormFromUi(): RowFormValues {
+    return {
+      type: ui.rowType.value === 'bottle-return' ? 'bottle-return' : 'item',
+      name: ui.rowName.value,
+      quantity: ui.rowQuantity.value,
+      unit: ui.rowUnit.value === 'kg' ? 'kg' : 'pcs',
+      unitPrice: ui.rowUnitPrice.value,
+      discount: ui.rowDiscount.value,
+      deposit: ui.rowDeposit.value,
+      total: ui.rowTotal.value,
+    };
+  }
+
+  function fillRowForm(values: RowFormValues, row: CalcRow | null): void {
+    ui.rowType.value = values.type;
+    ui.rowName.value = values.name;
+    ui.rowQuantity.value = values.quantity;
+    ui.rowUnit.value = values.unit;
+    ui.rowUnitPrice.value = values.unitPrice;
+    ui.rowDiscount.value = values.discount;
+    ui.rowDeposit.value = values.deposit;
+    ui.rowTotal.value = values.total;
+    ui.rowForm.dataset.type = values.type;
+    ui.rowIssue.textContent = row === null ? '' : issueText(row);
+    ui.rowDelete.textContent = row === null ? 'Peruuta' : 'Poista rivi';
+    showRowErrors({});
+    updateHint();
+  }
+
+  function showRowErrors(errors: Partial<Record<RowField, string>>): void {
+    for (const span of ui.rowForm.querySelectorAll<HTMLElement>('[data-error]')) {
+      span.textContent = errors[span.dataset.error as RowField] ?? '';
+    }
+  }
+
+  function updateHint(): void {
+    ui.rowForm.dataset.type = ui.rowType.value;
+    ui.rowHint.textContent = quantityHint(rowFormFromUi());
+  }
+
+  const groupedRows = (calc: Calculation): number => calc.groupDiscounts.reduce((n, g) => n + g.rowIds.length, 0);
+
+  /**
+   * Valmis: saves the fields as one undo step. A row looked at without changes counts as
+   * checked. Returns false, with the reasons shown, when the fields are not valid.
+   */
+  function submitRow(): boolean {
+    const e = editing;
+    if (e === null || e.kind === 'amount') return true;
+    const values = rowFormFromUi();
+    // A new row left empty is simply dropped.
+    if (e.kind === 'new-row' && e.people.length === 0 && JSON.stringify(values) === JSON.stringify(emptyRowForm())) {
+      closeEditor();
+      render();
+      return true;
+    }
+    const parsed = parseRowForm(values);
+    if (!parsed.ok) {
+      showRowErrors(parsed.errors);
+      return false;
+    }
+    const groupedBefore = groupedRows(present());
+    let ok = true;
+    if (e.kind === 'new-row') {
+      ok = tryApply(() => {
+        const added = addRow(present(), parsed.fields);
+        return setRowPeople(added.calc, added.id, e.people);
+      });
+    } else {
+      const row = present().rows.find((r) => r.id === e.id);
+      if (row !== undefined && changesRow(row, parsed.fields)) ok = tryApply(() => updateRow(present(), e.id, parsed.fields));
+      else if (row !== undefined && !row.checked && row.recognitionFlags.length > 0) ok = tryApply(() => markRowChecked(present(), e.id));
+    }
+    if (!ok) {
+      showRowErrors({ total: 'Rivin tiedot eivät kelpaa.' });
+      return false;
+    }
+    closeEditor();
+    render();
+    if (groupedRows(present()) < groupedBefore) toast.show('Rivi poistui ryhmäalennuksesta, koska pullonpalautukselle ei jaeta alennusta.');
+    return true;
+  }
+
+  ui.rowForm.addEventListener('submit', (event) => {
+    event.preventDefault(); // never submitted anywhere
+    submitRow();
+  });
+  ui.rowForm.addEventListener('input', updateHint);
+  ui.rowForm.addEventListener('change', updateHint);
+  ui.rowDelete.addEventListener('click', () => {
+    const e = editing;
+    if (e?.kind === 'new-row') {
+      closeEditor();
+      render();
+      return;
+    }
+    if (e?.kind !== 'row') return;
+    const row = present().rows.find((r) => r.id === e.id);
+    if (row === undefined || !tryApply(() => deleteRow(present(), e.id))) return;
+    closeEditor();
+    render();
+    toast.show(`Poistettu: ${rowName(row)}`, undoLast);
+  });
+  ui.addRow.addEventListener('click', openNewRow);
+
+  // ---- Discounts and the printed total, as rows of their own (VR-06, VR-08) ----
+
+  const totalNodes = new Map<string, HTMLLIElement>();
+  const amountKey = (target: AmountTarget): string => (target.kind === 'group' ? `group:${target.id}` : target.kind);
+
+  function drawTotal(target: AmountTarget, name: string, detail: string, amount: string, extra = ''): HTMLLIElement {
+    const key = amountKey(target);
+    const li = keyedNode(totalNodes, key, () => tapAmount(target));
+    const open = editing?.kind === 'amount' && amountKey(editing.target) === key;
+    li.className = classes('item total-row', open && 'open', extra);
+    const head = li.firstElementChild as HTMLButtonElement;
+    const text = element('span', '', 'item-text');
+    text.append(element('span', name, 'item-name'), element('span', detail, 'item-who'));
+    head.replaceChildren(text, element('span', amount, 'item-price'), icon('chevron', 'chev'));
+    head.setAttribute('aria-expanded', String(open));
+    placeEditor(li, ui.amountForm, open);
+    return li;
+  }
+
+  function renderTotals(calc: Calculation, summary: CalculationSummary): void {
+    ui.totals.hidden = selecting !== null;
+    const nodes: HTMLLIElement[] = [];
+    for (const group of calc.groupDiscounts) {
+      nodes.push(drawTotal({ kind: 'group', id: group.id }, 'Ryhmäalennus', groupLine(calc, group.rowIds), euros(group.discountCents)));
+    }
+    const editingPurchase = editing?.kind === 'amount' && editing.target.kind === 'purchase';
+    if (calc.purchaseDiscountCents !== 0 || editingPurchase) {
+      nodes.push(drawTotal({ kind: 'purchase' }, 'Koko ostoksen alennus', 'jaetaan tuotteille hintojen suhteessa, ei pullonpalautuksille', euros(calc.purchaseDiscountCents)));
+    }
+    const status = totalStatus(summary);
+    nodes.push(
+      drawTotal(
+        { kind: 'printed' },
+        'Kuitin loppusumma',
+        differenceNote(summary),
+        summary.printedTotalCents === null ? 'ei tiedossa' : euros(summary.printedTotalCents),
+        `status-${status.state}`,
+      ),
+    );
+    if (!editingPurchase && calc.purchaseDiscountCents === 0) {
+      const add = keyedNode(totalNodes, 'add-discount', () => openAmount({ kind: 'purchase' }));
+      add.className = 'item add-discount';
+      (add.firstElementChild as HTMLButtonElement).replaceChildren(icon('plus'), 'Lisää koko ostoksen alennus');
+      nodes.unshift(add);
+    }
+    prune(totalNodes, nodes);
+    syncChildren(ui.totals, nodes);
+  }
+
+  function tapAmount(target: AmountTarget): void {
+    if (editing?.kind === 'amount' && amountKey(editing.target) === amountKey(target)) {
+      collapse(submitAmount);
+      return;
+    }
+    openAmount(target);
+  }
+
+  function openAmount(target: AmountTarget): void {
+    if (!leaveEditor()) return;
+    toast.hide();
+    endAdding();
+    enterSelecting(null);
+    const calc = present();
+    const group = target.kind === 'group' ? calc.groupDiscounts.find((g) => g.id === target.id) : undefined;
+    const texts =
+      target.kind === 'printed'
+        ? { info: 'Kuitin YHTEENSÄ-summa. Rivejä ei muuteta sen mukaan; erotus näytetään.', label: 'Loppusumma €', remove: 'Ei tiedossa', value: calc.printedTotalCents }
+        : target.kind === 'purchase'
+          ? { info: 'Esim. bonus tai kupongit, jotka koskevat koko ostosta. Jaetaan tuotteille niiden hintojen suhteessa.', label: 'Alennus €', remove: 'Poista alennus', value: calc.purchaseDiscountCents === 0 ? null : calc.purchaseDiscountCents }
+          : { info: 'Usean rivin yhteinen alennus. Jaetaan ryhmän riveille niiden hintojen suhteessa.', label: 'Alennus €', remove: 'Poista alennus', value: group?.discountCents ?? null };
+    editing = { kind: 'amount', target };
+    ui.amountInfo.textContent = texts.info;
+    ui.amountLabel.textContent = texts.label;
+    ui.amountRemove.textContent = texts.remove;
+    ui.amountRemove.hidden = texts.value === null;
+    ui.amountInput.value = centsInput(texts.value);
+    ui.amountError.textContent = '';
+    render();
+    ui.amountInput.focus();
+    totalNodes.get(amountKey(target))?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  }
+
+  function submitAmount(): boolean {
+    const e = editing;
+    if (e?.kind !== 'amount') return true;
+    const target = e.target;
+    const parsed = parseEuroCents(ui.amountInput.value);
+    if (!parsed.ok) {
+      ui.amountError.textContent = parsed.error;
+      return false;
+    }
+    const cents = parsed.value;
+    if (target.kind === 'printed' && cents !== null && cents < 0) {
+      ui.amountError.textContent = 'Loppusumma ei voi olla negatiivinen.';
+      return false;
+    }
+    const ok = tryApply(() => {
+      if (target.kind === 'printed') return setPrintedTotal(present(), cents);
+      if (target.kind === 'purchase') return setPurchaseDiscount(present(), asDiscount(cents ?? 0));
+      return cents === null || cents === 0 ? deleteGroupDiscount(present(), target.id) : setGroupDiscount(present(), target.id, asDiscount(cents));
+    });
+    if (!ok) {
+      ui.amountError.textContent = 'Summa ei kelpaa.';
+      return false;
+    }
+    closeEditor();
+    render();
+    if (target.kind === 'group' && !present().groupDiscounts.some((g) => g.id === target.id)) toast.show('Alennus poistettu.', undoLast);
+    return true;
+  }
+
+  ui.amountForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitAmount();
+  });
+  ui.amountRemove.addEventListener('click', () => {
+    const e = editing;
+    if (e?.kind !== 'amount') return;
+    const target = e.target;
+    const ok = tryApply(() =>
+      target.kind === 'printed'
+        ? setPrintedTotal(present(), null)
+        : target.kind === 'purchase'
+          ? setPurchaseDiscount(present(), 0)
+          : deleteGroupDiscount(present(), target.id),
+    );
+    if (!ok) return;
+    closeEditor();
+    render();
+    if (target.kind !== 'printed') toast.show('Alennus poistettu.', undoLast);
+  });
+
+  // ---- Editors in general ----
+
+  function closeEditor(): void {
+    editing = null;
+    if (ui.rowForm.parentElement !== ui.editorStore) ui.editorStore.append(ui.rowForm);
+    if (ui.amountForm.parentElement !== ui.editorStore) ui.editorStore.append(ui.amountForm);
+  }
+
+  /**
+   * A tap on the open row's head folds it: valid fields are saved like Valmis, and fields
+   * that cannot be saved are given up (the row stays as it was), so there is always a way out.
+   */
+  function collapse(submit: () => boolean): void {
+    if (submit()) return;
+    closeEditor();
+    render();
+  }
+
+  /** Before another action: the open editor is saved, or stays open with its errors (false). */
+  function leaveEditor(): boolean {
+    if (editing === null) return true;
+    return editing.kind === 'amount' ? submitAmount() : submitRow();
+  }
+
+  // ---- Status pills ----
+
+  ui.statusTotal.addEventListener('click', () => openAmount({ kind: 'printed' }));
+  ui.statusIssues.addEventListener('click', () => {
+    const first = present().rows.find((row) => rowIssues(row).length > 0);
+    if (first !== undefined) openRow(first.id);
+  });
+
+  // ---- The fixed summary (VR-13, VR-14) ----
+
+  function renderSheet(calc: Calculation, summary: CalculationSummary): void {
+    const sheet = summarySheet(calc, summary);
+    ui.sheet.classList.toggle('compact', compact);
+    ui.sheetHandle.setAttribute('aria-expanded', String(!compact));
+    ui.sheetHandle.setAttribute('aria-label', compact ? 'Suurenna yhteenveto' : 'Pienennä yhteenveto');
+    ui.totalBar.replaceChildren(
+      ...sheet.bar.map((part) => {
+        const span = element('span', '', part.color === null ? 'unassigned' : `pc${part.color}`);
+        span.style.flexGrow = String(part.cents); // CSSOM, allowed by the CSP (no inline style attribute)
+        return span;
+      }),
+    );
+    const owes = sheet.people.map((p) => {
+      const li = element('li', '', classes('owe', `pc${p.color}`, p.negative && 'negative'));
+      li.append(colorDot(p.color), element('span', p.name, 'owe-name'), element('span', p.amount, 'owe-amount'));
+      return li;
+    });
+    if (sheet.unassigned !== null) {
+      const li = element('li', '', 'owe unassigned-row');
+      const name = element('span', 'Jakamatta', 'owe-name');
+      name.append(element('span', sheet.unassigned.count, 'owe-count'));
+      li.append(colorDot(null), name, element('span', sheet.unassigned.amount, 'owe-amount'));
+      owes.push(li);
+    }
+    ui.owes.replaceChildren(...owes);
+    ui.owes.hidden = sheet.problem !== null;
+    ui.sheetProblem.hidden = sheet.problem === null;
+    ui.sheetProblem.textContent = sheet.problem ?? '';
+    ui.sheetTotal.textContent = sheet.total;
+  }
+
+  ui.sheetHandle.addEventListener('click', () => {
+    compact = !compact;
+    renderSheet(present(), summarize(present()));
+  });
+  // The list scrolls clear of the fixed summary, and the toast sits above it.
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--sheet-h', `${Math.ceil(ui.sheet.getBoundingClientRect().height)}px`);
+  }).observe(ui.sheet);
+
+  // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
+
+  const menuOpen = (): boolean => ui.menu.matches(':popover-open');
+
+  function closeMenu(): void {
+    if (menuOpen()) ui.menu.hidePopover();
+  }
+
+  /** A quick action; a toast with Kumoa only when something changed. */
+  function quickAction(change: (calc: Calculation) => Calculation, message: string): void {
+    closeMenu();
+    if (!leaveEditor()) return;
+    const before = present();
+    if (change(before) === before || !tryApply(() => change(before))) return;
+    render();
+    toast.show(message, undoLast);
+  }
+
+  ui.shareAll.addEventListener('click', () => quickAction(shareAllWithEveryone, 'Kaikki jaettu kaikille tasan.'));
+  ui.clearSplitButton.addEventListener('click', () => quickAction(clearSplit, 'Jako tyhjennetty.'));
+  ui.toggleReceipt.addEventListener('click', () => {
+    closeMenu();
+    if (receipt.isOpen) receipt.hide();
+    else if (receiptFile !== null) receipt.show(receiptFile);
+  });
+  ui.clearCalculation.addEventListener('click', () => {
+    closeMenu();
+    const cleared: ClearedCalculation = { history: history!, file: receiptFile, stored };
+    // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
+    if (stored) clearCalculation(store);
+    log('info', 'Laskelma tyhjennetty.');
+    onCleared(cleared);
+  });
+
+  // The menu opens under the ⋯ button (popovertarget); placed here, since it lives in the top layer.
+  ui.menu.addEventListener('beforetoggle', (event) => {
+    if ((event as ToggleEvent).newState !== 'open') return;
+    ui.toggleReceipt.hidden = receiptFile === null;
+    ui.toggleReceipt.textContent = receipt.isOpen ? 'Piilota kuitti' : 'Näytä kuitti';
+    const anchor = ui.menuButton.getBoundingClientRect();
+    ui.menu.style.top = `${Math.round(anchor.bottom + 4)}px`;
+    ui.menu.style.right = `${Math.round(document.documentElement.clientWidth - anchor.right)}px`;
+  });
+  // No closing on scroll: the top bar is sticky, so the ⋯ button stays put (and on iOS the
+  // keyboard closing scrolls the page, which would close the menu at once).
+
+  ui.back.addEventListener('click', () => {
+    // Valid edits are kept; anything else in an open editor is dropped.
+    leaveEditor();
+    onBack();
+  });
+
+  function reset(): void {
+    closeEditor();
+    closeMenu();
+    enterSelecting(null);
+    endAdding();
+    receipt.hide();
+  }
+
+  return {
+    /**
+     * Shows a calculation with a fresh undo history. A read receipt is saved at once
+     * (it replaces the previous one, VR-17); an empty one started by hand only at its
+     * first change, so a stray tap does not delete the saved calculation.
+     */
+    open(calc: Calculation, options: { newRow?: boolean; saveNow?: boolean; file?: File | null } = {}): void {
+      reset();
+      history = startHistory(calc);
+      receiptFile = options.file ?? null;
+      saved = true;
+      stored = false;
+      if (options.saveNow ?? true) persist();
+      render();
+      if (options.newRow) openNewRow();
+    },
+    /** Kumoa after "Tyhjennä laskelma": the calculation, its undo history and its file come back and are saved again. */
+    restore(cleared: ClearedCalculation): void {
+      reset();
+      history = cleared.history;
+      receiptFile = cleared.file;
+      saved = true;
+      stored = false;
+      if (cleared.stored) persist();
+      render();
+    },
+    /** When leaving the view: closes everything and lets the calculation go. */
+    close(): void {
+      reset();
+      history = null;
+      receiptFile = null;
+    },
+  };
+}
