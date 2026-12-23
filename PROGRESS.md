@@ -587,6 +587,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | Ulkoasumalli versionhallintaan (aiemmin paikallinen), jotta pilvi-istunnot näkevät sen | C10 U0, design-ideas/README.md |
 | 23.12.2026 | Rajauksen kulmat aluksi kuvan reunoilla (ei mallin sisennystä) | C4, VR-03 |
 | 23.12.2026 | Rajaa kuva uudelleen: uusi luku korvaa rivit, henkilöt säilyvät, Kumoa palauttaa edellisen | C4, VR-03 |
 | 23.12.2026 | Rajaus ja perspektiivin oikaisu työsäikeessä suoraan tunnistuskokoon (ehdotus, hyväksytään U4:n mukana) | docs/decisions/0014 |
@@ -625,6 +626,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U0:n ulkoasumalli `design-ideas/mockup/` versionhallintaan pilvi-istuntoja varten (käyttäjän päätös) |
 | 23.12.2026 | U4 julkaistu (0.11.0); projekti valmisteltu pilvi-istuntoja varten (SessionStart-koukku Node 24:lle ja `npm ci`:lle, CLAUDE.md:n "Pilvi-istunto" ja "Työtavat"); tuore klooni: testit 723 läpi |
 | 23.12.2026 | U4 aloitettu; päätökset: kulmat aluksi kuvan reunoilla, uudelleenluvussa henkilöt säilyvät ja Kumoa palauttaa; toteutettu ja testattu tietokoneella (723 testiä, savutesti 34/34, Node-koe 0/8 → 8/8), katselmointi korjauksineen; päätös 0014; versio 0.11.0; iPhone-testi odottaa |
 | 23.12.2026 | U3 aloitettu; päätös: Tyhjennä laskelma kumottavissa Kumoa-ilmoituksella |

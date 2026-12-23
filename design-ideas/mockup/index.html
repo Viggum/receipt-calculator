@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kuittilaskuri – ulkoasumalli (U0)</title>
+  <link rel="stylesheet" href="./mockup.css" />
+</head>
+<body>
+  <!-- Mallin oma valikko: ei kuulu sovellukseen. -->
+  <div class="mock-tools">
+    <button type="button" class="mock-toggle" id="mock-toggle" aria-expanded="false">Malli</button>
+    <div class="mock-panel" id="mock-panel" hidden>
+      <p>Näkymä</p>
+      <button type="button" data-goto="start">Alku</button>
+      <button type="button" data-goto="crop">Rajaus</button>
+      <button type="button" data-goto="calc">Laskelma</button>
+      <p>Teema</p>
+      <button type="button" data-theme-set="">Järjestelmä</button>
+      <button type="button" data-theme-set="light">Vaalea</button>
+      <button type="button" data-theme-set="dark">Tumma</button>
+      <p>Tilanne</p>
+      <button type="button" id="mock-reset">Palauta esimerkki</button>
+    </div>
+  </div>
+
+  <!-- Alku -->
+  <section class="view view-start" id="view-start" hidden>
+    <div class="start-inner">
+      <h1 class="start-title">Kuittilaskuri</h1>
+      <p class="start-lead">Jaa kuitin ostokset kavereiden kanssa.</p>
+      <button type="button" class="start-primary" data-goto="crop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
+        <span>Kuvaa tai valitse kuitti</span>
+      </button>
+      <p class="start-hint">Sähköinen kuitti (PDF) tai kuvakaappaus luetaan tarkimmin.</p>
+      <button type="button" class="start-resume" data-goto="calc">
+        <span class="resume-title">Jatka edellistä</span>
+        <span class="resume-meta">Ruokakauppa Keskusta, 9 riviä, luettu klo 14.23</span>
+      </button>
+      <button type="button" class="start-manual" data-goto="calc">Syötä tuotteet käsin</button>
+    </div>
+  </section>
+
+  <!-- Rajaus -->
+  <section class="view view-crop" id="view-crop" hidden>
+    <header class="crop-top">
+      <button type="button" class="crop-link" data-goto="start">Vaihda kuva</button>
+      <h1>Rajaa kuitti</h1>
+      <span class="crop-top-spacer"></span>
+    </header>
+    <div class="crop-stage" id="crop-stage">
+      <svg id="crop-svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Kuitin kuva ja rajauskulmat">
+        <defs>
+          <linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4a3c31" />
+            <stop offset="1" stop-color="#2b231d" />
+          </linearGradient>
+          <filter id="paper-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="2" dy="4" stdDeviation="4" flood-opacity="0.45" />
+          </filter>
+        </defs>
+        <g id="photo">
+          <rect x="0" y="0" width="300" height="400" fill="url(#table)" />
+          <g transform="translate(150 205) rotate(-4) skewX(2)">
+            <rect x="-78" y="-165" width="156" height="330" fill="#f4f2ec" filter="url(#paper-shadow)" />
+            <g class="receipt-text" text-anchor="middle">
+              <text y="-140" font-size="10" font-weight="700">RUOKAKAUPPA</text>
+              <text y="-128" font-size="7">KESKUSTA</text>
+              <text y="-116" font-size="5.5">Esimerkkikatu 1, 00100</text>
+            </g>
+            <g class="receipt-text" font-size="6.2">
+              <text x="-66" y="-92">MAITO 1 L</text><text x="66" y="-92" text-anchor="end">1,19</text>
+              <text x="-66" y="-81">RUISLEIPÄ</text><text x="66" y="-81" text-anchor="end">1,79</text>
+              <text x="-66" y="-70">KANANFILEE 600 G</text><text x="66" y="-70" text-anchor="end">5,49</text>
+              <text x="-66" y="-59">BANAANI</text><text x="66" y="-59" text-anchor="end">1,00</text>
+              <text x="-58" y="-51" font-size="5">0,456 KG x 2,19 €/KG</text>
+              <text x="-66" y="-40">JUUSTO 300 G</text><text x="66" y="-40" text-anchor="end">2,89</text>
+              <text x="-66" y="-29">TOMAATTI 500 G</text><text x="66" y="-29" text-anchor="end">1,99</text>
+              <text x="-66" y="-18">JOGURTTI</text><text x="66" y="-18" text-anchor="end">1,98</text>
+              <text x="-58" y="-10" font-size="5">2 KPL x 0,99</text>
+              <text x="-66" y="1">SUKLAA</text><text x="66" y="1" text-anchor="end">2,29</text>
+              <text x="-66" y="12">PULLONPALAUTUS</text><text x="66" y="12" text-anchor="end">-0,40</text>
+              <text x="-66" y="30" font-weight="700" font-size="7">YHTEENSÄ</text><text x="66" y="30" text-anchor="end" font-weight="700" font-size="7">18,22</text>
+              <text x="-66" y="44">KORTTI</text><text x="66" y="44" text-anchor="end">18,22</text>
+              <text x="0" y="70" text-anchor="middle" font-size="5.5">KIITOS KÄYNNISTÄ</text>
+            </g>
+          </g>
+        </g>
+        <path id="crop-shade" class="crop-shade" fill-rule="evenodd" d="" />
+        <polygon id="crop-outline" class="crop-outline" points="" />
+        <g id="crop-handles"></g>
+      </svg>
+    </div>
+    <p class="crop-hint">Vedä kulmat kuitin kulmiin. Vino kuva oikaistaan.</p>
+    <footer class="crop-actions">
+      <button type="button" class="crop-rotate" id="crop-rotate" aria-label="Käännä 90 astetta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+        <span>Käännä</span>
+      </button>
+      <button type="button" class="crop-go" id="crop-go">Tunnista</button>
+    </footer>
+  </section>
+
+  <!-- Tunnistus (lyhyt välivaihe) -->
+  <section class="view view-reading" id="view-reading" hidden>
+    <div class="reading-inner">
+      <p class="reading-step" id="reading-step">Luetaan kuittia</p>
+      <div class="reading-bar"><span id="reading-fill"></span></div>
+      <button type="button" class="reading-cancel" data-goto="crop">Keskeytä</button>
+    </div>
+  </section>
+
+  <!-- Laskelma -->
+  <section class="view view-calc" id="view-calc" hidden>
+    <header class="topbar" id="topbar">
+      <button type="button" class="icon-btn" data-goto="start" aria-label="Alkuun">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1>Ruokakauppa Keskusta</h1>
+        <p>18.12. klo 14.23</p>
+      </div>
+      <button type="button" class="icon-btn" id="menu-btn" aria-label="Lisää toimintoja" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+      <div class="menu" id="menu" hidden>
+        <button type="button" data-action="all-equal">Jaa kaikki kaikille tasan</button>
+        <button type="button" data-action="clear-split">Tyhjennä jako</button>
+        <button type="button" data-action="recrop">Rajaa kuva uudelleen</button>
+        <button type="button" data-action="show-receipt">Näytä kuitti</button>
+        <button type="button" data-action="clear-all" class="danger">Tyhjennä laskelma</button>
+      </div>
+    </header>
+
+    <header class="selectbar" id="selectbar" hidden></header>
+
+    <div class="calc-body" id="calc-body">
+      <div class="status" id="status"></div>
+      <div class="people" id="people" role="group" aria-label="Henkilöt"></div>
+      <ul class="items" id="items"></ul>
+      <button type="button" class="add-row" id="add-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Lisää tuote
+      </button>
+    </div>
+
+    <footer class="sheet" id="sheet"></footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </section>
+
+  <script type="module" src="./mockup.js"></script>
+</body>
+</html>

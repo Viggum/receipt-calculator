@@ -74,7 +74,7 @@ public/models/pp-ocrv5-mobile/  mallit siirretään yhteiseen paikkaan; molemmat
 
 ## C4 Näkymät ja käyttö
 
-Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `design-ideas/mockup/` (paikallinen). Version 1 näkymät (Tarkistus sekä Jako ja tulos erikseen, Kokonaan / Puoliksi / Poista) ovat git-historiassa.
+Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `design-ideas/mockup/` (versionhallinnassa 23.12.2026 alkaen; C4:n tarkennukset menevät sen edelle). Version 1 näkymät (Tarkistus sekä Jako ja tulos erikseen, Kokonaan / Puoliksi / Poista) ovat git-historiassa.
 
 | Näkymä | Sisältö | Vaatimukset |
 | --- | --- | --- |
@@ -210,7 +210,7 @@ Jokaisen vaiheen lopussa:
 1. **U0 Ulkoasumalli**
    - Klikattava HTML-malli kiinteällä esimerkkidatalla, ei tunnistusta eikä sovelluskoodia.
    - Mukana: laskelmasivu (henkilörivi, tuotelista, alasvetovalikko, henkilön valintatila, kiinteä yhteenveto), rajausnäkymä, vaalea ja tumma tila.
-   - Malli on paikallinen (`design-ideas/mockup/`, versionhallinnan ulkopuolella). iPhonella sitä katsotaan kehityspalvelimen kautta lähiverkossa.
+   - Malli on kansiossa `design-ideas/mockup/`. Se oli aluksi paikallinen ja lisättiin versionhallintaan 23.12.2026 pilvi-istuntoja varten (käyttäjän päätös). iPhonella sitä katsotaan kehityspalvelimen kautta lähiverkossa.
    - Valmis, kun käyttäjä hyväksyy ulkoasun. Sen jälkeen A3 ja C4 päivitetään.
 2. **U1 Laskentaydin usealle henkilölle**
    - Uusi yleinen funktio hakemistoon `shared/receipt-core/calc/` sekä A5:n esimerkki- ja ominaisuustestit.

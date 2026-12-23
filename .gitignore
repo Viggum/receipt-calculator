@@ -4,6 +4,8 @@ testdata/
 # Visuaaliset ideat: kuvat ja muistiinpanot paikallisia, vain README versionhallintaan
 design-ideas/*
 !design-ideas/README.md
+# Hyväksytty U0:n ulkoasumalli (keksitty esimerkkidata) versionhallintaan pilvi-istuntoja varten (käyttäjän päätös 23.12.2026)
+!design-ideas/mockup/
 
 # Riippuvuudet ja koontitulokset
 node_modules/

@@ -75,8 +75,8 @@ Säännöt:
 - **Ei mukana GitHubissa:**
   - `testdata/` ei koskaan päädy GitHubiin. Siksi mittaus (`bench`, `recognize`, `review`, `import-lab`) ja tunnistuskokeet oikeilla kuiteilla tehdään vain käyttäjän koneella.
   - `models/`: `npm run models` vaatii, että huggingface.co on ympäristön sallituissa osoitteissa. Ilman testiaineistoa malleja ei tarvita. Sovelluksen mallit ovat versionhallinnassa (`public/models/`).
-  - `design-ideas/mockup/`: hyväksytty ulkoasu on kuvattu sanallisesti suunnitelman C4:ssä.
   - Käyttäjän omat yleiset säännöt (`~/.claude`). Niiden olennainen sisältö on kohdassa "Työtavat" alla.
+- **Ulkoasumalli:** hyväksytty U0:n malli on mukana (`design-ideas/mockup/`, avaa `index.html` selaimessa). Suunnitelman C4 ja sen tarkennukset menevät mallin edelle.
 - **Pilvessä voi tehdä:** koodia, testit, tyyppitarkistuksen, koonnin, dokumentit ja katselmoinnin (`code-reviewer`). iPhone-testit tekee aina käyttäjä julkaistulla versiolla.
 - **Julkaisu:** push `main`-haaraan käynnistää testit, koonnin ja GitHub Pages -julkaisun (`.github/workflows/deploy.yml`). Pilvi-istunto työskentelee omassa haarassaan, joten iPhone-testiä varten muutos yhdistetään `main`-haaraan käyttäjän luvalla: PR (Create PR) ja yhdistäminen, tai push suoraan `main`-haaraan. Pilvessä `gh pr` ja `gh issue` eivät toimi; käytä `gh api` -komentoa. Tarkista julkaisu `sw.js`:n versiosta.
 - **Ennen istunnon loppua** commit ja push käyttäjän luvalla, koska pilviympäristö katoaa. `PROGRESS.md` on päivitettävä ennen sitä.
