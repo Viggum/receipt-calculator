@@ -69,6 +69,26 @@ Säännöt:
 - Code-reviewerin havainnot: pääagentti päättää korjauksista ja antaa ne tiedoston omistajalle.
 - Jatka keskeneräistä aliagenttityötä samalla agentilla sen sijaan, että aloitat uuden.
 
+## Pilvi-istunto (claude.ai/code, myös puhelimella)
+
+- **Käynnistys:** `.claude/hooks/cloud-session-start.sh` (SessionStart) ottaa pilvessä käyttöön Node 24:n (`/opt/node24/bin`; oletus on Node 22) ja ajaa `npm ci`. Paikallisesti se ei tee mitään. Tarkista istunnon alussa, että `node --version` on 24.
+- **Ei mukana GitHubissa:**
+  - `testdata/` ei koskaan päädy GitHubiin. Siksi mittaus (`bench`, `recognize`, `review`, `import-lab`) ja tunnistuskokeet oikeilla kuiteilla tehdään vain käyttäjän koneella.
+  - `models/`: `npm run models` vaatii, että huggingface.co on ympäristön sallituissa osoitteissa. Ilman testiaineistoa malleja ei tarvita. Sovelluksen mallit ovat versionhallinnassa (`public/models/`).
+  - `design-ideas/mockup/`: hyväksytty ulkoasu on kuvattu sanallisesti suunnitelman C4:ssä.
+  - Käyttäjän omat yleiset säännöt (`~/.claude`). Niiden olennainen sisältö on kohdassa "Työtavat" alla.
+- **Pilvessä voi tehdä:** koodia, testit, tyyppitarkistuksen, koonnin, dokumentit ja katselmoinnin (`code-reviewer`). iPhone-testit tekee aina käyttäjä julkaistulla versiolla.
+- **Julkaisu:** push `main`-haaraan käynnistää testit, koonnin ja GitHub Pages -julkaisun (`.github/workflows/deploy.yml`). Pilvi-istunto työskentelee omassa haarassaan, joten iPhone-testiä varten muutos yhdistetään `main`-haaraan käyttäjän luvalla: PR (Create PR) ja yhdistäminen, tai push suoraan `main`-haaraan. Pilvessä `gh pr` ja `gh issue` eivät toimi; käytä `gh api` -komentoa. Tarkista julkaisu `sw.js`:n versiosta.
+- **Ennen istunnon loppua** commit ja push käyttäjän luvalla, koska pilviympäristö katoaa. `PROGRESS.md` on päivitettävä ennen sitä.
+
+## Työtavat
+
+- Istunnon alussa lue `PROGRESS.md` (tilanne ja seuraava askel) ja sen jälkeen vain se, mitä seuraava askel tarvitsee. Yksi vaihe tai tehtävä istuntoa kohden.
+- Älä keksi arvoja, joita kukaan ei ole määrittänyt (raja, nimi, teksti). Käytä dokumentoitua oletusta, merkitse `TODO(decision)` ja raportoi.
+- Tarkistus on näyttöä vain, jos se olisi voinut kaatua. Kun testi suojaa korjausta, näytä että se kaatuu ilman korjausta (mutaatiokoe), tai sano ettei tätä näytetty.
+- Kysy kootusti: yksi kysymys, jossa on suositus ja perustelu, työn tila ja jäljellä oleva työ. Älä kysy uudelleen jo hyväksyttyä.
+- Kirjaa päätökset, jotka yllättäisivät myöhemmän lukijan (`docs/decisions/` tai `PROGRESS.md`:n päätöstaulukko), vaihtoehtoineen.
+
 ## Komennot
 
 Node.js 24 LTS. Tarkemmin: `docs/DEVELOPMENT.md` (README on projektin esittely).

@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** 🟡 toteutettu ja testattu tietokoneella, iPhone-testi odottaa (`docs/DEVELOPMENT.md`, "Rajauksen testi (U4)"). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** 🟡 toteutettu ja testattu tietokoneella, julkaistu (0.11.0, commit 538e587). **Seuraava askel:** käyttäjä tekee iPhone-testin (`docs/DEVELOPMENT.md`, "Rajauksen testi (U4)") ja kertoo tuloksen; tulos kirjataan U4:n tarkistuslistaan, palautteen korjaukset tehdään, ja U4 hyväksytään. Sen jälkeen U5 (ensin käyttäjältä U3:n pienet epäkohdat, ks. Avoimet kysymykset). Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -625,6 +625,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U4 julkaistu (0.11.0); projekti valmisteltu pilvi-istuntoja varten (SessionStart-koukku Node 24:lle ja `npm ci`:lle, CLAUDE.md:n "Pilvi-istunto" ja "Työtavat"); tuore klooni: testit 723 läpi |
 | 23.12.2026 | U4 aloitettu; päätökset: kulmat aluksi kuvan reunoilla, uudelleenluvussa henkilöt säilyvät ja Kumoa palauttaa; toteutettu ja testattu tietokoneella (723 testiä, savutesti 34/34, Node-koe 0/8 → 8/8), katselmointi korjauksineen; päätös 0014; versio 0.11.0; iPhone-testi odottaa |
 | 23.12.2026 | U3 aloitettu; päätös: Tyhjennä laskelma kumottavissa Kumoa-ilmoituksella |
 | 23.12.2026 | U3 toteutettu ja testattu tietokoneella (667 testiä, savutesti 59/59, katselmointi korjauksineen); iPhone-testi odottaa |
