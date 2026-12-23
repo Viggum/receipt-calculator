@@ -126,7 +126,15 @@ Kahden hengen esimerkit (Kokonaan, Puoliksi ja Poista kuten yllä):
 | 5,00 € Kokonaan + pullonpalautus −1,20 € Kokonaan | 3,80 € | 3,80 € |
 | 3,33 € Kokonaan + 6,67 € Poista, koko ostoksen alennus −1,00 € | 2,997 € | 2,99 € |
 
-Usean hengen esimerkit lisätään U1:ssä.
+Usean hengen esimerkit (U1; henkilöt listan järjestyksessä Minä, Mika, Jenna):
+
+| Tapaus | Tarkat osuudet | Osuudet |
+| --- | --- | --- |
+| U0:n mallin kuitti: 1,19 € Minä, 1,79 € Minä ja Mika, 5,49 € Mika ja Jenna, 1,00 € Jenna, 2,89 € Minä ja Jenna, 1,99 € jakamatta, 1,98 € kaikki kolme, 2,29 € Mika, pullonpalautus −0,40 € Minä | Minä 3,79 €, Mika 6,59 €, Jenna 5,85 €, jakamatta 1,99 € | Minä 3,79 €, Mika 6,59 €, Jenna 5,85 €, jakamatta 1,99 €; yhteensä 18,22 € |
+| 1,00 € kaikki kolme | 0,333… € kullakin | Minä 0,34 €, Mika 0,33 €, Jenna 0,33 € |
+| 1,99 € Mika ja Jenna | Minä 0 €, Mika ja Jenna 0,995 € | Minä 0,01 €, Mika 0,99 €, Jenna 0,99 € (ylimääräinen sentti on ensimmäisen, vaikka rivi ei ole hänen) |
+| Pullonpalautus −0,20 € kaikki kolme | −0,0666… € kullakin | Minä −0,06 €, Mika −0,07 €, Jenna −0,07 € |
+| Kaksi henkeä (Minä, Mika): 3,33 € Mika + 6,67 € jakamatta, koko ostoksen alennus −1,00 € | Minä 0 €, Mika 2,997 €, jakamatta 6,003 € | Minä 0,01 €, Mika 2,99 €, jakamatta 6,00 € |
 
 ### Pakolliset ominaisuustestit (satunnaisilla syötteillä)
 
@@ -246,4 +254,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 22.12.2026 | A8: portaali ja sovellukset omiin repositorioihinsa; Kuittilaskuri ja Kuittitesti repositorioon `receipt-calculator` (osoite `/receipt-calculator/`); PR-01, PR-02 ja PR-06 päivitetty; Kuittitesti ei portaalin listalla; `counter` poistettu (päätös 0012) | Käyttäjä |
 | 23.12.2026 | U0 hyväksytty (päätös 0013, tarkennukset): ei erityistä käyttäjä- eikä maksajahenkilöä; laskelma alkaa henkilöllä "Minä"; ylimääräiset sentit listan ensimmäiselle; jakamattomat omana rivinään; A1, A3, VR-09, VR-09a, VR-13, VR-14 ja A5 päivitetty | Käyttäjä |
 | 23.12.2026 | Versio 2 (päätös 0013): A1 ja A2 useampi henkilö ja tasajako, A4 VR-02, VR-03, VR-06, VR-09–VR-14 ja VR-16 (rajaus ennen tunnistusta, henkilöt ja valintatila, yhteenveto samalla sivulla), A5 yleistetty usealle henkilölle. A3:n ulkoasu päivitetään U0:n mallin hyväksynnän jälkeen. | Käyttäjä |
+| 23.12.2026 | A5: usean hengen esimerkit lisätty (U1); sääntöihin ei muutoksia | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

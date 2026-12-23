@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U1 Laskentaydin usealle henkilölle** ⏳ (U0 hyväksytty 23.12.2026). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U2 Laskelman tila ja tallennus** 🔄 (U1 hyväksytty 23.12.2026). Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -47,8 +47,8 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 | Vaihe | Nimi | Tila | Hyväksytty |
 | --- | --- | --- | --- |
 | U0 | Ulkoasumalli | ✅ | 23.12.2026 |
-| U1 | Laskentaydin usealle henkilölle | ⏳ | – |
-| U2 | Laskelman tila ja tallennus | ⏳ | – |
+| U1 | Laskentaydin usealle henkilölle | ✅ | 23.12.2026 |
+| U2 | Laskelman tila ja tallennus | 🔄 | – |
 | U3 | Laskelmasivu | ⏳ | – |
 | U4 | Rajaus ennen tunnistusta | ⏳ | – |
 | U5 | Viimeistely ja lopputesti | ⏳ | – |
@@ -502,6 +502,17 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Käyttäjä katsonut mallin
 - [x] Käyttäjän hyväksyntä 23.12.2026; A3 ja C4 päivitetty mallin mukaan
 
+### U1 Laskentaydin usealle henkilölle
+
+- [x] `splitAmongPeople` (`shared/receipt-core/calc/split-people.ts`): rivin henkilöt (tyhjä = jakamatta), osuudet tarkkoina murtolukuina, muut ⌊Fₚ⌋, Jakamatta ⌊U⌋, ylimääräiset sentit listan ensimmäiselle (A5). Rivien arvot (ryhmä- ja koko ostoksen alennus) yhteisessä `valueRows`-funktiossa samoin virhesäännöin kuin ennen. — **T**
+- [x] Mittaustyökalun kysymys ratkaistu: `splitReceipt` säilyy rajapinnaltaan ennallaan kahden hengen kääreenä yleisen funktion päällä (Kokonaan = [kaveri], Puoliksi = [minä, kaveri], Poista = [minä]); `tools/bench/validate.ts` ja version 1 sovelluskoodi eivät muutu. Päätös 0002, täydennys 23.12.2026. — **T**
+- [x] Testit: 20 esimerkki- ja virhetestiä (`split-people.test.ts`; mukana U0:n mallin kuitti: Minä 3,79, Mika 6,59, Jenna 5,85, jakamatta 1,99, yhteensä 18,22) ja 13 ominaisuustestiä (`split-people.property.test.ts`, 1–6 henkeä, ryhmä- ja koko ostoksen alennukset, riippumaton vertailulaskenta, siemen 20261223). A5:n kaikki pakolliset ominaisuudet katettu, myös kahden hengen tulos = version 1 sääntö. Vanhat laskentatestit ennallaan ja läpi kääreen kautta. — **T**
+- [x] Testien kyky havaita virheitä: kolme tahallista virhettä ytimessä (sentit viimeiselle, pyöristys riveittäin, jakamattomat ensimmäiselle) kaatoivat 27, 30 ja 8 testiä. — **T**
+- [x] Koko testisarja 617 läpi (ennen 584, +33 uutta), tyyppitarkistus ja koonti onnistuvat. — **T**
+- [x] A5: usean hengen esimerkkitaulukko lisätty (suunniteltu U1:een); sääntöihin ei muutoksia
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä eikä tärkeitä havaintoja; `splitReceipt`in käytös todettu samaksi (ainoa ero useamman virheen syötteen virheviestin järjestys), A5:n esimerkit laskettu käsin. Korjattu: viidennen esimerkin sanamuoto (kaksi henkeä), testin nimi, testi osuuden ylivuodolle, kun T on alueella, `valueRows` ei enää exportattu, henkilömäärän ylärajan puute kirjattu `TODO(decision)` (ks. Avoimet kysymykset). Muutoshistorian hyväksyjä päivitetään hyväksynnässä. — **T**
+- [x] Käyttäjän hyväksyntä 23.12.2026 (myös A5:n esimerkkitaulukko); muutoshistorian hyväksyjä päivitetty
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -529,12 +540,14 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 - [x] Dependabot alerts päällä (käyttäjä vahvistanut 3.12.2026)
 - [ ] Ensimmäiset 12–16 testikuittia, myös PDF-kuitteja, jos saatavilla
 - [ ] PR-07 ("uusi sovellus kopioimalla sovelluspohja") ei täyty: `counter`-pohja ja ohje poistettiin (päätös 0012). Käyttäjän päätös: muutetaanko vaatimus vai tehdäänkö pohja.
+- [ ] U1: `splitAmongPeople`illa ei ole henkilömäärän ylärajaa (valtava määrä varaa valtavan taulukon ennen virhettä). Käyttöliittymä ei tuota sellaista; ratkaistaan viimeistään U2:ssa (raja tilassa tai ytimessä), `TODO(decision)` koodissa
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 
 ## Päätökset
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 23.12.2026 | U1: yleinen `splitAmongPeople`; kahden hengen `splitReceipt` säilyy kääreenä, mittaustyökalu ennallaan | docs/decisions/0002 (täydennys) |
 | 23.12.2026 | U0: kaikki henkilöt tasavertaisia (ei Sinä- eikä maksajahenkilöä), laskelma alkaa henkilöllä "Minä", ylimääräiset sentit listan ensimmäiselle, jakamattomat omana rivinään, ulkoasu mallin mukaan | docs/decisions/0013, REQUIREMENTS A3, A5, VR-09–VR-14, APP_IMPLEMENTATION_PLAN C4 |
 | 23.12.2026 | Versio 2: useampi henkilö (tasajako valituille, jakamaton tuote käyttäjälle, nimet vain laskelmassa), yhden sivun laskelma, rajaus ennen tunnistusta iOS:n kameran jälkeen, ulkoasumalli ensin; A1, A2, A4, A5 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0013, REQUIREMENTS, APP_IMPLEMENTATION_PLAN C10 |
 | 22.12.2026 | `pwa-apps` staattiseksi portaaliksi, Kuittilaskuri ja Kuittitesti omaan repositorioon `Viggum/receipt-calculator`, `counter` poistetaan, Kuittitesti pois portaalin listalta; A8, PR-01, PR-02 ja PR-06 päivitetty (käyttäjän hyväksyntä) | docs/decisions/0012, REQUIREMENTS A8 |
@@ -567,6 +580,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 23.12.2026 | U1 hyväksytty; U2 aloitettu |
+| 23.12.2026 | U1 toteutettu ja testattu tietokoneella: laskentaydin usealle henkilölle, 33 uutta testiä, A5:n usean hengen esimerkit, päätöksen 0002 täydennys |
 | 23.12.2026 | U0 hyväksytty: ei Sinä- eikä maksajahenkilöä, ylimääräiset sentit listan ensimmäiselle, Jakamatta-rivi; A1, A3, VR-09, VR-09a, VR-13, VR-14, A5, päätös 0013 ja C4 päivitetty |
 | 23.12.2026 | Versio 2 hyväksytty (päätös 0013): vaatimukset ja suunnitelma (C10, U0–U5) päivitetty; U0 aloitettu; `design-ideas/`-kansio |
 | 22.12.2026 | Päätös 0012: portaali ja sovellukset omiin repositorioihinsa; R1 toteutettu ja testattu tietokoneella (repositorio `receipt-calculator`) |

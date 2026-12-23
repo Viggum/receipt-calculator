@@ -51,6 +51,22 @@ Käyttäjä päätti, että usean rivin yhteinen alennus G jaetaan ryhmän rivei
 
 Ryhmäalennus kirjataan kuitin tasolle (`GroupDiscount`: rivien indeksit ja summa) eikä rivien summiin. Lisävirhesäännöt: ryhmä on tyhjä, viittaa olemattomaan tai muuhun kuin tuoteriviin, sama rivi on kahdessa ryhmässä, G > 0, ryhmän rivien summa A ≤ 0 tai |G| > A.
 
+## Täydennys 2026-12-23: usea henkilö (U1, päätös 0013)
+
+Uusi yleinen funktio `splitAmongPeople` (`calc/split-people.ts`): syötteenä henkilöiden määrä ja jokaisella rivillä niiden henkilöiden indeksit, joille rivi on valittu (tyhjä = jakamatta). Rivin arvo aᵢ + gᵢ + dᵢ lasketaan kuten ennen (`valueRows`, samat virhesäännöt), ja siitä Fₚ = Σ arvo / nᵢ ja U = jakamattomien summa. Muut kuin ensimmäinen saavat ⌊Fₚ⌋, Jakamatta on ⌊U⌋ ja ensimmäinen T − ⌊U⌋ − Σ ⌊Fₚ⌋ (A5).
+
+Kahden hengen `splitReceipt` säilyy ennallaan rajapinnaltaan, mutta se on nyt ohut kääre yleisen funktion päällä: Kokonaan = [kaveri], Puoliksi = [minä, kaveri], Poista = [minä]. Mittaustyökalu (`tools/bench/validate.ts`) ja version 1 sovelluskoodi käyttävät sitä muuttamatta. Sovellus siirtyy yleiseen funktioon U2:ssa.
+
+Lisävirhesäännöt: henkilöiden määrä ei ole positiivinen kokonaisluku, rivin henkilöindeksi ei ole kokonaisluku välillä [0, määrä) tai sama henkilö on rivillä kahdesti.
+
+| Vaihtoehto | Hyödyt | Haitat |
+| --- | --- | --- |
+| **Valittu:** kahden hengen funktio kääreenä | Yksi laskentasääntö; vanhat 2 hengen testit todistavat yleistyksen samaksi kuin version 1 säännön; mittaustyökalu ei muutu | Kääreen tulos kulkee yleisen funktion kautta (hieman enemmän murtolukulaskentaa, merkityksetöntä) |
+| Kaksi erillistä funktiota | Vanha koodi koskematon | Kaksi toteutusta samasta säännöstä, jotka voivat erkaantua |
+| Mittaustyökalu suoraan yleiseen funktioon ja `splitReceipt` pois | Vähemmän koodia | Version 1 testit pitäisi kirjoittaa uudelleen; sovellus käyttää vanhaa funktiota U2:een asti |
+
+Testit: `split-people.test.ts` (A5:n usean hengen esimerkit, lisäsäännöt, virhesyötteet) ja `split-people.property.test.ts` (A5:n pakolliset ominaisuudet 1–6 hengellä, ryhmä- ja koko ostoksen alennuksilla, riippumaton rivikohtainen vertailulaskenta; kiinteä siemen). Testien kyky havaita virheitä tarkistettu kolmella tahallisella virheellä (sentit viimeiselle, pyöristys riveittäin, jakamattomat ensimmäiselle): jokainen kaatoi testejä.
+
 ## Seuraukset
 
 - Testit: `split.test.ts` (A5:n esimerkit, lisäsäännöt, virhesyötteet) ja `split.property.test.ts` (fast-check, kiinteä siemen, riippumaton BigInt-vertailulaskenta).
