@@ -43,6 +43,7 @@ import {
   personNameProblem,
   personRowCount,
   readTime,
+  rowDiscountText,
   rowName,
   rowPeopleText,
   selectionText,
@@ -51,6 +52,7 @@ import {
 } from './calculation-texts.ts';
 import { button, byId, element, icon, keepFocusedFieldVisible, scrollBehavior, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
+import { afterSlide, endAllSlides, heightOf, leaveCopy, slideHeight } from './motion.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
 import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 import type { Toast } from './toast.ts';
@@ -88,6 +90,7 @@ type Editing = { kind: 'row'; id: string } | { kind: 'new-row'; people: string[]
 
 const NEW_ROW = 'new';
 const EMPTY = 'empty';
+const ADD_DISCOUNT = 'add-discount';
 
 const classes = (...names: (string | false)[]): string => names.filter(Boolean).join(' ');
 
@@ -220,6 +223,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     renderItems(calc);
     ui.addRow.hidden = selecting !== null || editing?.kind === 'new-row';
     renderTotals(calc, summary);
+    startSlides();
     renderSheet(calc, summary);
     ui.saved.textContent = saved
       ? 'Laskelma säilyy tällä laitteella 24 tuntia kuitin lukemisesta. Kuvaa ei tallenneta.'
@@ -385,13 +389,24 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     let li = nodes.get(key);
     if (li === undefined) {
       li = element('li', '', 'item');
-      const head = button('', 'item-head');
-      head.addEventListener('click', onTap);
-      li.append(head);
+      li.append(button('', 'item-head'));
       nodes.set(key, li);
     }
+    (li.firstElementChild as HTMLButtonElement).onclick = onTap; // set anew: the node may have got another key
     return li;
   }
+
+  /** The node goes on as another row (a new row becomes a real one), so it slides instead of being replaced. */
+  function rekey(nodes: Map<string, HTMLLIElement>, from: string, to: string): void {
+    const li = nodes.get(from);
+    if (li === undefined || nodes.has(to)) return;
+    nodes.delete(from);
+    nodes.set(to, li);
+    li.firstElementChild!.removeAttribute('aria-expanded'); // set again by a row that opens
+  }
+
+  /** The row's arrow is kept, not redrawn, so that it turns smoothly both ways. */
+  const chevron = (head: Element): Element => head.querySelector('.chev') ?? icon('chevron', 'chev');
 
   /** Forgets the nodes that are no longer shown. */
   function prune(nodes: Map<string, HTMLLIElement>, shown: readonly HTMLLIElement[]): void {
@@ -401,10 +416,55 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   const itemNodes = new Map<string, HTMLLIElement>();
 
-  /** Keeps the editor in the open row only; elsewhere it waits, hidden, in its store. */
+  // Opening and closing a drop-down (motion.ts). The row slides from its height before the
+  // change; the editor itself moves at once, so nothing the user does waits for the motion.
+
+  /** Rows whose editor was opened or closed since the last render, with their height before it. */
+  const resized = new Map<HTMLLIElement, number>();
+  /** Rows no longer in the calculation, still shown while they close. */
+  const leaving = new Set<HTMLLIElement>();
+
+  /** Puts the editor in the open row; elsewhere it waits, hidden, in its store (closeEditor). */
   function placeEditor(li: HTMLLIElement, editor: HTMLFormElement, open: boolean): void {
-    if (open && editor.parentElement !== li) li.append(editor);
-    else if (!open && editor.parentElement === li) ui.editorStore.append(editor);
+    if (!open || editor.parentElement === li) return;
+    if (!resized.has(li)) resized.set(li, li.isConnected ? heightOf(li) : 0);
+    li.append(editor);
+  }
+
+  /** The nodes to show, with removed rows that are still closing at their old places. */
+  function withLeaving(parent: Element, nodes: readonly HTMLLIElement[]): HTMLLIElement[] {
+    const all = [...nodes];
+    for (const child of [...parent.children] as HTMLLIElement[]) {
+      if (all.includes(child) || !(leaving.has(child) || resized.has(child))) continue;
+      leaving.add(child);
+      child.inert = true;
+      let previous = child.previousElementSibling as HTMLLIElement | null;
+      while (previous !== null && !all.includes(previous)) previous = previous.previousElementSibling as HTMLLIElement | null;
+      all.splice(previous === null ? 0 : all.indexOf(previous) + 1, 0, child);
+    }
+    return all;
+  }
+
+  /** After a render: every row whose editor opened or closed slides to its new height. */
+  function startSlides(): void {
+    for (const [li, from] of resized) {
+      if (!leaving.has(li)) slideHeight(li, from);
+      else {
+        slideHeight(li, from, {
+          to: 0,
+          onEnd: () => {
+            leaving.delete(li);
+            li.remove();
+          },
+        });
+      }
+    }
+    resized.clear();
+  }
+
+  /** Brings the opened row into view once it has its full height. */
+  function revealRow(li: HTMLLIElement | undefined): void {
+    if (li !== undefined) afterSlide(li, () => li.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }));
   }
 
   function splitBar(calc: Calculation, row: CalcRow): HTMLSpanElement {
@@ -428,9 +488,13 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const price = element('span', '', 'item-price');
     if (issue) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
     price.append(euros(row.totalCents));
-    const trailing = selecting !== null ? element('span', '', 'check') : icon('chevron', 'chev');
+    const cost = element('span', '', 'item-cost');
+    cost.append(price);
+    const discount = rowDiscountText(row);
+    if (discount !== '') cost.append(element('span', discount, 'item-discount'));
+    const trailing = selecting !== null ? element('span', '', 'check') : chevron(head);
     if (selecting !== null) trailing.append(icon('check'));
-    head.replaceChildren(splitBar(calc, row), text, price, trailing);
+    syncChildren(head, [splitBar(calc, row), text, cost, trailing]);
     if (selecting !== null) {
       head.setAttribute('aria-pressed', String(picked));
       head.removeAttribute('aria-expanded');
@@ -444,13 +508,14 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function drawNewRow(calc: Calculation, people: string[]): HTMLLIElement {
+    if (calc.rows.length === 0) rekey(itemNodes, EMPTY, NEW_ROW);
     const li = keyedNode(itemNodes, NEW_ROW, () => collapse(submitRow));
     li.className = 'item open new';
     const head = li.firstElementChild as HTMLButtonElement;
     head.setAttribute('aria-expanded', 'true');
     const text = element('span', '', 'item-text');
     text.append(element('span', 'Uusi tuote', 'item-name'));
-    head.replaceChildren(element('span', '', 'split-bar empty'), text, element('span', '', 'item-price'), icon('chevron', 'chev'));
+    syncChildren(head, [element('span', '', 'split-bar empty'), text, element('span', '', 'item-price'), chevron(head)]);
     placeEditor(li, ui.rowForm, true);
     renderToggles(calc, people);
     return li;
@@ -460,13 +525,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const nodes = calc.rows.map((row) => drawRow(calc, row));
     if (editing?.kind === 'new-row') nodes.push(drawNewRow(calc, editing.people));
     if (nodes.length === 0) {
+      // The last row (or a cancelled new one) closes into the empty list's row.
+      const closing = [...itemNodes].find(([, li]) => resized.has(li));
+      if (closing !== undefined) rekey(itemNodes, closing[0], EMPTY);
       const empty = keyedNode(itemNodes, EMPTY, () => openNewRow());
       empty.className = 'item empty';
-      (empty.firstElementChild as HTMLButtonElement).textContent = 'Ei tuotteita. Lisää tuotteet kuitilta.';
+      empty.firstElementChild!.replaceChildren(element('span', 'Ei tuotteita. Lisää tuotteet kuitilta.'));
       nodes.push(empty);
     }
     prune(itemNodes, nodes);
-    syncChildren(ui.items, nodes);
+    syncChildren(ui.items, withLeaving(ui.items, nodes));
   }
 
   function tapRow(id: string): void {
@@ -491,7 +559,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     editing = { kind: 'row', id };
     fillRowForm(rowFormValues(row), row);
     render();
-    itemNodes.get(id)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    revealRow(itemNodes.get(id));
   }
 
   function openNewRow(): void {
@@ -503,7 +571,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     fillRowForm(emptyRowForm(), null);
     render();
     ui.rowName.focus();
-    itemNodes.get(NEW_ROW)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    revealRow(itemNodes.get(NEW_ROW));
   }
 
   // ---- The row editor (VR-06, VR-07, VR-09a) ----
@@ -606,7 +674,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     if (e.kind === 'new-row') {
       ok = tryApply(() => {
         const added = addRow(present(), parsed.fields);
-        return setRowPeople(added.calc, added.id, e.people);
+        const next = setRowPeople(added.calc, added.id, e.people);
+        rekey(itemNodes, NEW_ROW, added.id); // the row being typed becomes the added one
+        return next;
       });
     } else {
       const row = present().rows.find((r) => r.id === e.id);
@@ -628,7 +698,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     submitRow();
   });
   ui.rowMore.addEventListener('click', () => {
+    const li = ui.rowForm.parentElement!;
+    const from = heightOf(li);
     ui.rowForm.toggleAttribute('data-more', true);
+    slideHeight(li, from);
     ui.rowQuantity.focus();
   });
   ui.rowForm.addEventListener('input', updateHint);
@@ -662,7 +735,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const head = li.firstElementChild as HTMLButtonElement;
     const text = element('span', '', 'item-text');
     text.append(element('span', name, 'item-name'), element('span', detail, 'item-who'));
-    head.replaceChildren(text, element('span', amount, 'item-price'), icon('chevron', 'chev'));
+    syncChildren(head, [text, element('span', amount, 'item-price'), chevron(head)]);
     head.setAttribute('aria-expanded', String(open));
     placeEditor(li, ui.amountForm, open);
     return li;
@@ -676,7 +749,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     }
     const editingPurchase = editing?.kind === 'amount' && editing.target.kind === 'purchase';
     if (calc.purchaseDiscountCents !== 0 || editingPurchase) {
+      rekey(totalNodes, ADD_DISCOUNT, 'purchase');
       nodes.push(drawTotal({ kind: 'purchase' }, 'Koko ostoksen alennus', 'jaetaan tuotteille hintojen suhteessa, ei pullonpalautuksille', euros(calc.purchaseDiscountCents)));
+    }
+    if (!editingPurchase && calc.purchaseDiscountCents === 0) {
+      // In the place of the discount's own row, which it turns into when tapped.
+      rekey(totalNodes, 'purchase', ADD_DISCOUNT);
+      const add = keyedNode(totalNodes, ADD_DISCOUNT, () => openAmount({ kind: 'purchase' }));
+      add.className = 'item add-discount';
+      add.firstElementChild!.replaceChildren(icon('plus'), element('span', 'Lisää koko ostoksen alennus'));
+      nodes.push(add);
     }
     const status = totalStatus(summary);
     nodes.push(
@@ -688,14 +770,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
         `status-${status.state}`,
       ),
     );
-    if (!editingPurchase && calc.purchaseDiscountCents === 0) {
-      const add = keyedNode(totalNodes, 'add-discount', () => openAmount({ kind: 'purchase' }));
-      add.className = 'item add-discount';
-      (add.firstElementChild as HTMLButtonElement).replaceChildren(icon('plus'), 'Lisää koko ostoksen alennus');
-      nodes.unshift(add);
-    }
     prune(totalNodes, nodes);
-    syncChildren(ui.totals, nodes);
+    syncChildren(ui.totals, withLeaving(ui.totals, nodes));
   }
 
   function tapAmount(target: AmountTarget): void {
@@ -729,7 +805,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     render();
     // Opening an amount to look at it does not raise the keyboard; a new discount is typed at once (as a new row).
     if (target.kind === 'purchase' && texts.value === null) ui.amountInput.focus();
-    totalNodes.get(amountKey(target))?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    revealRow(totalNodes.get(amountKey(target)));
   }
 
   function submitAmount(): boolean {
@@ -784,10 +860,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   // ---- Editors in general ----
 
+  /** The form is free at once; a copy of it closes in the row (the next render starts the slide). */
   function closeEditor(): void {
     editing = null;
-    if (ui.rowForm.parentElement !== ui.editorStore) ui.editorStore.append(ui.rowForm);
-    if (ui.amountForm.parentElement !== ui.editorStore) ui.editorStore.append(ui.amountForm);
+    for (const form of [ui.rowForm, ui.amountForm]) {
+      if (form.parentElement === ui.editorStore) continue;
+      const li = form.parentElement as HTMLLIElement;
+      resized.set(li, heightOf(li));
+      leaveCopy(form);
+      ui.editorStore.append(form);
+    }
   }
 
   /**
@@ -848,8 +930,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   ui.sheetHandle.addEventListener('click', () => {
+    const from = heightOf(ui.sheet);
     compact = !compact;
     renderSheet(present(), summarize(present()));
+    slideHeight(ui.sheet, from);
   });
   // The list scrolls clear of the fixed summary, and the toast sits above it.
   new ResizeObserver(() => {
@@ -902,7 +986,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   // The menu opens under the ⋯ button (popovertarget); placed here, since it lives in the top layer.
   ui.menu.addEventListener('beforetoggle', (event) => {
-    if ((event as ToggleEvent).newState !== 'open') return;
+    if ((event as ToggleEvent).newState !== 'open') {
+      leaveCopy(ui.menu);
+      return;
+    }
     ui.toggleReceipt.hidden = receiptFile === null;
     ui.recrop.hidden = receiptFile === null || !canRecrop(receiptFile);
     ui.toggleReceipt.textContent = receipt.isOpen ? 'Piilota kuitti' : 'Näytä kuitti';
@@ -921,6 +1008,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   function reset(): void {
     closeEditor();
+    resized.clear(); // another calculation or view comes at once: nothing slides
+    endAllSlides();
     closeMenu();
     enterSelecting(null);
     endAdding();

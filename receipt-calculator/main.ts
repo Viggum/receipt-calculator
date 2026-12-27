@@ -18,6 +18,7 @@ import { resumeText } from './src/views/calculation-texts.ts';
 import { createCalculationView, type CalculationSnapshot } from './src/views/calculation-view.ts';
 import { createCropView } from './src/views/crop-view.ts';
 import { byId, element } from './src/views/dom.ts';
+import { slideDetails } from './src/views/motion.ts';
 import { createReceiptViewer } from './src/views/receipt-viewer.ts';
 import { createToast } from './src/views/toast.ts';
 
@@ -138,6 +139,7 @@ document.addEventListener('visibilitychange', () => {
 type View = keyof typeof ui.views;
 
 const toast = createToast();
+slideDetails(byId<HTMLDetailsElement>('settings'));
 
 function show(view: View): void {
   for (const [name, section] of Object.entries(ui.views)) section.hidden = name !== view;

@@ -24,6 +24,9 @@ export function rowPeopleText(calc: Calculation, row: CalcRow): string {
   return row.people.map((id) => names.get(id) ?? '').join(', ');
 }
 
+/** Under the row's price: its own discount, which the price already includes; '' when there is none. */
+export const rowDiscountText = (row: CalcRow): string => (row.discountCents === 0 ? '' : `alennus ${euros(row.discountCents)}`);
+
 /** Next to the status (VR-08): how many rows are marked to check; '' when none. */
 export function issueCountText(count: number): string {
   return count === 0 ? '' : count === 1 ? '1 tarkistettava' : `${count} tarkistettavaa`;

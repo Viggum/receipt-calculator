@@ -173,6 +173,21 @@ Tarkistaa, että vinossa kuvattu kuitti rajataan ja tunnistetaan ja että täysi
 
 Kirjaa tulos: tunnistuiko vino kuitti, kuinka kauan tunnistus kesti (loki), ja mikä ei toiminut odotetusti.
 
+### Viimeistelyn testi (U5)
+
+Tarkistaa version 0.12.0 kolme muutosta: alennus rivillä, pehmeä sulkeutuminen ja rajauksen zoom. Kesto noin 5 minuuttia. Tarvitset pitkän kuitin (paperi tai kuvakaappaus) ja kuitin, jossa on tuotteen oma alennus.
+
+1. **Asetukset ja tiedot → Versio → Tarkista päivitykset**, päivitä ja tarkista, että versio on vähintään 0.12.0. Asetukset aukeavat ja sulkeutuvat liukuen.
+2. Valitse pitkän kuitin kuva. Levitä kahta sormea kuvan päällä: kuva suurenee sormien kohdalta, ja kulmien kahvat pysyvät samankokoisina. Sivu itse (otsikko ja painikkeet) ei suurene.
+3. Siirrä zoomattua kuvaa yhdellä sormella kulmien ulkopuolelta. Vie jokainen kulma vuorollaan näkyviin ja vedä se kuitin kulmaan. Nipistä kuva takaisin pieneksi: kulmat ovat siellä, mihin ne jätit.
+4. Paina **Tunnista**. Kuitin rivit löytyvät, eikä sovellus sulkeudu.
+5. Napauta tuotetta: valikko aukeaa liukuen. Napauta uudelleen: se sulkeutuu liukuen samaa tahtia. Avaa yksi tuote ja napauta heti toista: edellinen sulkeutuu ja seuraava aukeaa yhtä aikaa. Avaa alimmainen tuote: se vieritetään näkyviin kokonaan.
+6. Avaa ja sulje ⋯-valikko, ja pienennä ja suurenna yhteenveto kahvasta.
+7. Avaa **Lisää tuote**: näppäimistö avautuu, ja nimikenttä jää sen yläpuolelle. Paina **Peruuta**.
+8. Alennetun tuotteen hinnan alla lukee pienellä ja haaleana "alennus" ja määrä. Muilla tuotteilla sitä ei ole.
+
+Kirjaa tulos: mikä ei toiminut odotetusti, ja nykikö jokin liike.
+
 ## Julkaisu ja päivitys
 
 **Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/receipt-calculator](https://github.com/Viggum/receipt-calculator)):

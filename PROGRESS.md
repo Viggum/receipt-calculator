@@ -1,6 +1,6 @@
 # Projektin tilanne
 
-Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
+Päivitetty: 27.12.2026 · Päivittäjä: Claude Code
 
 ## Yhteenveto
 
@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** ⏳ (U4 hyväksytty 27.12.2026). **Seuraava askel:** käyttäjä kertoo U3:n pienet epäkohdat (ks. Avoimet kysymykset), ja ne kirjataan U5:n tarkistuslistaan. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** 🔄. Käyttäjän kolme muutosta (27.12.2026) on toteutettu ja testattu tietokoneella, versio 0.12.0. **Seuraava askel:** julkaisu käyttäjän luvalla ja viimeistelyn testi iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)"), sitten lopputesti. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -51,7 +51,7 @@ Kuittilaskuri, versio 2 (`docs/APP_IMPLEMENTATION_PLAN.md` C10, päätös 0013):
 | U2 | Laskelman tila ja tallennus | ✅ | 23.12.2026 |
 | U3 | Laskelmasivu | ✅ | 23.12.2026 |
 | U4 | Rajaus ennen tunnistusta | ✅ | 27.12.2026 |
-| U5 | Viimeistely ja lopputesti | ⏳ | – |
+| U5 | Viimeistely ja lopputesti | 🔄 | – |
 
 ## Vaiheiden tarkistuslistat
 
@@ -551,6 +551,23 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] **Hyväksymiskriteeri (i):** vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella, eikä 12 Mpx:n kuva kaada sovellusta (ohje `docs/DEVELOPMENT.md`, "Rajauksen testi (U4)"). Käyttäjä 27.12.2026, versio 0.11.0: testit toimivat. Tunnistusaikaa ei raportoitu. — **i**
 - [x] Käyttäjän hyväksyntä 27.12.2026 (myös päätös 0014)
 
+### U5 Viimeistely ja lopputesti
+
+Käyttäjän havainnot 27.12.2026 (C4, "Toteutuksen tarkennukset U5:ssä"), versio 0.12.0:
+
+- [x] Tuotteen oma alennus näkyy rivillä pienellä ja haaleana hinnan alla. — **T**
+- [x] Avautuva myös sulkeutuu pehmeästi, kaikkialla samalla kestolla ja kiihtyvyydellä (`src/views/motion.ts`). Samalla korjattu: rivin nuoli piirrettiin joka kerta uudelleen, joten sen kääntymisen animaatio ei ollut toiminut kumpaankaan suuntaan. — **T**
+- [x] Rajausnäkymän zoom kahdella sormella ja siirto yhdellä (`src/state/zoom.ts`, `crop-view.ts`). Esikatselun koko rajataan pinta-alan mukaan (6 Mpx), koska aiempi 2048 px:n raja teki pitkän kuitin kuvasta liian kapean zoomattavaksi. — **T**
+- [x] Testit: 733 läpi (+10: zoomin laskenta 9, alennusteksti 1), tyyppitarkistus ja koonti onnistuvat. Mutaatiokokeet: nipistyksen kiintopiste, reunarajaus, zoomin yläraja, siirron rajaus, nollaetäisyys ja aina näkyvä alennus kaatavat kukin testin. — **T**
+- [x] Selaintesti koonnista headless Chromella (414 × 896, kosketus), 41/41: korkeus mitattu kuva kuvalta jokaisesta avautumisesta ja sulkeutumisesta, riviltä toiselle siirtyminen, uudelleenavaus kesken sulkeutumisen, vähennetty liike, nipistys, siirto, kulman veto zoomattuna, 1170 × 8000 px:n kuva. Sama testi versiota 0.11.0 vasten ennen kahta viimeistä lisäystä: 16/39, eli testi kaatuu ilman muutoksia. Ryhmäalennuksen kanssa erikseen 9/9. U4:n selaintesti uudella versiolla 34/34. — **T**
+- [x] Havainto: vinon testikuvan tunnistus on herkkä kulmille. Noin yhden kuvapisteen siirto (4 032:sta) muutti 8 riviä 9:ksi (ensimmäisen rivin hinta ja ylimääräinen 0,00 €:n rivi). Samoilla kulmilla 0.11.0 ja 0.12.0 antavat samat rivit, joten syy ei ole U5:ssä. U4-testin rivimäärän ehto on siksi nyt "vähintään 8". — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Laskelmanäkymän tilakone ajettu 75 000 satunnaisella askeleella ilman virheitä. Korjattu: zoom hyppäsi, kun toinen sormi laskettiin kesken kulman vedon; Käännä kesken eleen peruuntui (molemmat toistettu selaintestissä ennen korjausta); kadonneen sormen nollaus (ei toistettu, päätelty); "Lisää koko ostoksen alennus" samaan kohtaan kuin alennuksen oma rivi. — **T**
+- [ ] Viimeistelyn testi iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)") — **i**
+- [ ] U3:n iPhone-testin pienet epäkohdat, jos niitä on vielä näiden lisäksi (ks. Avoimet kysymykset)
+- [ ] R4: uudelleenasennus iPhonelle
+- [ ] **Hyväksymiskriteeri (EV-04, i):** vähintään 10 kuittia koko polku läpi ilman kaatumisia
+- [ ] Käyttäjän hyväksyntä
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -626,6 +643,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 27.12.2026 | U5 aloitettu: alennus rivillä, pehmeä sulkeutuminen, rajauksen zoom (0.12.0), testattu tietokoneella |
 | 27.12.2026 | U4 hyväksytty (myös päätös 0014); U5 seuraavaksi |
 | 27.12.2026 | U4 testattu iPhonella (0.11.0): rajauksen testi toimii; odottaa hyväksyntää |
 | 23.12.2026 | U0:n ulkoasumalli `design-ideas/mockup/` versionhallintaan pilvi-istuntoja varten (käyttäjän päätös) |

@@ -19,8 +19,10 @@ export function button(text: string, className = ''): HTMLButtonElement {
   return node;
 }
 
-/** Smooth scrolling only when the user has not asked for reduced motion (A3). */
-export const scrollBehavior = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+/** The user has asked for reduced motion (A3). */
+export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const scrollBehavior = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

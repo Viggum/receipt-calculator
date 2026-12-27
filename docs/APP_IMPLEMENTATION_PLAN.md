@@ -79,7 +79,7 @@ Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `d
 | Näkymä | Sisältö | Vaatimukset |
 | --- | --- | --- |
 | **Alku** | Iso painike "Kuvaa tai valitse kuitti": iOS tarjoaa kameran, kuvakirjaston ja Tiedostot (myös PDF). Vihje: sähköinen kuitti tai kuvakaappaus on tarkin. Jos tallessa on laskelma, "Jatka edellistä" (kauppa, rivien määrä, lukuaika). "Syötä tuotteet käsin". | VR-01, VR-15 |
-| **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa kuvan reunoilla (U4, käyttäjän päätös); rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva ja Peruuta. Ohje: "Vedä kulmat kuitin kulmiin." | VR-02, VR-03 |
+| **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa kuvan reunoilla (U4, käyttäjän päätös); rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva ja Peruuta. Ohje: "Vedä kulmat kuitin kulmiin. Vino kuva oikaistaan. Zoomaa kahdella sormella." | VR-02, VR-03 |
 | **Tunnistus** | Edistyminen vaiheittain ja Keskeytä. Virheen sattuessa Yritä uudelleen tai Vaihda kuva. Ensimmäisellä kerralla mallien lataus näytetään erikseen (13 Mt). | VR-04, VR-05, VR-19, EV-06 |
 | **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Tyhjennä laskelma). Tilarivi: "Täsmää kuitin summaan X €" tai erotus, ja "N tarkistettavaa" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
 | **Valintatila** | Henkilön napautus: yläpalkki henkilön värillä, nimi muokattavana, "Napauta tuotteet · N valittu · osuus", Poista henkilö ja Valmis. Rivin napautus valitsee tai poistaa valinnan (ympyrä ja ✓); valitsemattomat himmennetään. | VR-09, VR-09a, VR-12 |
@@ -111,6 +111,14 @@ Toteutuksen tarkennukset U4:ssä (23.12.2026):
 - Virhenäkymässä on kuvalle "Rajaa kuva uudelleen", kun kuva luettiin mutta rivejä ei löytynyt.
 - **Rajaa kuva uudelleen** (⋯-valikko, vain kuvalle, kun kuva on vielä muistissa): rajaus alkaa edellisistä kulmista. Uusi luku korvaa rivit, valinnat ja korjaukset, mutta henkilöt nimineen ja väreineen säilyvät. Ilmoituksen Kumoa palauttaa edellisen laskelman. Peruuta palaa laskelmaan muuttamatta sitä (käyttäjän päätös 23.12.2026).
 - Tekninen toteutus: [päätös 0014](decisions/0014-crop-and-perspective-correction.md).
+
+Toteutuksen tarkennukset U5:ssä (käyttäjän pyynnöt 27.12.2026):
+
+- Rivin oma alennus näkyy hinnan alla pienellä ja haaleana, esim. "alennus -0,50 €". Hinta sisältää alennuksen jo valmiiksi. Ryhmäalennus ja koko ostoksen alennus näkyvät edelleen omina riveinään.
+- Kaikki avautuva myös sulkeutuu pehmeästi, samalla kestolla (0,2 s) ja kiihtyvyydellä: tuotteen ja summien alasvetovalikot, lisäkentät, uusi ja poistettu rivi, yhteenvedon pienennys, Asetukset ja tiedot, ⋯-valikko ja ilmoitus. Rivin korkeus liukuu, ja nuoli kääntyy samalla. Tiedot tallentuvat heti eikä mikään odota animaatiota, joten seuraavan rivin voi avata kesken edellisen sulkeutumisen. `prefers-reduced-motion` poistaa liikkeen kokonaan.
+- Tekniikka (`src/views/motion.ts`): suljettavasta jää hetkeksi näkyviin pelkkä kopio, ja oikea elementti vapautuu heti. CSS:n `display`-siirtymiä ei käytetä, koska Safari 27 poistaa ne popover-valikoilta (MDN:n yhteensopivuustiedot, tarkistettu 27.12.2026).
+- Rajausnäkymää zoomataan kahdella sormella (enintään 6×), ja zoomattua kuvaa siirretään yhdellä sormella. Kulman päältä alkava veto siirtää aina kulmaa. Kulmat pysyvät samoissa kohdissa kuittia ja kahvat samankokoisina. Kuvan reuna tulee enintään näkymän reunaan, joten kuva ei katoa näkyvistä. Käännä näyttää taas koko kuvan. Jos nipistyksen ensimmäinen sormi osuu kulmaan, kulma palaa paikalleen; selvästi vedetty kulma (vähintään 12 px) jää siihen, mihin se vedettiin.
+- "Lisää koko ostoksen alennus" on samassa kohdassa kuin alennuksen oma rivi, ryhmäalennusten jälkeen, jotta rivi ei vaihda paikkaa auetessaan.
 
 Ulkoasu (A3):
 
@@ -231,6 +239,7 @@ Jokaisen vaiheen lopussa:
    - Uudelleenrajaus laskelmasivulta.
    - Valmis, kun vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella ja 12 Mpx:n kuva ei kaada sovellusta.
 6. **U5 Viimeistely ja lopputesti** (korvaa S6:n lopputestin)
+   - Käyttäjän havaitsemat epäkohdat (tarkistuslista: `PROGRESS.md`, U5).
    - Lopputesti: vähintään 10 kuittia koko polku läpi ilman kaatumisia (EV-04).
    - Repositoriosiirron R4: uudelleenasennus iPhonelle.
    - Valmis, kun käyttäjä hyväksyy sovelluksen käyttöön.

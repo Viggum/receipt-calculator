@@ -21,6 +21,7 @@ import {
   personRowCount,
   readTime,
   resumeText,
+  rowDiscountText,
   rowName,
   rowPeopleText,
   selectionText,
@@ -81,6 +82,12 @@ describe('rows (C4, VR-08, VR-09a)', () => {
     expect(rowName(calc.rows[3]!)).toBe('(nimetön rivi)');
     expect(rowPeopleText(MOCKUP, MOCKUP.rows[2]!)).toBe('Mika, Jenna');
     expect(rowPeopleText(MOCKUP, MOCKUP.rows[5]!)).toBe('Jakamatta');
+  });
+
+  it("shows the row's own discount, and nothing without one", () => {
+    const calc = sample(400);
+    expect(rowDiscountText(calc.rows[1]!)).toBe('alennus -0,50 €');
+    expect(rowDiscountText(calc.rows[0]!)).toBe(''); // in a group discount, which has a row of its own
   });
 
   it('counts the rows to check and tells in the editor why', () => {

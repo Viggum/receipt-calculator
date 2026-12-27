@@ -1,5 +1,6 @@
 /** The one toast of the app, with an optional Kumoa button (VR-12). */
 import { byId } from './dom.ts';
+import { leaveCopy } from './motion.ts';
 
 const TOAST_MS = 6000;
 
@@ -19,6 +20,8 @@ export function createToast(): Toast {
   function hide(): void {
     clearTimeout(timer);
     onUndo = null;
+    if (box.hidden) return;
+    leaveCopy(box);
     box.hidden = true;
   }
 
