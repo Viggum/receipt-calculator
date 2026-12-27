@@ -1,7 +1,7 @@
 # 0014 Rajaus ja perspektiivin oikaisu
 
 - Päivä: 2026-12-23
-- Tila: Ehdotettu (hyväksytään U4:n mukana)
+- Tila: Hyväksytty 2026-12-27 (U4:n mukana)
 - Vaihe: U4
 - Vaatimukset: VR-02, VR-03, EV-04, TS-03
 
