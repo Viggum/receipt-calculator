@@ -63,6 +63,13 @@ export function syncChildren(parent: Element, nodes: readonly Element[]): void {
   });
 }
 
+/** The lower edge of what is seen of the page: the top of the keyboard while a text field has focus. */
+export function visibleBottom(): number {
+  const viewport = window.visualViewport;
+  if (viewport === null || !(document.activeElement instanceof HTMLInputElement)) return document.documentElement.clientHeight;
+  return viewport.offsetTop + viewport.height;
+}
+
 /**
  * iOS does not always lift a focused field above the keyboard, least of all near the end
  * of the page. When the keyboard opens (the visual viewport shrinks) or the focus moves,
@@ -74,9 +81,8 @@ export function keepFocusedFieldVisible(root: HTMLElement): void {
   const reveal = (): void => {
     const field = document.activeElement;
     if (!(field instanceof HTMLInputElement) || !root.contains(field)) return;
-    const rect = field.getBoundingClientRect();
-    const visibleBottom = viewport.offsetTop + viewport.height - 16;
-    if (rect.bottom > visibleBottom) window.scrollBy({ top: rect.bottom - visibleBottom, behavior: scrollBehavior() });
+    const hidden = field.getBoundingClientRect().bottom + 16 - visibleBottom();
+    if (hidden > 0) window.scrollBy({ top: hidden, behavior: scrollBehavior() });
   };
   viewport.addEventListener('resize', reveal);
   root.addEventListener('focusin', () => requestAnimationFrame(reveal));

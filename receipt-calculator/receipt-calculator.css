@@ -27,10 +27,10 @@
   --font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
   --font-round: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, 'Segoe UI', sans-serif;
   /* One motion for everything that opens and closes; the same values are in motion.ts. */
-  --motion: 0.2s;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion: 0.25s;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
   /* The same curve for an animation played in reverse. */
-  --ease-back: cubic-bezier(0.8, 0, 0.8, 0.2);
+  --ease-back: cubic-bezier(0.8, 0, 0.6, 1);
   /* Height of the fixed summary, set by the view (ResizeObserver). */
   --sheet-h: 0px;
   font-family: var(--font);
@@ -82,6 +82,14 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.35;
+}
+
+/*
+ * The page moves with an opening row (slideIntoView in motion.ts). The browser's own
+ * scroll anchoring (Chrome, Safari from 27) would move it too, out of step.
+ */
+html {
+  overflow-anchor: none;
 }
 
 body {

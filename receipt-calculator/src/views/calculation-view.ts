@@ -50,9 +50,9 @@ import {
   summarySheet,
   totalStatus,
 } from './calculation-texts.ts';
-import { button, byId, element, icon, keepFocusedFieldVisible, scrollBehavior, syncChildren } from './dom.ts';
+import { button, byId, element, icon, keepFocusedFieldVisible, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
-import { afterSlide, endAllSlides, heightOf, leaveCopy, slideHeight } from './motion.ts';
+import { endAllSlides, heightOf, leaveCopy, slideHeight, slideIntoView } from './motion.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
 import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 import type { Toast } from './toast.ts';
@@ -462,11 +462,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     resized.clear();
   }
 
-  /** Brings the opened row into view once it has its full height. */
-  function revealRow(li: HTMLLIElement | undefined): void {
-    if (li !== undefined) afterSlide(li, () => li.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }));
-  }
-
   function splitBar(calc: Calculation, row: CalcRow): HTMLSpanElement {
     const bar = element('span', '', row.people.length === 0 ? 'split-bar empty' : 'split-bar');
     const colors = new Map(calc.people.map((p) => [p.id, p.color]));
@@ -559,7 +554,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     editing = { kind: 'row', id };
     fillRowForm(rowFormValues(row), row);
     render();
-    revealRow(itemNodes.get(id));
+    slideIntoView(itemNodes.get(id));
   }
 
   function openNewRow(): void {
@@ -571,7 +566,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     fillRowForm(emptyRowForm(), null);
     render();
     ui.rowName.focus();
-    revealRow(itemNodes.get(NEW_ROW));
+    slideIntoView(itemNodes.get(NEW_ROW));
   }
 
   // ---- The row editor (VR-06, VR-07, VR-09a) ----
@@ -805,7 +800,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     render();
     // Opening an amount to look at it does not raise the keyboard; a new discount is typed at once (as a new row).
     if (target.kind === 'purchase' && texts.value === null) ui.amountInput.focus();
-    revealRow(totalNodes.get(amountKey(target)));
+    slideIntoView(totalNodes.get(amountKey(target)));
   }
 
   function submitAmount(): boolean {

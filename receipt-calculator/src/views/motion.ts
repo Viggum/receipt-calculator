@@ -1,8 +1,10 @@
 /**
  * Opening and closing with one motion (A3; user's request 27.12.2026: things that open
- * smoothly must close smoothly too). Two parts, used together or alone:
+ * smoothly must close smoothly too). Three parts, used together or alone:
  *
  * - slideHeight: a box slides from its earlier height to its new one.
+ * - slideIntoView: the page scrolls along with that slide, so that the opening box pushes
+ *   the page (user's request 28.12.2026) instead of the page moving after it.
  * - leaveCopy: what is closed stays for the moment of the motion as an inert picture, so
  *   the real element is free at once (the one row editor may already be opening in the
  *   next row, and nothing waits for an animation).
@@ -11,17 +13,20 @@
  * popovers (MDN compatibility data, checked 27.12.2026), and Safari cannot animate to an
  * automatic height. With reduced motion everything changes at once.
  */
-import { reducedMotion } from './dom.ts';
+import { reducedMotion, scrollBehavior, visibleBottom } from './dom.ts';
 
 /** The same time and curve as in the CSS (--motion, --ease). */
-const MOTION_MS = 200;
-const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const MOTION_MS = 250;
+const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
 export const heightOf = (node: Element): number => node.getBoundingClientRect().height;
 
 interface Slide {
+  /** The height at the end. */
+  target: number;
   end: () => void;
-  after: (() => void)[];
+  /** Runs when the node has slid to its place; not at all if the slide is cut short. */
+  onFinish?: () => void;
 }
 
 const running = new Map<HTMLElement, Slide>();
@@ -50,26 +55,74 @@ export function slideHeight(node: HTMLElement, from: number, { to, onEnd }: { to
   node.style.overflow = 'clip';
   const animation = node.animate([{ height: `${from}px` }, { height: `${target}px` }], { duration: MOTION_MS, easing: EASE, fill: 'forwards' });
   const slide: Slide = {
+    target,
     end() {
       running.delete(node);
       onEnd?.();
       animation.cancel(); // back to the automatic height
       node.style.overflow = '';
     },
-    after: [],
   };
   running.set(node, slide);
   animation.onfinish = () => {
     slide.end();
-    for (const action of slide.after) action();
+    slide.onFinish?.();
   };
 }
 
-/** Runs the action when the node has slid to its place; not at all if the slide is cut short. */
-export function afterSlide(node: HTMLElement, action: () => void): void {
+export interface Span {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * How far to scroll to show the box in the view: the least that shows all of it, or its
+ * top when it is taller than the view. The same rule as scrollIntoView with 'nearest'.
+ */
+export function scrollToShow(box: Span, view: Span): number {
+  const top = box.top - view.top;
+  const bottom = box.bottom - view.bottom;
+  if (top > 0 && bottom > 0) return Math.min(top, bottom);
+  if (top < 0 && bottom < 0) return Math.max(top, bottom);
+  return 0;
+}
+
+/** How far the page is from showing the node as it will be when every slide has ended. */
+function scrollLeft(node: HTMLElement): number {
+  let top = node.getBoundingClientRect().top;
+  for (const [other, slide] of running) {
+    if (other.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) top += slide.target - heightOf(other);
+  }
+  const height = running.get(node)?.target ?? heightOf(node);
+  const { scrollMarginTop, scrollMarginBottom } = getComputedStyle(node);
+  return scrollToShow({ top, bottom: top + height }, { top: parseFloat(scrollMarginTop), bottom: visibleBottom() - parseFloat(scrollMarginBottom) });
+}
+
+/**
+ * Brings the node into view while it slides open: in every frame the page moves the same
+ * share of its way as the node grows of its own, so the two start and end together.
+ * The way is measured again in every frame, since the keyboard may open in the middle.
+ * Stops if the node is closed before it is open; nothing happens without a node (saving
+ * the previous editor may have removed the group discount that was tapped).
+ */
+export function slideIntoView(node: HTMLElement | undefined): void {
+  if (node === undefined) return;
   const slide = running.get(node);
-  if (slide === undefined) action();
-  else slide.after.push(action);
+  if (slide === undefined) {
+    node.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    return;
+  }
+  let height = heightOf(node);
+  const step = (): void => {
+    if (running.get(node) !== slide) return;
+    const now = heightOf(node);
+    const share = height === slide.target ? 1 : (now - height) / (slide.target - height);
+    window.scrollBy(0, scrollLeft(node) * share);
+    height = now;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  slide.onFinish = () => window.scrollBy(0, scrollLeft(node));
 }
 
 /**
