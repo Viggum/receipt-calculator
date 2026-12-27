@@ -10,7 +10,7 @@ Päivitetty: 23.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** 🟡 toteutettu ja testattu tietokoneella, julkaistu (0.11.0, commit 538e587). **Seuraava askel:** käyttäjä tekee iPhone-testin (`docs/DEVELOPMENT.md`, "Rajauksen testi (U4)") ja kertoo tuloksen; tulos kirjataan U4:n tarkistuslistaan, palautteen korjaukset tehdään, ja U4 hyväksytään. Sen jälkeen U5 (ensin käyttäjältä U3:n pienet epäkohdat, ks. Avoimet kysymykset). Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U4 Rajaus ennen tunnistusta** 🟡 testattu iPhonella (0.11.0, 27.12.2026), odottaa käyttäjän hyväksyntää. Sen jälkeen U5 (ensin käyttäjältä U3:n pienet epäkohdat, ks. Avoimet kysymykset). Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -548,7 +548,7 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Node-koe oikealla tunnistuksella: kehitysjoukon valokuva vinoon ja kyljelleen 4032 × 3024 -kuvaan. r05 ilman rajausta 0/8 riviä, rajattuna 8/8 (sama kuin alkuperäisestä); r06 ja r08 rajattuna samat kuin alkuperäisistä. Oikaisu 0,54 s. — **T**
 - [x] Savutesti koonnista headless Chromella (414 × 896, kosketus), 34/34: rajausnäkymä kuvalle, kulmat reunoilla, kääntö, kyljellään luettu → virhe ja "Rajaa kuva uudelleen", kulmien veto kuitin kulmiin kosketuksella, ristiin veto torjutaan, Keskeytä palaa rajaukseen samoilla kulmilla, rajattu 12 Mpx kuva → 8 riviä, uudelleenrajaus edellisistä kulmista, Peruuta palaa laskelmaan, henkilöt säilyvät ja Kumoa palauttaa, PDF ohittaa rajauksen eikä tarjoa uudelleenrajausta, ei kuvaa tallennuksessa, ei konsolivirheitä. Ei näytetty: savutestin henkilöiden säilytyksen tarkistuksen kaatumista ilman kytkentää (yksikkötesti kaatuu). — **T**
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Geometria, muisti työsäikeessä, TS-02, TS-03, CSP ja Kuittitestin ennallaan pysyminen todettu kunnossa. Korjattu: avoin "Näytä kuitti" suljetaan uudelleenrajaukseen siirryttäessä (täysikokoinen kuva olisi jäänyt muistiin tunnistuksen ajaksi); "Vaihda kuva" aloittaa aina uuden kuitin, myös uudelleenrajauksessa (C4); virhenäkymän "Rajaa kuva uudelleen" vain kun rivejä ei löytynyt; rajojen kommentti tarkennettu. Kirjattu rajoituksiksi päätökseen 0014: esikatselu luottaa selaimen EXIF-kääntöön, ja hyvin suuri kuva (> 16 Mpx) voi epäonnistua jo esikatselussa. Testit 723, koonti ja savutesti 34/34 korjausten jälkeen. — **T**
-- [ ] **Hyväksymiskriteeri (i):** vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella, eikä 12 Mpx:n kuva kaada sovellusta (ohje `docs/DEVELOPMENT.md`, "Rajauksen testi (U4)")
+- [x] **Hyväksymiskriteeri (i):** vinossa kuvattu kuitti rajataan ja tunnistetaan iPhonella, eikä 12 Mpx:n kuva kaada sovellusta (ohje `docs/DEVELOPMENT.md`, "Rajauksen testi (U4)"). Käyttäjä 27.12.2026, versio 0.11.0: testit toimivat. Tunnistusaikaa ei raportoitu. — **i**
 - [ ] Käyttäjän hyväksyntä
 
 ## Mittaustulokset
@@ -626,6 +626,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 27.12.2026 | U4 testattu iPhonella (0.11.0): rajauksen testi toimii; odottaa hyväksyntää |
 | 23.12.2026 | U0:n ulkoasumalli `design-ideas/mockup/` versionhallintaan pilvi-istuntoja varten (käyttäjän päätös) |
 | 23.12.2026 | U4 julkaistu (0.11.0); projekti valmisteltu pilvi-istuntoja varten (SessionStart-koukku Node 24:lle ja `npm ci`:lle, CLAUDE.md:n "Pilvi-istunto" ja "Työtavat"); tuore klooni: testit 723 läpi |
 | 23.12.2026 | U4 aloitettu; päätökset: kulmat aluksi kuvan reunoilla, uudelleenluvussa henkilöt säilyvät ja Kumoa palauttaa; toteutettu ja testattu tietokoneella (723 testiä, savutesti 34/34, Node-koe 0/8 → 8/8), katselmointi korjauksineen; päätös 0014; versio 0.11.0; iPhone-testi odottaa |
