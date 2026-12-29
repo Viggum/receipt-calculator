@@ -92,8 +92,8 @@ describe('rows (C4, VR-08, VR-09a)', () => {
 
   it('counts the rows to check and tells in the editor why', () => {
     const calc = sample(400);
-    expect(issueCountText(summarize(calc).rowsWithIssues)).toBe('2 tarkistettavaa');
-    expect(issueCountText(summarize(markRowChecked(calc, 'r1')).rowsWithIssues)).toBe('1 tarkistettava');
+    expect(issueCountText(summarize(calc).rowsWithIssues)).toBe('2 tuotetta tarkistettava');
+    expect(issueCountText(summarize(markRowChecked(calc, 'r1')).rowsWithIssues)).toBe('1 tuote tarkistettava');
     expect(issueCountText(0)).toBe('');
     expect(issueText(calc.rows[0]!)).toBe('Tarkista: tunnistus epävarma.');
     expect(issueText(calc.rows[3]!)).toBe('Tarkista: nimi puuttuu.');
@@ -124,9 +124,9 @@ describe('top bar and the continue offer (C4)', () => {
 describe('the rows against the printed total, never changed to match (A5, VR-08, TV-08)', () => {
   // Rows 91 + 249 − 15 + 100 = 425, group −20, purchase −5 → 400.
   it.each<[number | null, string, string, RegExp]>([
-    [400, 'ok', 'Täsmää kuitin summaan 4,00 €', /täsmäävät/],
-    [450, 'off', 'Erotus -0,50 € kuitin summaan', /Riveiltä puuttuu 0,50 €/],
-    [390, 'off', 'Erotus +0,10 € kuitin summaan', /Riveillä on 0,10 € liikaa/],
+    [400, 'ok', 'Täsmää · 4,00 €', /täsmäävät/],
+    [450, 'off', 'Erotus -0,50 €', /Riveiltä puuttuu 0,50 €/],
+    [390, 'off', 'Erotus +0,10 €', /Riveillä on 0,10 € liikaa/],
     [null, 'unknown', 'Kuitin summa puuttuu', /Lisää loppusumma/],
   ])('printed total %s', (printed, state, text, note) => {
     const summary = summarize(sample(printed));

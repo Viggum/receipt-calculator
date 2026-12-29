@@ -33,6 +33,9 @@
   --ease-back: cubic-bezier(0.8, 0, 0.6, 1);
   /* Height of the fixed summary, set by the view (ResizeObserver). */
   --sheet-h: 0px;
+  /* Heights of the bar at the top and of the people under it, both always in view (set the same way). */
+  --top-h: 0px;
+  --people-h: 0px;
   font-family: var(--font);
   -webkit-text-size-adjust: 100%;
 }
@@ -247,6 +250,28 @@ body.busy label[for='file'] {
   width: 30px;
   height: 30px;
   flex: none;
+}
+
+.start-paste {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 18px;
+  min-height: 50px;
+  font-weight: 550;
+}
+
+.start-paste[hidden] {
+  display: none;
+}
+
+.start-paste svg {
+  width: 20px;
+  height: 20px;
 }
 
 .start-hint {
@@ -707,43 +732,67 @@ body:has(#view-crop:not([hidden])) {
 .status {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 6px 0 14px;
+  gap: 4px 6px;
+  margin: 0 0 2px;
 }
 
+/* Small to look at, 44 px to touch (A3): the colour is only behind the text. Quiet when all is well. */
 .pill {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border-radius: 999px;
-  padding: 7px 12px;
-  min-height: 44px; /* touch target (A3) */
-  font-size: 0.85rem;
-  background: var(--accent-soft);
-  color: var(--accent);
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   font-weight: 500;
   text-align: left;
 }
 
-.pill svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
+.pill[hidden] {
+  display: none;
 }
 
-.pill.warn {
-  background: var(--warn-soft);
+.pill svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--accent);
+}
+
+.pill.warn,
+.pill.warn svg {
   color: var(--warn);
 }
 
+.pill.warn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8px 0;
+  border-radius: 999px;
+  background: var(--warn-soft);
+}
+
 /* ---- People (VR-09) ---- */
+
+/* Stays under the top bar, so the next person can be chosen anywhere on a long receipt. */
+.people-bar {
+  position: sticky;
+  top: var(--top-h);
+  z-index: 9;
+  margin: 0 -14px;
+  background: var(--bg);
+}
 
 .people {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  margin: 0 -14px;
-  padding: 2px 14px 14px;
+  padding: 6px 14px 8px;
   scrollbar-width: none;
 }
 
@@ -775,7 +824,15 @@ body:has(#view-crop:not([hidden])) {
 
 .dot.unassigned {
   background: none;
-  border: 2px dashed var(--muted);
+}
+
+/* Ten short dashes; a dashed border would have only a few. */
+.dot.unassigned circle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 3.6;
+  stroke-linecap: butt; /* round ends would fill the gaps */
+  stroke-dasharray: 3.5 2.783; /* 10 × 6.283 = the circumference with r = 10 */
 }
 
 .person .count {
@@ -827,7 +884,8 @@ body:has(#view-crop:not([hidden])) {
 }
 
 .people-error {
-  margin: -8px 4px 10px;
+  margin: 0;
+  padding: 0 18px 8px;
   color: var(--danger);
   font-size: 0.85rem;
 }
@@ -849,7 +907,7 @@ body:has(#view-crop:not([hidden])) {
 
 .item {
   position: relative;
-  scroll-margin-top: calc(env(safe-area-inset-top) + 72px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
   scroll-margin-bottom: calc(var(--sheet-h) + 12px);
 }
 
@@ -951,6 +1009,50 @@ body:has(#view-crop:not([hidden])) {
   white-space: nowrap;
 }
 
+/* A row to check: the reason and one tap to say it is right, without opening the row. */
+.row-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -8px;
+  padding: 0 10px 4px 24px;
+  font-size: 0.8rem;
+  color: var(--warn);
+}
+
+/* The rows keep their height while a person's rows are chosen, so the page does not jump. */
+.selecting .row-check button {
+  visibility: hidden;
+}
+
+.row-check button {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.row-check button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border-radius: 999px;
+  background: var(--warn-soft);
+}
+
+.row-check svg {
+  width: 15px;
+  height: 15px;
+}
+
 .flag-dot {
   width: 9px;
   height: 9px;
@@ -964,7 +1066,8 @@ body:has(#view-crop:not([hidden])) {
   color: var(--muted);
 }
 
-.item.open .chev {
+.item.open .item-head .chev,
+.more-toggle[aria-expanded='true'] .chev {
   transform: rotate(180deg);
 }
 
@@ -996,6 +1099,12 @@ body:has(#view-crop:not([hidden])) {
 
 .selecting .item:not(.picked) .item-head {
   opacity: 0.72;
+}
+
+/* Not for choosing rows; they keep their space, so the page does not jump near its end. */
+.selecting .add-row,
+.selecting .totals {
+  visibility: hidden;
 }
 
 .add-row {
@@ -1066,7 +1175,7 @@ body:has(#view-crop:not([hidden])) {
   display: none;
 }
 
-/* Six columns: name across, total and type in halves, quantity, unit and unit price in thirds. */
+/* Six columns: name and price on one line, quantity, unit and unit price in thirds, discount and deposit in halves. */
 .fields {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1089,23 +1198,39 @@ body:has(#view-crop:not([hidden])) {
   grid-column: span 2;
 }
 
-.fields .field.wide,
-.fields-note {
+.fields .field.wide {
   grid-column: 1 / -1;
 }
 
-/* Quantity, unit price, discount and deposit are optional: shown when the row has them or on request. */
-.item-edit:not([data-more]) .more-field,
-.item-edit[data-more] .more-toggle {
+.fields .field.wide:has(+ .price) {
+  grid-column: span 4;
+}
+
+.fields .field.price {
+  grid-column: span 2;
+}
+
+/* Scrolled to with the buttons under it (slideIntoView). */
+.more-fields {
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
+  scroll-margin-bottom: calc(var(--sheet-h) + 84px);
+}
+
+.more-fields > .edit-hint {
+  margin-top: 10px;
+}
+
+.more-toggle[hidden] {
   display: none;
 }
 
 .more-toggle {
-  grid-column: 1 / -1;
-  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   min-height: 44px;
-  padding: 10px 0;
-  color: var(--accent);
+  padding: 0;
+  color: var(--muted);
   font-size: 0.85rem;
   text-align: left;
 }
@@ -1117,6 +1242,7 @@ body:has(#view-crop:not([hidden])) {
 
 .field input,
 .field select {
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 24px);
   width: 100%;
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -1210,7 +1336,7 @@ body:has(#view-crop:not([hidden])) {
   background: var(--surface);
   border-radius: 18px;
   padding: 10px 12px;
-  scroll-margin-top: calc(env(safe-area-inset-top) + 72px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
 }
 
 .receipt-bar {

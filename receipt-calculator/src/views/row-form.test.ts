@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { calculationFromDraft } from '../state/calculation.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
-import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowFormValues } from './row-form.ts';
+import { changesRow, emptyRowForm, looksLikeReturn, parseRowForm, quantityHint, rowFormValues, rowTypeFor, type RowFormValues } from './row-form.ts';
 
 describe('parseEuroCents', () => {
   it.each<[string, number | null]>([
@@ -104,16 +104,32 @@ describe('row form (VR-06, VR-07)', () => {
     expect(edited.ok && changesRow(ROW, edited.fields)).toBe(true);
   });
 
-  it('needs only a name and a total; the item details are shown only when there are some', () => {
+  it('needs only a name and a total', () => {
     const simple = { ...emptyRowForm(), name: 'MAITO', total: '1,19' };
     expect(parseRowForm(simple)).toEqual({
       ok: true,
       fields: { type: 'item', name: 'MAITO', quantity: null, unit: null, unitPriceCents: null, discountCents: 0, depositCents: 0, totalCents: 119 },
     });
-    expect(hasItemDetails(simple)).toBe(false);
-    expect(hasItemDetails({ ...simple, unit: 'kg' })).toBe(false);
-    for (const field of ['quantity', 'unitPrice', 'discount', 'deposit'] as const) expect(hasItemDetails({ ...simple, [field]: '1' })).toBe(true);
-    expect(hasItemDetails({ ...simple, quantity: '  ' })).toBe(false);
+  });
+
+  it('tells a bottle return from the name', () => {
+    expect(rowTypeFor('Pullonpalautus', '0,40', null)).toBe('bottle-return');
+    expect(rowTypeFor('MAITO', '-1,00', null)).toBe('item');
+    // A misread name corrected by hand.
+    expect(rowTypeFor('PULLONPALAUTUS', '-0,40', { ...ROW, name: 'PULL0NPAL' })).toBe('bottle-return');
+    // An unchanged name keeps what was read.
+    const deposit = { ...ROW, type: 'bottle-return' as const, name: 'PANTTI', totalCents: -40 };
+    expect(rowTypeFor(' PANTTI ', '0,40', deposit)).toBe('bottle-return');
+    expect(rowTypeFor('PALAUTUSPULLO', '1,00', { ...ROW, name: 'PALAUTUSPULLO' })).toBe('item');
+    // Read without its minus sign: a return once the sign is put right.
+    const misread = { ...ROW, name: 'PULLONPALAUTUS', totalCents: 400 };
+    expect(rowTypeFor('PULLONPALAUTUS', '4,00', misread)).toBe('item');
+    expect(looksLikeReturn(rowFormValues(misread))).toBe(true);
+    expect(looksLikeReturn(rowFormValues(ROW))).toBe(false);
+    expect(rowTypeFor('PULLONPALAUTUS', '-4,00', misread)).toBe('bottle-return');
+    // Another name: a return while the price is negative.
+    expect(rowTypeFor('Tölkit', '-0,40', deposit)).toBe('bottle-return');
+    expect(rowTypeFor('Tölkit', '0,40', deposit)).toBe('item');
   });
 
   it('names every field that is wrong, in Finnish', () => {

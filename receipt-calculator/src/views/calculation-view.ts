@@ -31,7 +31,7 @@ import {
   type CalcRow,
 } from '../state/calculation.ts';
 import { canUndo, commit, startHistory, undo, type History } from '../state/history.ts';
-import { rowIssues, summarize, type CalculationSummary } from '../state/summary.ts';
+import { canConfirm, rowIssues, summarize, type CalculationSummary } from '../state/summary.ts';
 import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
 import {
   calculationTitle,
@@ -50,15 +50,15 @@ import {
   summarySheet,
   totalStatus,
 } from './calculation-texts.ts';
-import { button, byId, element, icon, keepFocusedFieldVisible, syncChildren } from './dom.ts';
+import { button, byId, dashedRing, element, icon, keepFocusedFieldVisible, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
 import { endAllSlides, heightOf, leaveCopy, slideHeight, slideIntoView } from './motion.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
-import { changesRow, emptyRowForm, hasItemDetails, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
+import { changesRow, emptyRowForm, ITEM_ONLY_FIELDS, parseRowForm, quantityHint, looksLikeReturn, rowFormValues, rowTypeFor, type RowField, type RowFormValues } from './row-form.ts';
 import type { Toast } from './toast.ts';
 
 /**
- * The calculation as it was, so it can be put back: Kumoa after "Tyhjennä laskelma" or after
+ * The calculation as it was, so it can be put back: Kumoa after "Poista kuitti" or after
  * reading the receipt again, and Peruuta in the crop view (user's decisions 23.12.2026).
  */
 export interface CalculationSnapshot {
@@ -75,7 +75,7 @@ export interface CalculationViewOptions {
   receipt: ReceiptViewer;
   /** ‹: back to the start. */
   onBack: () => void;
-  /** After "Tyhjennä laskelma": the calculation and its saved data are gone (VR-17). */
+  /** After "Poista kuitti": the calculation and its saved data are gone (VR-17). */
   onCleared: (cleared: CalculationSnapshot) => void;
   /** "Rajaa kuva uudelleen": the image's crop view; the calculation stays until a new reading replaces it (VR-03). */
   onRecrop: (current: CalculationSnapshot) => void;
@@ -112,6 +112,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     selDone: byId<HTMLButtonElement>('sel-done'),
     statusTotal: byId<HTMLButtonElement>('status-total'),
     statusIssues: byId<HTMLButtonElement>('status-issues'),
+    peopleBar: byId('people-bar'),
     people: byId('people'),
     personInput: byId<HTMLInputElement>('person-input'),
     personAdd: byId<HTMLButtonElement>('person-add'),
@@ -129,7 +130,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     editorStore: byId('editor-store'),
     rowForm: byId<HTMLFormElement>('row-form'),
     rowIssue: byId('row-issue'),
-    rowType: byId<HTMLSelectElement>('row-type'),
     rowName: byId<HTMLInputElement>('row-name'),
     rowQuantity: byId<HTMLInputElement>('row-quantity'),
     rowUnit: byId<HTMLSelectElement>('row-unit'),
@@ -139,6 +139,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     rowTotal: byId<HTMLInputElement>('row-total'),
     rowHint: byId('row-hint'),
     rowMore: byId<HTMLButtonElement>('row-more'),
+    rowDetails: byId('row-details'),
+    rowReturn: byId<HTMLButtonElement>('row-return'),
     rowPeople: byId('row-people'),
     rowDelete: byId<HTMLButtonElement>('row-delete'),
     amountForm: byId<HTMLFormElement>('amount-form'),
@@ -166,7 +168,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let selecting: string | null = null;
   let addingPerson = false;
   let nameProblem: string | null = null;
-  let compact = false;
+  /** Small whenever a calculation is shown (user's request 30.12.2026); larger from the handle. */
+  let compact = true;
 
   const present = (): Calculation => history!.present;
 
@@ -221,7 +224,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     renderStatus(summary);
     renderPeople(calc);
     renderItems(calc);
-    ui.addRow.hidden = selecting !== null || editing?.kind === 'new-row';
+    ui.addRow.hidden = editing?.kind === 'new-row';
     renderTotals(calc, summary);
     startSlides();
     renderSheet(calc, summary);
@@ -234,12 +237,12 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const status = totalStatus(summary);
     ui.statusTotal.className = classes('pill', status.state !== 'ok' && 'warn');
     ui.statusTotal.replaceChildren(icon(status.state === 'ok' ? 'check' : 'warn'), status.text);
-    ui.statusIssues.textContent = issueCountText(summary.rowsWithIssues);
+    ui.statusIssues.replaceChildren(icon('warn'), issueCountText(summary.rowsWithIssues));
     ui.statusIssues.hidden = summary.rowsWithIssues === 0 || selecting !== null;
   }
 
-  function colorDot(color: number | null): HTMLSpanElement {
-    return element('span', '', color === null ? 'dot unassigned' : `dot pc${color}`);
+  function colorDot(color: number | null): Element {
+    return color === null ? dashedRing('dot unassigned') : element('span', '', `dot pc${color}`);
   }
 
   // ---- People and the selection mode (VR-09, VR-09a, VR-12) ----
@@ -424,10 +427,18 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   /** Rows no longer in the calculation, still shown while they close. */
   const leaving = new Set<HTMLLIElement>();
 
+  /** Where the page was before the first of those changes. */
+  let scrollBefore = 0;
+
+  function noteResize(li: HTMLLIElement, from: number): void {
+    if (resized.size === 0) scrollBefore = window.scrollY;
+    resized.set(li, from);
+  }
+
   /** Puts the editor in the open row; elsewhere it waits, hidden, in its store (closeEditor). */
   function placeEditor(li: HTMLLIElement, editor: HTMLFormElement, open: boolean): void {
     if (!open || editor.parentElement === li) return;
-    if (!resized.has(li)) resized.set(li, li.isConnected ? heightOf(li) : 0);
+    if (!resized.has(li)) noteResize(li, li.isConnected ? heightOf(li) : 0);
     li.append(editor);
   }
 
@@ -459,6 +470,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
         });
       }
     }
+    // Between the changes the page was for a moment shorter, and near its end the browser
+    // moved it. Every row now has its earlier height, so the earlier place is there again.
+    if (resized.size > 0 && window.scrollY !== scrollBefore) window.scrollTo(0, scrollBefore);
     resized.clear();
   }
 
@@ -481,7 +495,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const text = element('span', '', 'item-text');
     text.append(element('span', rowName(row), 'item-name'), element('span', rowPeopleText(calc, row), row.people.length === 0 ? 'item-who unassigned' : 'item-who'));
     const price = element('span', '', 'item-price');
-    if (issue) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
+    const confirmable = !open && canConfirm(row);
+    if (issue && !confirmable) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
     price.append(euros(row.totalCents));
     const cost = element('span', '', 'item-cost');
     cost.append(price);
@@ -498,8 +513,43 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       head.removeAttribute('aria-pressed');
     }
     placeEditor(li, ui.rowForm, open);
+    drawRowCheck(li, row, confirmable);
     if (open) renderToggles(calc, row.people);
     return li;
+  }
+
+  /** Under a row to check: why, and a button to say it is right as it is (VR-08). */
+  function drawRowCheck(li: HTMLLIElement, row: CalcRow, shown: boolean): void {
+    let strip = li.querySelector('.row-check');
+    if (!shown) {
+      strip?.remove();
+      return;
+    }
+    // Kept between renders: a tap that also ends typing a name renders before its click.
+    if (strip === null) {
+      strip = element('div', '', 'row-check');
+      const ok = button('');
+      ok.append(icon('check'), 'Oikein');
+      strip.append(element('span'), ok);
+      li.firstElementChild!.after(strip);
+    }
+    strip.firstElementChild!.textContent = issueText(row);
+    const ok = strip.lastElementChild as HTMLButtonElement;
+    ok.setAttribute('aria-label', `Oikein: ${rowName(row)}, ${euros(row.totalCents)}`);
+    ok.onclick = () => confirmRow(row.id);
+  }
+
+  function confirmRow(id: string): void {
+    if (!leaveEditor()) return;
+    const row = present().rows.find((r) => r.id === id);
+    const li = itemNodes.get(id);
+    if (row === undefined || li === undefined) return;
+    const from = heightOf(li);
+    if (!tryApply(() => markRowChecked(present(), id))) return;
+    noteResize(li, from);
+    render();
+    (li.firstElementChild as HTMLElement).focus({ preventScroll: true }); // the button that had the focus is gone
+    toast.show(`Tarkistettu: ${rowName(row)}`, undoLast);
   }
 
   function drawNewRow(calc: Calculation, people: string[]): HTMLLIElement {
@@ -547,8 +597,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function openRow(id: string): void {
-    const row = present().rows.find((r) => r.id === id);
-    if (row === undefined || !leaveEditor()) return;
+    if (!leaveEditor()) return;
+    const row = present().rows.find((r) => r.id === id); // as saved just now
+    if (row === undefined) return;
     toast.hide(); // Kumoa never meets an open editor's unsaved fields
     endAdding();
     editing = { kind: 'row', id };
@@ -602,9 +653,23 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     render();
   }
 
+  /** The row being edited; null for a new one. */
+  function editedRow(): CalcRow | null {
+    const e = editing;
+    return e?.kind === 'row' ? (present().rows.find((r) => r.id === e.id) ?? null) : null;
+  }
+
+  let detailsOpen = false;
+
+  function showDetails(open: boolean): void {
+    detailsOpen = open;
+    ui.rowMore.setAttribute('aria-expanded', String(open));
+    ui.rowDetails.hidden = !open;
+  }
+
   function rowFormFromUi(): RowFormValues {
     return {
-      type: ui.rowType.value === 'bottle-return' ? 'bottle-return' : 'item',
+      type: rowTypeFor(ui.rowName.value, ui.rowTotal.value, editedRow()),
       name: ui.rowName.value,
       quantity: ui.rowQuantity.value,
       unit: ui.rowUnit.value === 'kg' ? 'kg' : 'pcs',
@@ -616,7 +681,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function fillRowForm(values: RowFormValues, row: CalcRow | null): void {
-    ui.rowType.value = values.type;
     ui.rowName.value = values.name;
     ui.rowQuantity.value = values.quantity;
     ui.rowUnit.value = values.unit;
@@ -624,8 +688,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.rowDiscount.value = values.discount;
     ui.rowDeposit.value = values.deposit;
     ui.rowTotal.value = values.total;
-    ui.rowForm.dataset.type = values.type;
-    ui.rowForm.toggleAttribute('data-more', hasItemDetails(values));
+    // Open by itself only when the reason to check the row is there.
+    showDetails(row !== null && rowIssues(row).includes('quantity-mismatch'));
     ui.rowIssue.textContent = row === null ? '' : issueText(row);
     ui.rowDelete.textContent = row === null ? 'Peruuta' : 'Poista rivi';
     showRowErrors({});
@@ -636,11 +700,14 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     for (const span of ui.rowForm.querySelectorAll<HTMLElement>('[data-error]')) {
       span.textContent = errors[span.dataset.error as RowField] ?? '';
     }
+    if (ITEM_ONLY_FIELDS.some((field) => errors[field] !== undefined)) showDetails(true);
   }
 
   function updateHint(): void {
-    ui.rowForm.dataset.type = ui.rowType.value;
-    ui.rowHint.textContent = quantityHint(rowFormFromUi());
+    const values = rowFormFromUi();
+    ui.rowForm.dataset.type = values.type;
+    ui.rowReturn.hidden = !looksLikeReturn(values);
+    ui.rowHint.textContent = quantityHint(values);
   }
 
   const groupedRows = (calc: Calculation): number => calc.groupDiscounts.reduce((n, g) => n + g.rowIds.length, 0);
@@ -676,7 +743,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     } else {
       const row = present().rows.find((r) => r.id === e.id);
       if (row !== undefined && changesRow(row, parsed.fields)) ok = tryApply(() => updateRow(present(), e.id, parsed.fields));
-      else if (row !== undefined && !row.checked && row.recognitionFlags.length > 0) ok = tryApply(() => markRowChecked(present(), e.id));
+      else if (row !== undefined && rowIssues(row).length > 0 && !row.checked) ok = tryApply(() => markRowChecked(present(), e.id));
     }
     if (!ok) {
       showRowErrors({ total: 'Rivin tiedot eivät kelpaa.' });
@@ -693,11 +760,19 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     submitRow();
   });
   ui.rowMore.addEventListener('click', () => {
-    const li = ui.rowForm.parentElement!;
-    const from = heightOf(li);
-    ui.rowForm.toggleAttribute('data-more', true);
-    slideHeight(li, from);
-    ui.rowQuantity.focus();
+    const from = detailsOpen ? heightOf(ui.rowDetails) : 0;
+    showDetails(!detailsOpen);
+    if (detailsOpen) {
+      slideHeight(ui.rowDetails, from);
+      slideIntoView(ui.rowDetails);
+    } else {
+      ui.rowDetails.hidden = false; // until it has slid closed
+      slideHeight(ui.rowDetails, from, { to: 0, onEnd: () => (ui.rowDetails.hidden = !detailsOpen) });
+    }
+  });
+  ui.rowReturn.addEventListener('click', () => {
+    ui.rowTotal.value = `-${ui.rowTotal.value.trim()}`;
+    updateHint();
   });
   ui.rowForm.addEventListener('input', updateHint);
   ui.rowForm.addEventListener('change', updateHint);
@@ -737,7 +812,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function renderTotals(calc: Calculation, summary: CalculationSummary): void {
-    ui.totals.hidden = selecting !== null;
     const nodes: HTMLLIElement[] = [];
     for (const group of calc.groupDiscounts) {
       nodes.push(drawTotal({ kind: 'group', id: group.id }, 'Ryhmäalennus', groupLine(calc, group.rowIds), euros(group.discountCents)));
@@ -861,7 +935,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     for (const form of [ui.rowForm, ui.amountForm]) {
       if (form.parentElement === ui.editorStore) continue;
       const li = form.parentElement as HTMLLIElement;
-      resized.set(li, heightOf(li));
+      noteResize(li, heightOf(li));
       leaveCopy(form);
       ui.editorStore.append(form);
     }
@@ -887,6 +961,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   ui.statusTotal.addEventListener('click', () => openAmount({ kind: 'printed' }));
   ui.statusIssues.addEventListener('click', () => {
+    if (!leaveEditor()) return;
     const first = present().rows.find((row) => rowIssues(row).length > 0);
     if (first !== undefined) openRow(first.id);
   });
@@ -934,6 +1009,13 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--sheet-h', `${Math.ceil(ui.sheet.getBoundingClientRect().height)}px`);
   }).observe(ui.sheet);
+  // The people stay under the bar at the top, and an opened row comes into view under both.
+  const topHeights = new ResizeObserver(() => {
+    const style = document.documentElement.style;
+    style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
+    style.setProperty('--people-h', `${heightOf(ui.peopleBar)}px`);
+  });
+  for (const node of [ui.topbar, ui.selectbar, ui.peopleBar]) topHeights.observe(node);
   keepFocusedFieldVisible(ui.view);
 
   // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
@@ -966,7 +1048,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const cleared: CalculationSnapshot = { history: history!, file: receiptFile, stored };
     // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
     if (stored) clearCalculation(store);
-    log('info', 'Laskelma tyhjennetty.');
+    log('info', 'Kuitti poistettu.');
     onCleared(cleared);
   });
 
@@ -1009,6 +1091,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     enterSelecting(null);
     endAdding();
     receipt.hide();
+    compact = true;
   }
 
   return {

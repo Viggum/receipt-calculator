@@ -7,6 +7,7 @@ import {
   clearSplit,
   deleteRow,
   emptyCalculation,
+  markRowChecked,
   removePerson,
   setGroupDiscount,
   setPurchaseDiscount,
@@ -15,7 +16,7 @@ import {
   updateRow,
   type Calculation,
 } from './calculation.ts';
-import { rowIssues, summarize } from './summary.ts';
+import { canConfirm, rowIssues, summarize } from './summary.ts';
 import { draft, draftRow } from './test-helpers.ts';
 
 /** Reorders rows (as a later UI might) to check that groups follow ids, not positions. */
@@ -183,7 +184,12 @@ describe('summary', () => {
     expect(calc.rows.map(rowIssues)).toEqual([['unchecked'], ['quantity-mismatch'], ['no-name'], []]);
     expect(summarize(calc).rowsWithIssues).toBe(3);
     // Editing does not hide a mismatch the user introduces.
-    expect(rowIssues(updateRow(calc, 'r4', { quantity: 2, unitPriceCents: 60 }).rows[3]!)).toEqual(['quantity-mismatch']);
+    const edited = updateRow(calc, 'r4', { quantity: 2, unitPriceCents: 60 });
+    expect(rowIssues(edited.rows[3]!)).toEqual(['quantity-mismatch']);
+    // The user can say that a row is right as it is, but a missing name has to be typed.
+    expect(calc.rows.map(canConfirm)).toEqual([true, true, false, false]);
+    expect(rowIssues(markRowChecked(edited, 'r4').rows[3]!)).toEqual([]);
+    expect(rowIssues(markRowChecked(calc, 'r3').rows[2]!)).toEqual(['no-name']);
   });
 });
 

@@ -29,7 +29,7 @@ export const rowDiscountText = (row: CalcRow): string => (row.discountCents === 
 
 /** Next to the status (VR-08): how many rows are marked to check; '' when none. */
 export function issueCountText(count: number): string {
-  return count === 0 ? '' : count === 1 ? '1 tarkistettava' : `${count} tarkistettavaa`;
+  return count === 0 ? '' : count === 1 ? '1 tuote tarkistettava' : `${count} tuotetta tarkistettava`;
 }
 
 /** Why the row should be checked, at the top of its editor; '' when nothing. */
@@ -72,8 +72,8 @@ export interface TotalStatus {
 export function totalStatus(summary: CalculationSummary): TotalStatus {
   if (summary.printedTotalCents === null || summary.differenceCents === null) return { text: 'Kuitin summa puuttuu', state: 'unknown' };
   const d = summary.differenceCents;
-  if (d === 0) return { text: `Täsmää kuitin summaan ${euros(summary.printedTotalCents)}`, state: 'ok' };
-  return { text: `Erotus ${d > 0 ? '+' : ''}${euros(d)} kuitin summaan`, state: 'off' };
+  if (d === 0) return { text: `Täsmää · ${euros(summary.printedTotalCents)}`, state: 'ok' };
+  return { text: `Erotus ${d > 0 ? '+' : ''}${euros(d)}`, state: 'off' };
 }
 
 /** Under the printed total row: what a difference means; nothing is changed to match (A5, TV-08). */

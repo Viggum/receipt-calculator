@@ -10,6 +10,7 @@
  * koskaan muuteta automaattisesti"). Invalid input throws RangeError; the UI validates
  * fields before calling.
  */
+import { hasQuantityMismatch } from '../../../shared/receipt-core/validate/validate-draft.ts';
 import type { QuantityUnit, ReceiptDraft, RowType } from '../../../shared/receipt-core/types.ts';
 
 /** Where the rows came from. */
@@ -31,7 +32,7 @@ export interface CalcRow {
   totalCents: number;
   /** Uncertainty flags from recognition (validate/flags.ts); cleared when the user edits or checks the row. */
   recognitionFlags: string[];
-  /** The user has edited, added or checked the row. */
+  /** The user has edited, added or checked the row, and nothing was left to check (TV-09). */
   checked: boolean;
   /** Added by the user, not recognised. */
   added: boolean;
@@ -222,16 +223,21 @@ export function emptyCalculation(now: Date = new Date()): Calculation {
   };
 }
 
-/** Changes row fields (VR-06). The row counts as checked; recognition flags are cleared. Amounts are taken as given. */
+/**
+ * Changes row fields (VR-06). The row counts as checked and its recognition flags are
+ * cleared, but a quantity × unit price that does not match stays to be checked. Amounts
+ * are taken as given.
+ */
 export function updateRow(calc: Calculation, id: string, patch: RowPatch): Calculation {
   const old = rowById(calc, id);
-  const next: CalcRow = { ...old, ...patch, recognitionFlags: [], checked: true };
+  const next: CalcRow = { ...old, ...patch, recognitionFlags: [] };
+  next.checked = !hasQuantityMismatch(next);
   checkRow(next);
   const rows = calc.rows.map((r) => (r.id === id ? next : r));
   return { ...calc, rows, groupDiscounts: cleanGroups(rows, calc.groupDiscounts) };
 }
 
-/** Marks a row as checked without changes: its recognition flags are cleared. */
+/** Marks a row as checked without changes: the user says it is right, also when quantity × unit price does not match. */
 export function markRowChecked(calc: Calculation, id: string): Calculation {
   rowById(calc, id);
   return { ...calc, rows: calc.rows.map((r) => (r.id === id ? { ...r, recognitionFlags: [], checked: true } : r)) };
@@ -272,6 +278,7 @@ export function addRow(calc: Calculation, fields: NewRow, afterId?: string): { c
     added: true,
     people: [],
   };
+  row.checked = !hasQuantityMismatch(row);
   checkRow(row);
   const rows = [...calc.rows];
   let at = rows.length;

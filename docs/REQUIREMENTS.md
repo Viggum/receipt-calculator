@@ -55,7 +55,7 @@ Käyttö etenee neljässä vaiheessa: kuitti sisään ja rajaus, tiedot tarkiste
 
 | ID | Alue | Vaatimus |
 | --- | --- | --- |
-| VR-01 | Syöttö | Kuitin voi kuvata kameralla tai valita kuvana tai PDF-tiedostona puhelimesta. |
+| VR-01 | Syöttö | Kuitin voi kuvata kameralla, valita kuvana tai PDF-tiedostona puhelimesta tai liittää kuvana leikepöydältä. |
 | VR-02 | Syöttö | Kuvan valinnan jälkeen avautuu rajausnäkymä, ja tunnistus alkaa Tunnista-painikkeesta. PDF ohittaa rajauksen. |
 | VR-03 | Syöttö | Rajausnäkymässä on neljä vedettävää kulmaa (perspektiivin oikaisu) ja 90° kääntö. Kuvan voi rajata uudelleen ja tunnistaa uudestaan, kun kuva on vielä muistissa. |
 | VR-04 | Tunnistus | Tunnistuksen eteneminen näytetään, ja tunnistuksen voi keskeyttää. |
@@ -65,14 +65,14 @@ Käyttö etenee neljässä vaiheessa: kuitti sisään ja rajaus, tiedot tarkiste
 | VR-08 | Korjaus | Epävarmat rivit ja summien erotus näytetään selvästi. |
 | VR-09 | Jako | Kaikki henkilöt ovat nimettyjä ja tasavertaisia; erityistä käyttäjä- tai maksajahenkilöä ei ole. Laskelma alkaa henkilöllä "Minä". Henkilön voi lisätä, nimetä uudelleen ja poistaa; vähintään yksi ja enintään 20 henkilöä. Nimi on 1–30 merkkiä, eikä samaa nimeä voi olla kahdesti (kirjainkoosta riippumatta). |
 | VR-09a | Jako | Henkilön napautus avaa valintatilan, jossa napautetaan hänen tuotteensa. Tuotteen alasvetovalikossa voi valita samat henkilöt. Tuote jaetaan valittujen kesken tasan. Tuote, jota ei ole valittu kenellekään, ei kuulu kenellekään: se näytetään yhteenvedossa omana Jakamatta-rivinään. |
-| VR-10 | Jako | Pikatoiminnot: Jaa kaikki kaikille tasan, Tyhjennä jako, Tyhjennä laskelma. |
+| VR-10 | Jako | Pikatoiminnot: Jaa kaikki kaikille tasan, Tyhjennä jako, Poista kuitti. |
 | VR-11 | Jako | Pikatoiminnot muuttavat vain jakoa; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
 | VR-12 | Jako | Henkilön poiston ja pikatoiminnot voi perua (Kumoa). Kun henkilö poistetaan, hän poistuu tuotteiltaan. |
 | VR-13 | Tulos | Yhteenveto on kiinteästi samalla sivulla tuotteiden kanssa ja päivittyy heti: jokaisen henkilön osuus, Jakamatta-rivi (summa ja tuotteiden määrä, vain kun jakamattomia on) ja kuitin summa. Osuudet ja Jakamatta yhteensä ovat kuitin summa. Erillisiä yhteenveto- tai vahvistusnäkymiä ei ole. |
 | VR-14 | Tulos | Tärkein tieto on jokaisen henkilön osuus. Sovellus ei näytä, kuka maksaa kenelle. Nimiä ei taivuteta. |
 | VR-15 | Tallennus | Yksi keskeneräinen laskelma tallennetaan paikallisesti enintään 24 tunniksi ja palautuu, jos iOS sulkee sovelluksen. |
 | VR-16 | Tallennus | Tallennetaan vain tunnistetut ja korjatut tiedot, henkilöiden nimet ja valinnat, ei kuvaa eikä PDF:ää. |
-| VR-17 | Tallennus | Uusi kuitti korvaa edellisen; Tyhjennä poistaa laskelman ja sen tallennetut tiedot. |
+| VR-17 | Tallennus | Uusi kuitti korvaa edellisen; Poista kuitti poistaa laskelman ja sen tallennetut tiedot. |
 | VR-18 | Tallennus | Yli 24 tuntia vanhaa laskelmaa ei palauteta, ja se poistetaan viimeistään seuraavalla avauskerralla. |
 | VR-19 | Mallit | Ladatut tunnistusmallit säilytetään välimuistissa, jotta niitä ei ladata joka kerta. |
 | VR-20 | Mallit | Mallien käyttämän tallennustilan voi nähdä ja mallit voi poistaa; puuttuvat mallit ladataan uudelleen. |
@@ -256,4 +256,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 23.12.2026 | Versio 2 (päätös 0013): A1 ja A2 useampi henkilö ja tasajako, A4 VR-02, VR-03, VR-06, VR-09–VR-14 ja VR-16 (rajaus ennen tunnistusta, henkilöt ja valintatila, yhteenveto samalla sivulla), A5 yleistetty usealle henkilölle. A3:n ulkoasu päivitetään U0:n mallin hyväksynnän jälkeen. | Käyttäjä |
 | 23.12.2026 | A5: usean hengen esimerkit lisätty (U1); sääntöihin ei muutoksia | Käyttäjä |
 | 23.12.2026 | VR-09: enintään 20 henkilöä, nimi 1–30 merkkiä, nimien vertailu kirjainkoosta riippumatta (U2) | Käyttäjä |
+| 30.12.2026 | A4: VR-01 myös kuvan liittäminen leikepöydältä; VR-10 ja VR-17: "Tyhjennä laskelma" on nyt "Poista kuitti" | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

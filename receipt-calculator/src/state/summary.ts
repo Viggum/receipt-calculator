@@ -12,7 +12,7 @@ import type { Calculation, CalcRow } from './calculation.ts';
 export type RowIssue =
   /** Recognition was uncertain and the user has not checked the row yet. */
   | 'unchecked'
-  /** Quantity × unit price does not match the price (also after an edit). */
+  /** Quantity × unit price does not match the price (also after an edit), and the user has not said it is right. */
   | 'quantity-mismatch'
   /** An item row with no name. */
   | 'no-name';
@@ -20,10 +20,16 @@ export type RowIssue =
 export function rowIssues(row: CalcRow): RowIssue[] {
   const issues: RowIssue[] = [];
   if (!row.checked && row.recognitionFlags.length > 0) issues.push('unchecked');
-  if (hasQuantityMismatch(row)) issues.push('quantity-mismatch');
+  if (!row.checked && hasQuantityMismatch(row)) issues.push('quantity-mismatch');
   if (row.type === 'item' && row.name.trim() === '') issues.push('no-name');
   return issues;
 }
+
+/** The user can say that the row is right as it is; a missing name has to be typed. */
+export const canConfirm = (row: CalcRow): boolean => {
+  const issues = rowIssues(row);
+  return issues.length > 0 && !issues.includes('no-name');
+};
 
 /**
  * Why the rows cannot be split; the UI shows a Finnish text for each.

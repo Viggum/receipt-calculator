@@ -115,14 +115,14 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 
 1. Avaa Kuittilaskuri kotinäytöltä. Tarkista alareunan **Asetukset ja tiedot** -kohdasta, että versio on vähintään 0.10.2 (tarvittaessa **Tarkista päivitykset** ja päivitä). Jos alkunäkymässä on keskeneräinen laskelma, sen voi jättää: uusi korvaa sen.
 2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
-3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Rivin summa €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
+3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Hinta €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
 4. Lisää henkilöt valintatilassa:
    - Paina **Lisää henkilö**, kirjoita `Mika` ja paina näppäimistön **Valmis**. Yläreunaan tulee valintapalkki. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
    - Tee sama nimellä `Jenna`.
    - Napauta henkilöriviltä **Minä**, napauta Minän tuotteet ja paina **Valmis**.
 5. Paina tilarivin **Kuitin summa puuttuu**, syötä `18,22` ja paina **Valmis**. Tilarivillä pitää lukea "Täsmää kuitin summaan 18,22 €".
 
-| Tuote (nimi vapaa) | Rivin summa € | Minä | Mika | Jenna |
+| Tuote (nimi vapaa) | Hinta € | Minä | Mika | Jenna |
 | --- | --- | --- | --- | --- |
 | MAITO | 1,19 | ✓ | | |
 | RUISLEIPÄ | 1,79 | ✓ | ✓ | |
@@ -185,6 +185,15 @@ Tarkistaa versioiden 0.12.0 ja 0.12.1 muutokset: alennus rivillä, pehmeä avaut
 6. Avaa ja sulje ⋯-valikko, ja pienennä ja suurenna yhteenveto kahvasta.
 7. Avaa **Lisää tuote**: näppäimistö avautuu, ja nimikenttä jää sen yläpuolelle. Paina **Peruuta**.
 8. Alennetun tuotteen hinnan alla lukee pienellä ja haaleana "alennus" ja määrä. Muilla tuotteilla sitä ei ole.
+
+Version 0.13.0 muutokset (noin 5 minuuttia):
+
+1. Kopioi kuitin kuvakaappaus Kuvat-sovelluksessa ja paina **Liitä leikepöydältä**. iOS näyttää Liitä-kuplan; hyväksy se. Rajaus avautuu. Kokeile myös kuplan hylkäämistä ja leikepöytää, jossa on tekstiä: sovellus kertoo, ettei kuvaa liitetty.
+2. Vieritä pitkän kuitin keskelle ja napauta henkilöä, sitten tuotteita ja toista henkilöä. Henkilörivi pysyy yläreunassa, eikä sivu hyppää.
+3. Paina tarkistettavan tuotteen **Oikein**: merkki poistuu ja laskuri pienenee avaamatta riviä. **Kumoa** palauttaa merkin.
+4. Avaa tuote: näkyvissä ovat nimi, hinta ja Kenelle. Avaa ja sulje **Lisätiedot**.
+5. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
+6. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
 
 Kirjaa tulos: mikä ei toiminut odotetusti, ja nykikö jokin liike.
 

@@ -7,6 +7,7 @@ import { recognizeReceipt } from '../shared/receipt-browser/recognition/client.t
 import { isPdf, recognizePdf } from '../shared/receipt-browser/recognition/pdf.ts';
 import { formatBytes } from '../shared/ui/format.ts';
 import { APP_VERSION } from './src/app-version.ts';
+import { receiptFromClipboard } from './src/clipboard.ts';
 import { readLogText, readStats, readStatsText } from './src/diagnostics/read-log.ts';
 import { canRetry, classifyReadError, failureText, progressView, type ReadFailure } from './src/recognition/read-messages.ts';
 import { readReceipt, type ReadDeps } from './src/recognition/read-receipt.ts';
@@ -29,6 +30,7 @@ const errorText = (error: unknown): string => (error instanceof Error ? `${error
 
 const ui = {
   file: byId<HTMLInputElement>('file'),
+  paste: byId<HTMLButtonElement>('paste'),
   crash: byId('crash'),
   views: {
     start: byId('view-start'),
@@ -126,7 +128,7 @@ function setBusy(value: boolean): void {
   ui.file.disabled = value;
   ui.cancel.disabled = false;
   // The update button reloads the page, which crash detection would report as a crash.
-  for (const button of [ui.modelDownload, ui.modelDelete, ui.update, ui.resumeButton, ui.retry, ui.errorCrop, ui.manual, ui.errorManual]) button.disabled = value;
+  for (const button of [ui.modelDownload, ui.modelDelete, ui.update, ui.resumeButton, ui.retry, ui.errorCrop, ui.manual, ui.errorManual, ui.paste]) button.disabled = value;
 }
 
 // iOS may close a home-screen app in the background; such an interruption is not a crash.
@@ -165,11 +167,11 @@ const calculation = createCalculationView({
     const file = readReceiptFile;
     readReceiptFile = null;
     showStart();
-    toast.show('Laskelma tyhjennetty.', () => {
+    toast.show('Kuitti poistettu.', () => {
       readReceiptFile = file;
       show('calc');
       calculation.restore(cleared);
-      log('info', 'Tyhjennys kumottu.');
+      log('info', 'Poisto kumottu.');
     });
   },
 });
@@ -307,11 +309,30 @@ async function read(request: PendingRead): Promise<void> {
 ui.file.addEventListener('change', () => {
   const file = ui.file.files?.[0];
   ui.file.value = ''; // the same file can be chosen again
-  if (!file || busy) return;
+  if (file) receiptChosen(file);
+});
+
+function receiptChosen(file: File): void {
+  if (busy) return;
   // A chosen file is always a new receipt (VR-17), also from "Vaihda kuva" while cropping again:
   // the people stay only when the same image is read again (user's decision 23.12.2026).
   if (isPdf(file)) void read({ file, crop: null, replacing: null });
   else showCrop({ file, crop: initialCrop(), replacing: null });
+}
+
+// A copied screenshot or photo (VR-01). iOS asks with its own "Paste" bubble; the read must start in the tap.
+ui.paste.hidden = typeof navigator.clipboard?.read !== 'function';
+ui.paste.addEventListener('click', async () => {
+  try {
+    const file = await receiptFromClipboard(await navigator.clipboard.read());
+    if (ui.views.start.hidden) return; // the user has gone on meanwhile
+    if (file === null) toast.show('Leikepöydällä ei ole kuvaa.');
+    else receiptChosen(file);
+  } catch (error) {
+    // Also when the user does not accept the paste.
+    log('warn', `Liittäminen ei onnistunut: ${errorText(error)}`);
+    toast.show('Kuvaa ei liitetty.');
+  }
 });
 ui.cancel.addEventListener('click', () => {
   // Reading the models or opening a PDF stops only at the next step, which can take a moment on a phone.

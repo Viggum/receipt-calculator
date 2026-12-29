@@ -96,13 +96,14 @@ describe('calculationFromDraft', () => {
 });
 
 describe('editing (VR-06, VR-07)', () => {
-  it('updates a row, never recomputing its total, and marks it checked', () => {
+  it('updates a row, never recomputing its total', () => {
     const before = sample();
     const after = updateRow(before, 'r3', { quantity: 3 });
     const row = after.rows[2]!;
     expect(row.quantity).toBe(3);
     expect(row.totalCents).toBe(150); // not changed to 3 × 75
-    expect(row.checked).toBe(true);
+    expect(row.checked).toBe(false); // 3 × 75 does not match: still to be checked (TV-09)
+    expect(updateRow(before, 'r3', { name: 'UUSI' }).rows[2]!.checked).toBe(true);
     expect(before.rows[2]!.quantity).toBe(2); // the old state is untouched
   });
 

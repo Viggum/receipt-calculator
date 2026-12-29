@@ -159,7 +159,7 @@ export function loadCalculation(store: AppStore, now: Date = new Date()): Calcul
   return calc;
 }
 
-/** Tyhjennä laskelma: removes the calculation and its stored data (VR-17). */
+/** Poista kuitti: removes the calculation and its stored data (VR-17). */
 export function clearCalculation(store: AppStore): void {
   try {
     store.removeItem(CALCULATION_KEY);

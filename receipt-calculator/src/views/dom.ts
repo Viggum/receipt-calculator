@@ -48,6 +48,18 @@ export function icon(name: keyof typeof ICONS, className = ''): SVGSVGElement {
   return svg;
 }
 
+/** The dashed ring of what belongs to nobody (Jakamatta). */
+export function dashedRing(className: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', className);
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  for (const [name, value] of [['cx', '12'], ['cy', '12'], ['r', '10']] as const) circle.setAttribute(name, value);
+  svg.append(circle);
+  return svg;
+}
+
 /**
  * Makes `nodes` the children of `parent`, in order, without moving a node that is already
  * in its place: a moved element loses the focus, and iOS then closes the keyboard of the
@@ -82,7 +94,10 @@ export function keepFocusedFieldVisible(root: HTMLElement): void {
     const field = document.activeElement;
     if (!(field instanceof HTMLInputElement) || !root.contains(field)) return;
     const hidden = field.getBoundingClientRect().bottom + 16 - visibleBottom();
-    if (hidden > 0) window.scrollBy({ top: hidden, behavior: scrollBehavior() });
+    // Neither under what stays at the top of the page (the field's scroll margin in the CSS).
+    const above = field.getBoundingClientRect().top - (parseFloat(getComputedStyle(field).scrollMarginTop) || 0);
+    if (above < 0) window.scrollBy({ top: above, behavior: scrollBehavior() });
+    else if (hidden > 0) window.scrollBy({ top: hidden, behavior: scrollBehavior() });
   };
   viewport.addEventListener('resize', reveal);
   root.addEventListener('focusin', () => requestAnimationFrame(reveal));

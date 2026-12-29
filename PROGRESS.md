@@ -1,6 +1,6 @@
 # Projektin tilanne
 
-Päivitetty: 28.12.2026 · Päivittäjä: Claude Code
+Päivitetty: 30.12.2026 · Päivittäjä: Claude Code
 
 ## Yhteenveto
 
@@ -10,7 +10,7 @@ Päivitetty: 28.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** 🔄. Käyttäjän kolme muutosta (27.12.2026) on julkaistu versiossa 0.12.0; iPhone-palaute 28.12.2026: toimii muuten, mutta sivu liikkui vasta valikon auettua. Korjaus on versiossa 0.12.1, testattu tietokoneella. **Seuraava askel:** 0.12.1:n julkaisu käyttäjän luvalla ja avautumisen tarkistus iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)", kohta 5), sitten lopputesti. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** 🔄. Käyttäjän kolme muutosta (27.12.2026) on julkaistu versiossa 0.12.0; iPhone-palaute 28.12.2026: toimii muuten, mutta sivu liikkui vasta valikon auettua. Korjaus (0.12.1) toimii iPhonella (käyttäjä 30.12.2026). Käyttäjän uudet kahdeksan huomiota on toteutettu versioon 0.13.0, testattu tietokoneella. **Seuraava askel:** 0.13.0:n julkaisu käyttäjän luvalla ja sen testi iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)"), sitten lopputesti. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -564,7 +564,11 @@ Käyttäjän havainnot 27.12.2026 (C4, "Toteutuksen tarkennukset U5:ssä"), vers
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Laskelmanäkymän tilakone ajettu 75 000 satunnaisella askeleella ilman virheitä. Korjattu: zoom hyppäsi, kun toinen sormi laskettiin kesken kulman vedon; Käännä kesken eleen peruuntui (molemmat toistettu selaintestissä ennen korjausta); kadonneen sormen nollaus (ei toistettu, päätelty); "Lisää koko ostoksen alennus" samaan kohtaan kuin alennuksen oma rivi. — **T**
 - [x] Viimeistelyn testi iPhonella, 0.12.0: käyttäjä 28.12.2026 "muuten toimii ihan hyvin", mutta avautuminen ei tuntunut sulavalta (sivu keskittyi valikkoon vasta sen auettua). Kohtia ei raportoitu erikseen. — **i**
 - [x] Korjaus, versio 0.12.1: sivu vierii samassa tahdissa rivin kasvun kanssa (`slideIntoView`, `src/views/motion.ts`), liike 0,25 s ja pehmeä alku, selaimen vieritysankkurointi pois. Mitattu koonnista kuva kuvalta (headless Chrome, 414 × 896): ennen rivi auki n. 155 ms ja vieritys n. 235–470 ms, nyt molemmat n. 35–235 ms ja suurin ero 2 %. Selaintesti 17/17 (sama testi versiolla 0.12.0: 10/17), mm. sivun viimeinen rivi, edellinen rivi auki näkymän yläpuolella, näppäimistö (jäljitelty) kesken liikkeen ja vähennetty liike. Aiemmat selaintestit 41/41, 11/11 ja 34/34. Testit 738 läpi (+5), neljä mutaatiota kaatavat kukin testin. Ei erillistä katselmointia (pieni korjaus). — **T**
-- [ ] Avautumisen tarkistus iPhonella, 0.12.1 (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)", kohta 5) — **i**
+- [x] Avautumisen tarkistus iPhonella, 0.12.1: käyttäjä 30.12.2026 "uusimmat päivitykset olivat ok". — **i**
+- [x] Käyttäjän palaute 30.12.2026, versio 0.13.0 (C4, tarkennukset 30.12.2026): Poista kuitti, Liitä leikepöydältä, kevyempi rivin lomake (Lisätiedot, ei tyyppiä, "Hinta €"), henkilörivi pysyy näkyvissä, Oikein-kuittaus avaamatta, tiheämpi katkoviivarengas, pienemmät tilamerkit, yhteenveto aina aluksi pienenä. — **T**
+- [x] Testit 742 läpi. Selaintesti 32/32 (leikepöytä jäljitelty); aiemmat selaintestit päivitetty poistuneiden kenttien osalta. Chromessa uuden tuotteen nimikentän kohdistus siirtää sivua heti noin 20 px; iPhonella tarkistamatta. — **T**
+- [x] Katselmointi (code-reviewer): ei hyväksytty ensin. Korjattu: palautuksen tyyppi jäi tuotteeksi, kun vain miinus korjattiin (väärä alennuksen jako); sivu hyppäsi valintatilaan siirryttäessä; tilamerkki saattoi täyttää lomakkeen vanhoilla arvoilla (vanha virhe); henkilön nimen virhe jäi piiloon; Oikein-napautus saattoi hukkua; kohdistus Oikein-napautuksen jälkeen. Lisäksi oma löydös: sivu hypähti sen lopussa, kun rivi vaihtui toiseen. Ei toista katselmointia korjausten jälkeen. Hyväksytty rajoitus: ennen päivitystä muokatun ristiriitaisen rivin merkki katoaa (enintään 24 h). — **T**
+- [ ] 0.13.0 iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)", version 0.13.0 muutokset) — **i**
 - [ ] U3:n iPhone-testin pienet epäkohdat, jos niitä on vielä näiden lisäksi (ks. Avoimet kysymykset)
 - [ ] R4: uudelleenasennus iPhonelle
 - [ ] **Hyväksymiskriteeri (EV-04, i):** vähintään 10 kuittia koko polku läpi ilman kaatumisia
@@ -645,6 +649,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 30.12.2026 | U5: 0.12.1 toimii iPhonella; käyttäjän kahdeksan huomiota toteutettu (0.13.0), testattu tietokoneella |
 | 28.12.2026 | U5: iPhone-palaute 0.12.0:sta; avautuva rivi työntää sivua samassa tahdissa (0.12.1), testattu tietokoneella |
 | 27.12.2026 | U5 aloitettu: alennus rivillä, pehmeä sulkeutuminen, rajauksen zoom (0.12.0), testattu tietokoneella |
 | 27.12.2026 | U4 hyväksytty (myös päätös 0014); U5 seuraavaksi |

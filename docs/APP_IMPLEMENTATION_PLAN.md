@@ -81,7 +81,7 @@ Versio 2, U0:n hyväksytyn mallin mukaan (päätös 0013, 23.12.2026). Malli: `d
 | **Alku** | Iso painike "Kuvaa tai valitse kuitti": iOS tarjoaa kameran, kuvakirjaston ja Tiedostot (myös PDF). Vihje: sähköinen kuitti tai kuvakaappaus on tarkin. Jos tallessa on laskelma, "Jatka edellistä" (kauppa, rivien määrä, lukuaika). "Syötä tuotteet käsin". | VR-01, VR-15 |
 | **Rajaus** (vain kuvat) | Aina tumma. Kuva ja neljä vedettävää kulmaa, alussa kuvan reunoilla (U4, käyttäjän päätös); rajauksen ulkopuoli himmennetään. Käännä (90°) ja Tunnista; yläreunassa Vaihda kuva ja Peruuta. Ohje: "Vedä kulmat kuitin kulmiin. Vino kuva oikaistaan. Zoomaa kahdella sormella." | VR-02, VR-03 |
 | **Tunnistus** | Edistyminen vaiheittain ja Keskeytä. Virheen sattuessa Yritä uudelleen tai Vaihda kuva. Ensimmäisellä kerralla mallien lataus näytetään erikseen (13 Mt). | VR-04, VR-05, VR-19, EV-06 |
-| **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Tyhjennä laskelma). Tilarivi: "Täsmää kuitin summaan X €" tai erotus, ja "N tarkistettavaa" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
+| **Laskelma** (yksi sivu) | Yläpalkki: ‹ alkuun, kauppa ja aika, ⋯-valikko (Jaa kaikki kaikille tasan, Tyhjennä jako, Rajaa kuva uudelleen, Näytä kuitti, Poista kuitti). Tilarivi: "Täsmää · X €" tai erotus, ja "N tuotetta tarkistettava" (napautus avaa ensimmäisen). Henkilörivi: nimimerkit väreineen ja rivien määrineen sekä "Lisää henkilö" (uusi henkilö avautuu suoraan valintatilaan). Tuotelista: rivin reunassa jakopalkki valittujen henkilöiden väreillä (jakamaton katkoviivana), nimi, henkilöt, hinta ja tarkistettavan oranssi merkki; napautus avaa alasvetovalikon (kentät, Kenelle-valinnat, Poista rivi, Valmis). Lisää tuote. Alennukset omina riveinään. Kiinteä yhteenveto alareunassa: jakopalkki koko kuitille, jokaisen osuus, Jakamatta-rivi ja kuitin summa; kahvasta pienemmäksi. | VR-06–VR-14 |
 | **Valintatila** | Henkilön napautus: yläpalkki henkilön värillä, nimi muokattavana, "Napauta tuotteet · N valittu · osuus", Poista henkilö ja Valmis. Rivin napautus valitsee tai poistaa valinnan (ympyrä ja ✓); valitsemattomat himmennetään. | VR-09, VR-09a, VR-12 |
 | **Asetukset** (pieni) | Mallien koko, mallien poisto ja uudelleenlataus, versio ja päivitys, loki vianetsintään | VR-20 |
 
@@ -95,7 +95,7 @@ Toteutuksen tarkennukset U3:ssa (23.12.2026):
 - Asetukset ja tiedot → Versio: **Tarkista päivitykset** hakee uuden version heti (käyttäjän toive 23.12.2026).
 - Alennukset (ryhmäalennukset ja koko ostoksen alennus) ja kuitin loppusumma ovat omana listanaan tuotteiden alla, ja ne muokataan samanlaisessa alasvetovalikossa. Tilarivin summamerkki avaa loppusumman. Koko ostoksen alennuksen voi lisätä listan "Lisää koko ostoksen alennus" -rivistä.
 - Näytä kuitti avaa kuvan tai PDF:n tuotteiden alle (Piilota vapauttaa muistin).
-- Tyhjennä laskelma ilman vahvistusta: alkunäkymässä Kumoa palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026).
+- Poista kuitti (30.12.2026 asti "Tyhjennä laskelma") ilman vahvistusta: alkunäkymässä Kumoa palauttaa ja tallentaa laskelman (käyttäjän päätös 23.12.2026).
 - Rajaa kuva uudelleen lisättiin ⋯-valikkoon U4:ssä (ks. alla).
 - Asetukset ja tiedot ovat alkunäkymän alalaidassa.
 - Uusi henkilö: näppäimistön Valmis (Enter) lisää henkilön ja avaa valintatilan; kentästä poistuminen vain lisää henkilön.
@@ -120,6 +120,16 @@ Toteutuksen tarkennukset U5:ssä (käyttäjän pyynnöt 27.12.2026):
 - Tekniikka (`src/views/motion.ts`): suljettavasta jää hetkeksi näkyviin pelkkä kopio, ja oikea elementti vapautuu heti. CSS:n `display`-siirtymiä ei käytetä, koska Safari 27 poistaa ne popover-valikoilta (MDN:n yhteensopivuustiedot, tarkistettu 27.12.2026).
 - Rajausnäkymää zoomataan kahdella sormella (enintään 6×), ja zoomattua kuvaa siirretään yhdellä sormella. Kulman päältä alkava veto siirtää aina kulmaa. Kulmat pysyvät samoissa kohdissa kuittia ja kahvat samankokoisina. Kuvan reuna tulee enintään näkymän reunaan, joten kuva ei katoa näkyvistä. Käännä näyttää taas koko kuvan. Jos nipistyksen ensimmäinen sormi osuu kulmaan, kulma palaa paikalleen; selvästi vedetty kulma (vähintään 12 px) jää siihen, mihin se vedettiin.
 - "Lisää koko ostoksen alennus" on samassa kohdassa kuin alennuksen oma rivi, ryhmäalennusten jälkeen, jotta rivi ei vaihda paikkaa auetessaan.
+
+Toteutuksen tarkennukset U5:ssä (käyttäjän palaute 30.12.2026); nämä menevät U3:n tarkennusten edelle:
+
+- **Liitä leikepöydältä** alkunäkymässä: kuva (tai PDF, jos selain antaa sen) luetaan muistiin kuten valittu tiedosto. iOS kysyy luvan omalla Liitä-kuplallaan. Painike näkyy vain, jos selain tukee sitä.
+- Rivin lomakkeessa näkyvät nimi, **Hinta €** (ennen "Rivin summa €") ja Kenelle. Määrä, yksikkö, yksikköhinta, alennus ja pantti ovat **Lisätiedot**-kohdassa, joka on aina aluksi kiinni, myös kun kentissä on arvoja. Se on auki itsestään vain, kun määrä × hinta ei täsmää tai piilossa olevassa kentässä on virhe.
+- Tyyppi-kenttää ei ole. Rivi on pullonpalautus, jos sen nimessä on jokin tunnistuksen palautussanoista; hinta vähennetään silloin etumerkistä riippumatta. Jos nimeä ei muuteta, tyyppi säilyy. Jos palautus on luettu ilman miinusta, lomakkeessa on "Merkitse pullonpalautukseksi" (iOS:n numeronäppäimistössä ei ole miinusta).
+- Tarkistettavan rivin alla on syy ja **Oikein**-painike, joka kuittaa rivin avaamatta sitä (Kumoa peruu). Kuittaus poistaa myös määrä × hinta -ristiriidan merkin; muokkaus, joka jättää ristiriidan, merkitsee rivin uudelleen. Nimetön rivi on avattava ja nimettävä.
+- Henkilörivi pysyy yläpalkin alla, kun sivua vieritetään, joten seuraavan henkilön voi valita missä kohdassa tahansa. Valintatilaan siirtyminen ei siirrä sivua: kaikki säilyttää tilansa, vaikka se piilotetaan.
+- Tilarivi: merkit ovat pieniä, mutta kosketusalue on 44 px. Kunnossa oleva tila on haalea teksti ilman taustaa; väritausta on vain sillä, mikä vaatii toimia.
+- Yhteenveto on pienenä aina, kun laskelma avataan. Pienenä se näyttää osuudet ja Jakamatta-summan; jakamattomien määrä ja kuitin summa näkyvät kahvasta suurennettuna.
 
 Ulkoasu (A3):
 

@@ -6,6 +6,7 @@
  */
 import { formatCents } from '../../../shared/ui/format.ts';
 import { extendedCents, hasQuantityMismatch } from '../../../shared/receipt-core/validate/validate-draft.ts';
+import { matchesKeyword } from '../../../shared/receipt-core/parser/rules.ts';
 import type { RowType } from '../../../shared/receipt-core/types.ts';
 import { MAX_NAME_LENGTH, type CalcRow, type NewRow } from '../state/calculation.ts';
 import { centsInput, parseEuroCents, parseQuantity, quantityInput } from './input-parse.ts';
@@ -50,10 +51,21 @@ const negative = (cents: number): number => (cents === 0 ? 0 : -Math.abs(cents))
 export const ITEM_ONLY_FIELDS = ['quantity', 'unitPrice', 'discount', 'deposit'] as const;
 
 /**
- * The quantity, unit price, discount and deposit are optional: a row needs only its name
- * and total. The editor shows them when the row has any of them, or when asked.
+ * What kind of row it is, from its name (user's request 30.12.2026: no field for it), with
+ * the same words as in recognition. A row whose name was not changed stays what it was
+ * read as, but a return read without its minus sign becomes one when the sign is put right.
+ * A bottle return stays one also with another name while its price is negative.
  */
-export const hasItemDetails = (values: RowFormValues): boolean => ITEM_ONLY_FIELDS.some((field) => values[field].trim() !== '');
+export function rowTypeFor(name: string, total: string, row: CalcRow | null): RowType {
+  const cents = parseEuroCents(total);
+  const isNegative = cents.ok && cents.value !== null && cents.value < 0;
+  const named = matchesKeyword(name, 'bottleReturn');
+  if (row !== null && name.trim() === row.name.trim()) return named && isNegative ? 'bottle-return' : row.type;
+  return named || (row?.type === 'bottle-return' && isNegative) ? 'bottle-return' : 'item';
+}
+
+/** An item named like a bottle return: probably read without its minus sign, which the number keyboard of iOS lacks. */
+export const looksLikeReturn = (values: RowFormValues): boolean => values.type === 'item' && matchesKeyword(values.name, 'bottleReturn');
 
 export function parseRowForm(input: RowFormValues): RowFormResult {
   const values: RowFormValues =
@@ -75,7 +87,7 @@ export function parseRowForm(input: RowFormValues): RowFormResult {
   else if (deposit.value !== null && deposit.value < 0) errors.deposit = 'Pantti ei voi olla negatiivinen.';
   const total = parseEuroCents(values.total);
   if (!total.ok) errors.total = total.error;
-  else if (total.value === null) errors.total = 'Anna rivin summa kuitilta.';
+  else if (total.value === null) errors.total = 'Anna hinta kuitilta.';
 
   if (!quantity.ok || !unitPrice.ok || !discount.ok || !deposit.ok || !total.ok || Object.keys(errors).length > 0) return { ok: false, errors };
 
@@ -103,7 +115,7 @@ export function parseRowForm(input: RowFormValues): RowFormResult {
  */
 export function quantityHint(values: RowFormValues): string {
   const parsed = parseRowForm(values);
-  if (!parsed.ok) return '';
+  if (!parsed.ok || parsed.fields.type === 'bottle-return') return '';
   const row = parsed.fields;
   const product = extendedCents(row);
   // The comparison is before the row's discount and deposit, as on the receipt (TV-09).

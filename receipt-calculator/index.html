@@ -30,6 +30,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" /><path d="M15.5 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z" /></svg>
           <span>Kuvaa tai valitse kuitti</span>
         </label>
+        <button id="paste" type="button" class="start-paste" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><path d="M9 4h6v3H9z" /></svg>
+          <span>Liitä leikepöydältä</span>
+        </button>
         <p class="start-hint">
           Sähköinen kuitti (PDF) tai kuvakaappaus luetaan tarkimmin. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
           tallenneta.
@@ -165,13 +169,15 @@
           <button id="status-issues" type="button" class="pill warn" hidden></button>
         </div>
 
-        <div id="people" class="people" role="group" aria-label="Henkilöt">
-          <input id="person-input" class="person-input" type="text" placeholder="Nimi" aria-label="Uuden henkilön nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" hidden />
-          <button id="person-add" type="button" class="person-add">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Lisää henkilö
-          </button>
+        <div id="people-bar" class="people-bar">
+          <div id="people" class="people" role="group" aria-label="Henkilöt">
+            <input id="person-input" class="person-input" type="text" placeholder="Nimi" aria-label="Uuden henkilön nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" hidden />
+            <button id="person-add" type="button" class="person-add">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Lisää henkilö
+            </button>
+          </div>
+          <p id="people-error" class="people-error" role="alert"></p>
         </div>
-        <p id="people-error" class="people-error" role="alert"></p>
 
         <ul id="items" class="items" aria-label="Tuotteet"></ul>
         <button id="add-row" type="button" class="add-row">
@@ -196,7 +202,7 @@
 
       <!-- Always visible with the rows (VR-13, VR-14); not a live region, so VoiceOver does not read every change. -->
       <footer id="sheet" class="sheet">
-        <button id="sheet-handle" type="button" class="sheet-handle" aria-expanded="true" aria-label="Pienennä yhteenveto"></button>
+        <button id="sheet-handle" type="button" class="sheet-handle" aria-expanded="false" aria-label="Suurenna yhteenveto"></button>
         <div id="total-bar" class="total-bar" aria-hidden="true"></div>
         <ul id="owes" class="owes" aria-label="Osuudet"></ul>
         <p id="sheet-problem" class="sheet-problem" hidden></p>
@@ -213,44 +219,48 @@
             <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
             <span class="field-error" data-error="name"></span>
           </label>
-          <label class="field">Rivin summa €
+          <label class="field price">Hinta €
             <input id="row-total" class="num-input total-input" type="text" inputmode="decimal" autocomplete="off" />
             <span class="field-error" data-error="total"></span>
           </label>
-          <label class="field">Tyyppi
-            <select id="row-type">
-              <option value="item">Tuote</option>
-              <option value="bottle-return">Pullonpalautus</option>
-            </select>
-          </label>
-          <button id="row-more" type="button" class="more-toggle item-only">Lisää määrä, yksikköhinta, alennus tai pantti</button>
-          <label class="field third item-only more-field">Määrä
-            <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="quantity"></span>
-          </label>
-          <label class="field third item-only more-field">Yksikkö
-            <select id="row-unit">
-              <option value="pcs">kpl</option>
-              <option value="kg">kg</option>
-            </select>
-          </label>
-          <label class="field third item-only more-field">Yksikköhinta €
-            <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="unitPrice"></span>
-          </label>
-          <label class="field item-only more-field">Alennus €
-            <input id="row-discount" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="discount"></span>
-          </label>
-          <label class="field item-only more-field">Pantti €
-            <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
-            <span class="field-error" data-error="deposit"></span>
-          </label>
-          <p class="edit-hint fields-note item-only more-field">Rivin summa kuitilta alennuksen ja pantin kanssa.</p>
         </div>
-        <p id="row-hint" class="edit-hint"></p>
+        <button id="row-return" type="button" class="more-toggle" hidden>Merkitse pullonpalautukseksi (vähennetään)</button>
         <p class="edit-label">Kenelle</p>
         <div id="row-people" class="who-toggles" role="group" aria-label="Kenelle"></div>
+        <!-- Seldom needed, so closed (user's request 30.12.2026); a bottle return has none (C4). -->
+        <div class="more item-only">
+          <button id="row-more" type="button" class="more-toggle" aria-expanded="false" aria-controls="row-details">Lisätiedot
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <div id="row-details" class="more-fields" hidden>
+            <div class="fields">
+              <label class="field third">Määrä
+                <input id="row-quantity" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+                <span class="field-error" data-error="quantity"></span>
+              </label>
+              <label class="field third">Yksikkö
+                <select id="row-unit">
+                  <option value="pcs">kpl</option>
+                  <option value="kg">kg</option>
+                </select>
+              </label>
+              <label class="field third">Yksikköhinta €
+                <input id="row-unit-price" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+                <span class="field-error" data-error="unitPrice"></span>
+              </label>
+              <label class="field">Alennus €
+                <input id="row-discount" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+                <span class="field-error" data-error="discount"></span>
+              </label>
+              <label class="field">Pantti €
+                <input id="row-deposit" class="num-input" type="text" inputmode="decimal" autocomplete="off" />
+                <span class="field-error" data-error="deposit"></span>
+              </label>
+            </div>
+            <p class="edit-hint">Tuotteen hinta sisältää alennuksen ja pantin.</p>
+            <p id="row-hint" class="edit-hint"></p>
+          </div>
+        </div>
         <div class="edit-foot">
           <button id="row-delete" type="button" class="row-delete">Poista rivi</button>
           <button id="row-done" type="submit" class="row-close">Valmis</button>
@@ -276,7 +286,7 @@
       <button id="clear-split" type="button">Tyhjennä jako</button>
       <button id="recrop" type="button">Rajaa kuva uudelleen</button>
       <button id="toggle-receipt" type="button">Näytä kuitti</button>
-      <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
+      <button id="clear-calculation" type="button" class="danger">Poista kuitti</button>
     </div>
 
     <div id="toast" class="toast" role="status" hidden>

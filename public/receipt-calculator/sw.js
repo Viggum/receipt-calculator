@@ -8,7 +8,7 @@
 'use strict';
 
 const APP_ID = 'receipt-calculator';
-const VERSION = '0.12.1';
+const VERSION = '0.13.0';
 
 const SHELL_PREFIX = `${APP_ID}-shell-`;
 const SHELL_CACHE = `${SHELL_PREFIX}${VERSION}`;
