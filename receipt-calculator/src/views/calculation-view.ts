@@ -52,7 +52,7 @@ import {
   summarySheet,
   totalStatus,
 } from './calculation-texts.ts';
-import { button, byId, dashedRing, element, icon, keepFocusedFieldVisible, syncChildren } from './dom.ts';
+import { button, byId, dashedRing, element, focusInPlace, icon, keepFocusedFieldVisible, syncChildren } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
 import { endAllSlides, heightOf, leaveCopy, slideHeight, slideIntoView } from './motion.ts';
 import type { ReceiptViewer } from './receipt-viewer.ts';
@@ -379,6 +379,13 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     return true;
   }
 
+  // A tap would focus the field in the iOS way, which moves the page (focusInPlace).
+  ui.selName.addEventListener('mousedown', (event) => {
+    if (document.activeElement === ui.selName) return;
+    event.preventDefault();
+    focusInPlace(ui.selName);
+    ui.selName.setSelectionRange(ui.selName.value.length, ui.selName.value.length);
+  });
   ui.selName.addEventListener('change', commitName);
   ui.selName.addEventListener('input', () => {
     nameProblem = null;
@@ -410,7 +417,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     addingPerson = true;
     ui.personName.value = '';
     renderSelection();
-    ui.personName.focus();
+    focusInPlace(ui.personName);
   });
   // ✕ must not take the focus first: leaving the field would add the person.
   ui.personAdd.addEventListener('mousedown', (event) => {
@@ -660,7 +667,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     if (inSelection()) {
       ui.selName.blur(); // iOS leaves the keyboard open when a row is tapped
       if (addingPerson && !commitName()) {
-        ui.personName.focus();
+        focusInPlace(ui.personName);
         return;
       }
       const person = selecting;
@@ -695,7 +702,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     editing = { kind: 'new-row', people: [] };
     fillRowForm(emptyRowForm(), null);
     render();
-    ui.rowName.focus({ preventScroll: true }); // the page moves with the slide, not ahead of it
+    focusInPlace(ui.rowName); // the page moves with the slide, not ahead of it
     slideIntoView(itemNodes.get(NEW_ROW));
   }
 
@@ -963,7 +970,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.amountError.textContent = '';
     render();
     // Opening an amount to look at it does not raise the keyboard; a new discount is typed at once (as a new row).
-    if (target.kind === 'purchase' && texts.value === null) ui.amountInput.focus();
+    if (target.kind === 'purchase' && texts.value === null) focusInPlace(ui.amountInput);
     slideIntoView(totalNodes.get(amountKey(target)));
   }
 

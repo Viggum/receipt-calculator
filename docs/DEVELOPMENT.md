@@ -193,7 +193,7 @@ Version 0.13.0 muutokset (noin 5 minuuttia):
 3. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
 4. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
 
-Versioiden 0.14.0–0.15.0 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
+Versioiden 0.14.0–0.15.1 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
 
 1. Alkunäkymä: jokaisen rivin kuvake, teksti ja nuoli ovat samoilla linjoilla.
 2. Kuitissa tarkistettavilla tuotteilla on vain oranssi piste. Paina **N tuotetta tarkistettava**: syy ja **Oikein** tulevat ensimmäisen alle. Paina **Oikein**: sivu siirtyy seuraavaan, eikä ilmoitus peitä sen painiketta. **Kumoa** palaa edelliseen.
@@ -201,8 +201,9 @@ Versioiden 0.14.0–0.15.0 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on 
 4. Vieritä kuitin keskelle: henkilökapselit pysyvät yläpalkin alla. Paina kapselien vieressä olevaa **+**. Nimikenttä avautuu kapselien jatkoksi, ja sivu pysyy paikallaan. Kirjoita nimi ja paina **Seuraava**: uusi henkilö on valittuna, ja tuotteiden napautus muuttaa hänen summaansa alapalkissa.
 5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään, tuote valitaan ja näppäimistö sulkeutuu. Paina vielä **+**, kirjoita jotain ja paina **✕**: ketään ei lisätä.
 6. Lisää henkilöitä, kunnes kaikki eivät mahdu: kapselit vierivät, ja **+** pysyy reunassa. Napauta alapalkkia mistä tahansa: se suurenee, ja kaikki summat näkyvät. Toinen napautus pienentää sen.
-7. Toista kohta 4 sivun lopussa: tuotteet eivät hypähdä, kun näppäimistö sulkeutuu.
+7. Toista kohta 4 sivun lopussa ja vain vähän vieritettynä: tuotteet ja yläpalkki eivät liiku missään vaiheessa. Napauta sitten valitun henkilön nimeä yläpalkissa: sivu ei liiku silloinkaan.
 8. Paina **Lisää tuote**: lomake avautuu ja sivu liikkuu samalla liikkeellä, ja **Nimi**-kenttä on näkyvissä näppäimistön yläpuolella.
+9. Huomiomerkki näkyy vasta, kun versiota 0.15.1 uudempi on julkaistu: alkunäkymän rivillä **Asetukset ja tiedot** on oranssi huutomerkki, ja päivityspainike on asetuksissa ensimmäisenä. Päivityksen jälkeen merkki on poissa.
 
 Kirjaa tulos: mikä ei toiminut odotetusti, ja nykikö jokin liike.
 

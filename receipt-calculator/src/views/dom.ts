@@ -83,6 +83,15 @@ export function visibleBottom(): number {
 }
 
 /**
+ * Focuses a field without moving the page. Otherwise iOS scrolls so that the field comes to
+ * the middle of what the keyboard leaves visible, also when it was in view already (WebKit,
+ * _zoomToFocusRect with forceScroll): a field in a bar at the top of the page threw the page.
+ */
+export function focusInPlace(field: HTMLInputElement): void {
+  field.focus({ preventScroll: true });
+}
+
+/**
  * iOS does not always lift a focused field above the keyboard, least of all near the end
  * of the page. When the keyboard opens (the visual viewport shrinks) or the focus moves,
  * scroll the field into the part of the page left visible.

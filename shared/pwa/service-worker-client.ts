@@ -53,16 +53,19 @@ export function setupServiceWorker({ appDir, status, updateButton, checkButton }
     };
   };
 
+  const offerWhenInstalled = (worker: ServiceWorker | null): void => {
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && container.controller) offerUpdate(worker);
+    });
+  };
+
   container
     .register(`${scope}sw.js`, { scope })
     .then((registration) => {
       if (registration.waiting && container.controller) offerUpdate(registration.waiting);
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        installing?.addEventListener('statechange', () => {
-          if (installing.state === 'installed' && container.controller) offerUpdate(installing);
-        });
-      });
+      // The browser may have found the new version before this page began to listen.
+      offerWhenInstalled(registration.installing);
+      registration.addEventListener('updatefound', () => offerWhenInstalled(registration.installing));
       // A home-screen app is rarely reloaded: check for updates when it comes to the foreground.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration.update().catch(() => undefined);
@@ -79,7 +82,7 @@ export function setupServiceWorker({ appDir, status, updateButton, checkButton }
                 // A found version installs first; the update button appears when it is ready.
                 status.textContent =
                   registration.waiting !== null || registration.installing !== null
-                    ? 'Uusi versio löytyi. Kun se on ladattu, yläpuolelle tulee päivityspainike.'
+                    ? 'Uusi versio löytyi. Kun se on ladattu, tähän tulee päivityspainike.'
                     : 'Käytössä on uusin versio.';
               },
               () => {

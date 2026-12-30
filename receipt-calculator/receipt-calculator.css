@@ -334,6 +334,24 @@ body.busy label[for='file'] {
   transform: rotate(180deg);
 }
 
+/* Shown while a new version waits (user's request 30.12.2026); beside the text, so that nothing moves when it comes. */
+.update-badge {
+  display: none;
+  width: 20px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
+.settings:has(#update:not([hidden])) .update-badge {
+  display: inline-block;
+}
+
 .settings h2 {
   font-size: 0.8rem;
   font-weight: 500;
@@ -935,9 +953,15 @@ body:has(#view-crop:not([hidden])) {
   transform: rotate(45deg);
 }
 
+/* Over the first row and not above it, so that nothing moves. */
 .person-error {
-  margin: 0 4px;
-  padding-bottom: 4px;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 18px 6px;
+  background: var(--bg);
   color: var(--danger);
   font-size: 0.85rem;
 }

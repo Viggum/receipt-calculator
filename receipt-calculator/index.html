@@ -56,9 +56,17 @@
         <details id="settings" class="settings">
           <summary class="start-row">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><path d="M18.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM10.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" /></svg>
-            <span class="start-text">Asetukset ja tiedot</span>
+            <span class="start-text">Asetukset ja tiedot <span class="update-badge" role="img" aria-label="Uusi versio saatavilla">!</span></span>
             <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </summary>
+
+          <h2>Versio</h2>
+          <div class="card stack">
+            <p id="version" class="muted"></p>
+            <p id="sw-status" class="muted">Tarkistetaan…</p>
+            <button id="update" type="button" class="primary" hidden>Uusi versio saatavilla – päivitä</button>
+            <button id="update-check" type="button" class="secondary" hidden>Tarkista päivitykset</button>
+          </div>
 
           <h2>Tunnistusmallit</h2>
           <div class="card stack">
@@ -68,14 +76,6 @@
               <button id="model-download" type="button" class="secondary">Lataa mallit uudelleen</button>
               <button id="model-delete" type="button" class="secondary">Poista mallit</button>
             </div>
-          </div>
-
-          <h2>Versio</h2>
-          <div class="card stack">
-            <p id="version" class="muted"></p>
-            <p id="sw-status" class="muted">Tarkistetaan…</p>
-            <button id="update" type="button" class="primary" hidden>Uusi versio saatavilla – päivitä</button>
-            <button id="update-check" type="button" class="secondary" hidden>Tarkista päivitykset</button>
           </div>
 
           <h2>Tallennustila tällä sivulla</h2>
