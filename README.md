@@ -18,7 +18,7 @@ Kuittilaskuri jakaa yhden kuitin ostokset kahden tai useamman henkilön kesken j
 1. Avaa iPhonen Safarissa <https://viggum.github.io/receipt-calculator/receipt-calculator/> ja valitse Jaa → **Lisää Koti-valikkoon**.
 2. Avaa sovellus kotinäytöltä ja valitse **Kuvaa tai valitse kuitti**. Ensimmäinen kuvan luku lataa tunnistusmallit (noin 13 Mt) laitteelle. Lataus tehdään vain kerran.
 3. Tarkista oranssilla merkityt rivit: rivin napautus avaa sen tiedot ja Kenelle-valinnat.
-4. Lisää henkilöt alapalkin **+**-painikkeesta ja napauta kunkin tuotteet. Laskelma alkaa henkilöllä "Minä"; listan ensimmäinen maksaa pyöristyksestä jäävät sentit.
+4. Lisää henkilöt **+**-painikkeesta ja napauta kunkin tuotteet. Laskelma alkaa henkilöllä "Minä"; listan ensimmäinen maksaa pyöristyksestä jäävät sentit.
 
 Laskelma säilyy laitteella 24 tuntia, ja uusi kuitti korvaa sen. Oikean yläkulman ⋯-valikosta voi jakaa kaikki tuotteet kaikille tasan, tyhjentää jaon, näyttää kuitin tai tyhjentää laskelman. Poistot ja pikatoiminnot voi perua Kumoa-painikkeella.
 

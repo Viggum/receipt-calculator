@@ -33,8 +33,11 @@
   --ease-back: cubic-bezier(0.8, 0, 0.6, 1);
   /* Height of the fixed summary, set by the view (ResizeObserver). */
   --sheet-h: 0px;
-  /* Height of the bar at the top, always in view (set the same way). */
+  /* The same, also while a text field has the focus and the summary is hidden. */
+  --sheet-space: 0px;
+  /* Heights of the bar at the top and of the people under it, both always in view (set the same way). */
   --top-h: 0px;
+  --people-h: 0px;
   font-family: var(--font);
   -webkit-text-size-adjust: 100%;
 }
@@ -749,7 +752,7 @@ body:has(#view-crop:not([hidden])) {
 }
 
 .calc-body {
-  padding: 4px 14px calc(var(--sheet-h) + 24px);
+  padding: 4px 14px calc(var(--sheet-space) + 24px);
 }
 
 /* ---- Status pills (VR-08) ---- */
@@ -804,6 +807,145 @@ body:has(#view-crop:not([hidden])) {
 
 /* ---- People (VR-09) ---- */
 
+/* Stays under the top bar, so the next person can be chosen anywhere on a long receipt. */
+.people-bar {
+  position: sticky;
+  top: var(--top-h);
+  z-index: 9;
+  margin: 0 -14px;
+  padding: 0 14px 4px;
+  background: var(--bg);
+}
+
+.people-row {
+  display: flex;
+}
+
+.people {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.people::-webkit-scrollbar {
+  display: none;
+}
+
+/* Small to look at, 44 px to touch (A3), as the status pills. */
+.chip,
+.person-field,
+.person-add {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 11px 0 9px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip::before,
+.person-field::before,
+.person-add::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.chip .dot,
+.person-field .dot {
+  width: 9px;
+  height: 9px;
+}
+
+.chip-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip[aria-pressed='true']::before {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, var(--surface));
+}
+
+/* A new person's name, in the place of their chip. */
+.person-field {
+  width: 150px;
+}
+
+.person-field::before {
+  border-color: var(--c);
+}
+
+.person-field.invalid::before {
+  border-color: var(--danger);
+}
+
+.person-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 16px; /* iOS does not zoom */
+}
+
+.person-field input:focus {
+  outline: none;
+}
+
+/* Beside the last person; in its place at the edge when the people scroll. */
+.person-add {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  color: var(--accent);
+}
+
+.person-add::before {
+  inset: 7px;
+}
+
+.person-add svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+/* ✕ while a name is typed. */
+.naming .person-add {
+  color: var(--muted);
+}
+
+.naming .person-add svg {
+  transform: rotate(45deg);
+}
+
+.person-error {
+  margin: 0 4px;
+  padding-bottom: 4px;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.person-error:empty {
+  display: none;
+}
+
 .person {
   flex: none;
   display: inline-flex;
@@ -857,7 +999,7 @@ body:has(#view-crop:not([hidden])) {
 
 .item {
   position: relative;
-  scroll-margin-top: calc(var(--top-h) + 8px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
   scroll-margin-bottom: calc(var(--sheet-h) + 12px);
 }
 
@@ -879,7 +1021,7 @@ body:has(#view-crop:not([hidden])) {
 
 /* Their contents are drawn anew also in the middle of a click (a name typed before it): the button itself is what is pressed. */
 .item-head > *,
-.share > * {
+.chip > * {
   pointer-events: none;
 }
 
@@ -1168,7 +1310,7 @@ body:has(#view-crop:not([hidden])) {
 
 /* Scrolled to with the buttons under it (slideIntoView). */
 .more-fields {
-  scroll-margin-top: calc(var(--top-h) + 8px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
   scroll-margin-bottom: calc(var(--sheet-h) + 84px);
 }
 
@@ -1198,7 +1340,7 @@ body:has(#view-crop:not([hidden])) {
 
 .field input,
 .field select {
-  scroll-margin-top: calc(var(--top-h) + 24px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 24px);
   width: 100%;
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -1292,7 +1434,7 @@ body:has(#view-crop:not([hidden])) {
   background: var(--surface);
   border-radius: 18px;
   padding: 10px 12px;
-  scroll-margin-top: calc(var(--top-h) + 8px);
+  scroll-margin-top: calc(var(--top-h) + var(--people-h) + 8px);
 }
 
 .receipt-bar {
@@ -1338,14 +1480,13 @@ body:has(#view-crop:not([hidden])) {
 /*
  * With the keyboard open iOS lifts the fixed summary onto it, where it covers the field
  * being typed: hidden while a text field has focus (it returns when the keyboard closes).
- * Not while a new person's name is typed in the summary itself (.naming).
  */
-#view-calc:not(.naming):has(input:focus) .sheet {
+#view-calc:has(input:focus) .sheet {
   display: none;
 }
 
 /* Room below the last fields (the printed total), so they can be scrolled above the keyboard. */
-#view-calc:not(.naming):has(input:focus) .calc-body {
+#view-calc:has(input:focus) .calc-body {
   padding-bottom: 60vh;
 }
 
@@ -1360,14 +1501,22 @@ body:has(#view-crop:not([hidden])) {
   background: var(--surface);
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -10px 30px rgb(0 0 0 / 0.12);
-  padding: 4px 10px calc(env(safe-area-inset-bottom) + 14px);
+  padding: 0 10px calc(env(safe-area-inset-bottom) + 12px);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
+.sheet.compact {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+/* Low, since all of the summary can be tapped (A3: 44 px). */
 .sheet-handle {
   display: block;
   width: 100%;
-  min-height: 44px; /* touch target (A3) */
-  padding: 6px 0 12px;
+  padding: 8px 0 10px;
 }
 
 .sheet-handle::before {
@@ -1401,13 +1550,16 @@ body:has(#view-crop:not([hidden])) {
   background: var(--line);
 }
 
-/* Large: a row for each. Small: side by side, only the people scroll (user's request 30.12.2026). */
+/* Large: a row for each. Small: side by side, and only the people scroll. */
 .shares {
   display: grid;
   gap: 2px;
 }
 
-.people {
+.share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 2px;
   max-height: 34dvh;
@@ -1416,21 +1568,16 @@ body:has(#view-crop:not([hidden])) {
 
 .share {
   display: grid;
-  grid-template-columns: 16px 1fr auto;
+  grid-template-columns: 12px 1fr auto;
   grid-template-areas: 'mark name amount' 'mark count amount';
   align-items: center;
   column-gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 4px 8px;
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  text-align: left;
+  min-height: 44px;
+  padding: 3px 8px;
 }
 
 .share .dot {
   grid-area: mark;
-  justify-self: center;
 }
 
 .share-name {
@@ -1464,125 +1611,55 @@ body:has(#view-crop:not([hidden])) {
   color: var(--muted);
 }
 
-.share[aria-pressed='true'] {
-  border-color: var(--c);
-  background: color-mix(in srgb, var(--c) 14%, var(--surface));
-}
-
-.share[aria-pressed='true'] .dot {
-  width: 16px;
-  height: 16px;
-  display: grid;
-  place-items: center;
-  color: var(--surface);
-}
-
-.share .dot svg {
-  width: 11px;
-  height: 11px;
-  stroke-width: 3.4;
-}
-
-/* A new person's name, in the place of their name and share. */
-.person-field {
-  flex: none;
-  display: grid;
-  grid-template-columns: 16px 1fr;
-  align-items: center;
-  column-gap: 5px;
-  width: 164px;
-  min-height: 48px;
-  padding: 0 9px 0 5px;
-  border: 1.5px solid var(--c);
-  border-radius: 12px;
-}
-
-.person-field .dot {
-  justify-self: center;
-}
-
-.person-field input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: none;
-  background: none;
-  padding: 0;
-  font-size: 16px; /* iOS does not zoom */
-  font-weight: 550;
-}
-
-.person-field input:focus {
-  outline: none;
-}
-
-.person-field.invalid {
-  border-color: var(--danger);
-}
-
-.person-error {
-  margin: 0 8px 8px;
-  color: var(--danger);
-  font-size: 0.85rem;
-}
-
-.person-error:empty {
-  display: none;
-}
-
-.person-add {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 4px 9.5px;
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.person-add svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.2;
+/* While a person's rows are chosen, their share stands out, as their rows do. */
+.selecting:not(.naming) .share:not(.selected) {
+  opacity: 0.55;
 }
 
 .sheet.compact .shares {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 14px;
 }
 
-.sheet.compact .people {
+.sheet.compact .share-list {
   flex: 1;
   min-width: 0;
   display: flex;
-  gap: 4px;
+  gap: 18px;
   max-height: none;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-.sheet.compact .people::-webkit-scrollbar {
+.sheet.compact .share-list::-webkit-scrollbar {
   display: none;
 }
 
 .sheet.compact .share {
+  position: relative;
   flex: none;
-  width: auto;
-  grid-template-columns: 16px auto;
-  grid-template-areas: 'mark name' '. amount';
-  column-gap: 5px;
-  padding: 4px 9px 4px 5px;
+  grid-template-columns: 8px auto;
+  grid-template-areas: 'mark name' 'amount amount';
+  column-gap: 6px;
+  min-height: 0;
+  padding: 0;
+}
+
+.sheet.compact .share .dot {
+  width: 8px;
+  height: 8px;
 }
 
 .sheet.compact .share-name {
-  max-width: 120px;
+  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .sheet.compact .share-amount {
@@ -1592,34 +1669,8 @@ body:has(#view-crop:not([hidden])) {
 
 /* Stays in its place beside the people who scroll. */
 .sheet.compact .share.unassigned {
-  border-radius: 0;
-  border-left-color: var(--line);
-  padding-right: 2px;
-}
-
-.sheet.compact .person-add {
-  flex: none;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  justify-content: center;
-  border: 1.5px solid var(--line);
-  border-radius: 50%;
-}
-
-/* ✕ while a name is typed. */
-.naming .person-add {
-  margin-left: auto;
-  color: var(--muted);
-}
-
-.naming .person-add svg {
-  transform: rotate(45deg);
-}
-
-/* The home indicator is under the keyboard. */
-.sheet.on-keyboard {
-  padding-bottom: 10px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
 }
 
 /* Not seen, but read out. */
@@ -1631,7 +1682,6 @@ body:has(#view-crop:not([hidden])) {
   overflow: hidden;
 }
 
-.sheet.compact .person-add span,
 .sheet.compact .sheet-meta,
 .sheet.compact .total-bar {
   display: none;
@@ -1783,7 +1833,7 @@ body:has(#view-calc:not([hidden])) .toast {
 
   .split-bar span,
   .check,
-  .share,
+  .chip::before,
   .person {
     transition:
       background-color 0.15s ease,

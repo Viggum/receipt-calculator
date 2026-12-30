@@ -114,13 +114,14 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     selDone: byId<HTMLButtonElement>('sel-done'),
     statusTotal: byId<HTMLButtonElement>('status-total'),
     statusIssues: byId<HTMLButtonElement>('status-issues'),
+    peopleBar: byId('people-bar'),
     people: byId('people'),
+    shares: byId('shares'),
     unassigned: byId('unassigned'),
     personAdd: byId<HTMLButtonElement>('person-add'),
     personField: byId('person-field'),
     personName: byId<HTMLInputElement>('person-name'),
     personError: byId('person-error'),
-    body: byId('calc-body'),
     items: byId('items'),
     addRow: byId<HTMLButtonElement>('add-row'),
     totals: byId('totals'),
@@ -169,7 +170,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let editing: Editing | null = null;
   /** The person whose rows are being chosen (selection mode, VR-09a). */
   let selecting: string | null = null;
-  /** A new person's name is being typed in the summary, where they will be; added once it can be used. */
+  /** A new person's name is being typed in the row of people, where they will be; added once it can be used. */
   let addingPerson = false;
   /** The row whose reason to check is shown under it, with its button; one at a time (VR-08). */
   let checking: string | null = null;
@@ -230,6 +231,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.time.textContent = readTime(calc.createdAt);
     renderSelectbar(calc);
     renderStatus(summary);
+    renderPeople(calc);
     renderItems(calc);
     ui.addRow.hidden = editing?.kind === 'new-row';
     renderTotals(calc, summary);
@@ -253,6 +255,36 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   // ---- People and the selection mode (VR-09, VR-09a, VR-12) ----
+
+  const chipNodes = new Map<string, HTMLButtonElement>();
+
+  function renderPeople(calc: Calculation): void {
+    const chips: HTMLElement[] = calc.people.map((person) => {
+      let chip = chipNodes.get(person.id);
+      if (chip === undefined) {
+        chip = button('');
+        chip.addEventListener('click', () => toggleSelecting(person.id));
+        chipNodes.set(person.id, chip);
+      }
+      chip.className = `chip pc${person.color}`;
+      chip.replaceChildren(colorDot(person.color), element('span', person.name, 'chip-name'));
+      chip.setAttribute('aria-label', `${person.name}, ${rowCountText(personRowCount(calc, person.id))}`);
+      chip.setAttribute('aria-pressed', String(selecting === person.id));
+      return chip;
+    });
+    for (const id of chipNodes.keys()) if (!calc.people.some((p) => p.id === id)) chipNodes.delete(id);
+    syncChildren(ui.people, addingPerson ? [...chips, ui.personField] : chips);
+    ui.personAdd.hidden = calc.people.length >= MAX_PEOPLE;
+    renderNaming(calc);
+  }
+
+  /** The field for a new person's name, in the place and colour they will have. */
+  function renderNaming(calc: Calculation): void {
+    ui.view.classList.toggle('naming', addingPerson);
+    ui.personField.className = classes('person-field', `pc${nextPersonColor(calc)}`, nameProblem !== null && 'invalid');
+    ui.personError.textContent = addingPerson ? (nameProblem ?? '') : '';
+    ui.personAdd.setAttribute('aria-label', addingPerson ? 'Peruuta' : 'Lisää henkilö');
+  }
 
   function renderSelectbar(calc: Calculation): void {
     const person = calc.people.find((p) => p.id === selecting);
@@ -663,7 +695,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     editing = { kind: 'new-row', people: [] };
     fillRowForm(emptyRowForm(), null);
     render();
-    ui.rowName.focus();
+    ui.rowName.focus({ preventScroll: true }); // the page moves with the slide, not ahead of it
     slideIntoView(itemNodes.get(NEW_ROW));
   }
 
@@ -1026,9 +1058,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     showCheck(next?.id === checking ? null : next);
   });
 
-  // ---- The fixed summary: the people with their shares (VR-09, VR-13, VR-14) ----
-
-  const shareNodes = new Map<string, HTMLButtonElement>();
+  // ---- The fixed summary (VR-13, VR-14) ----
 
   /** A person's or Jakamatta's name and share; the CSS lays them out for the small and the large summary. */
   function shareParts(mark: Element, name: string, count: string, amount: string): Element[] {
@@ -1047,80 +1077,41 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
         return span;
       }),
     );
-    const shares = calc.people.map((person) => {
-      let node = shareNodes.get(person.id);
-      if (node === undefined) {
-        node = button('');
-        node.addEventListener('click', () => toggleSelecting(person.id));
-        shareNodes.set(person.id, node);
-      }
-      const share = sheet.people.find((p) => p.personId === person.id);
-      const count = rowCountText(personRowCount(calc, person.id));
-      const amount = share?.amount ?? '–'; // the reason is shown with the problem
-      const selected = selecting === person.id;
-      node.className = classes('share', `pc${person.color}`, share?.negative === true && 'negative');
-      const mark = colorDot(person.color);
-      if (selected) mark.append(icon('check'));
-      node.replaceChildren(...shareParts(mark, person.name, count, amount));
-      node.setAttribute('aria-label', `${person.name}, ${amount}, ${count}`);
-      node.setAttribute('aria-pressed', String(selected));
-      return node;
-    });
-    for (const id of shareNodes.keys()) if (!calc.people.some((p) => p.id === id)) shareNodes.delete(id);
-    syncChildren(ui.people, addingPerson ? [...shares, ui.personField] : shares);
-    renderNaming(calc);
-    ui.unassigned.hidden = sheet.unassigned === null || addingPerson; // room for the name
+    ui.shares.replaceChildren(
+      ...calc.people.map((person) => {
+        const share = sheet.people.find((p) => p.personId === person.id);
+        const li = element('li', '', classes('share', `pc${person.color}`, share?.negative === true && 'negative', selecting === person.id && 'selected'));
+        // Without an amount the reason is shown with the problem.
+        li.append(...shareParts(colorDot(person.color), person.name, rowCountText(personRowCount(calc, person.id)), share?.amount ?? '–'));
+        return li;
+      }),
+    );
+    ui.unassigned.hidden = sheet.unassigned === null;
     if (sheet.unassigned !== null) ui.unassigned.replaceChildren(...shareParts(colorDot(null), 'Jakamatta', sheet.unassigned.count, sheet.unassigned.amount));
-    ui.personAdd.hidden = calc.people.length >= MAX_PEOPLE;
     ui.sheetProblem.hidden = sheet.problem === null;
     ui.sheetProblem.textContent = sheet.problem ?? '';
     ui.sheetTotal.textContent = sheet.total;
   }
 
-  /** The field for a new person's name, in the place and colour they will have. */
-  function renderNaming(calc: Calculation): void {
-    ui.view.classList.toggle('naming', addingPerson);
-    ui.personField.className = classes('person-field', `pc${nextPersonColor(calc)}`, nameProblem !== null && 'invalid');
-    ui.personError.textContent = addingPerson ? (nameProblem ?? '') : '';
-    ui.personAdd.setAttribute('aria-label', addingPerson ? 'Peruuta' : 'Lisää henkilö');
-    placeSheet();
-  }
-
-  /**
-   * On top of the keyboard while a name is typed in the summary. iOS moves the page so that
-   * the field is seen, but not always all of the summary, so what is still covered is
-   * measured. At other times the summary is where the CSS puts it: after the keyboard has
-   * closed iOS may report wrong sizes for a while (WebKit bugs 218983 and 300523).
-   */
-  function placeSheet(): void {
-    const viewport = window.visualViewport;
-    const typing = addingPerson && document.activeElement === ui.personName;
-    const keyboard = typing && viewport !== null && document.documentElement.clientHeight - viewport.height > 120;
-    ui.sheet.classList.toggle('on-keyboard', keyboard);
-    if (!keyboard) {
-      ui.sheet.style.bottom = '';
-      return;
-    }
-    const covered = ui.sheet.getBoundingClientRect().bottom - (viewport.offsetTop + viewport.height);
-    ui.sheet.style.bottom = `${Math.max(0, Math.round((parseFloat(ui.sheet.style.bottom) || 0) + covered))}px`;
-  }
-  window.visualViewport?.addEventListener('resize', placeSheet);
-  window.visualViewport?.addEventListener('scroll', placeSheet);
-
-  /** With many people the chosen one, or the new one, is scrolled into the part of the summary that is seen. */
-  function revealSelected(): void {
-    const node = addingPerson ? ui.personField : selecting === null ? undefined : shareNodes.get(selecting);
-    if (node === undefined) return;
-    const box = ui.people.getBoundingClientRect();
+  /** Scrolls a list that scrolls by itself, not the page, so that the node is seen. */
+  function revealIn(list: HTMLElement, node: Element | null | undefined): void {
+    if (node === null || node === undefined) return;
+    const box = list.getBoundingClientRect();
     const own = node.getBoundingClientRect();
-    if (own.left < box.left) ui.people.scrollLeft -= box.left - own.left;
-    else if (own.right > box.right) ui.people.scrollLeft += own.right - box.right;
-    if (own.top < box.top) ui.people.scrollTop -= box.top - own.top;
-    else if (own.bottom > box.bottom) ui.people.scrollTop += own.bottom - box.bottom;
+    if (own.left < box.left) list.scrollLeft -= box.left - own.left;
+    else if (own.right > box.right) list.scrollLeft += own.right - box.right;
+    if (own.top < box.top) list.scrollTop -= box.top - own.top;
+    else if (own.bottom > box.bottom) list.scrollTop += own.bottom - box.bottom;
   }
 
-  ui.sheetHandle.addEventListener('click', () => {
-    if (addingPerson && !commitName()) return;
+  /** With many people: the chosen one, or the name being typed, and their share. */
+  function revealSelected(): void {
+    revealIn(ui.people, addingPerson ? ui.personField : selecting === null ? null : chipNodes.get(selecting));
+    revealIn(ui.shares, ui.shares.querySelector('.selected'));
+  }
+
+  // Nothing in the summary does anything else, so all of it is the button; the handle is for the keyboard and VoiceOver.
+  ui.sheet.addEventListener('click', () => {
     const from = heightOf(ui.sheet);
     compact = !compact;
     renderSheet(present(), summarize(present()));
@@ -1132,16 +1123,20 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   new ResizeObserver(() => {
     const height = Math.ceil(heightOf(ui.sheet));
     document.documentElement.style.setProperty('--sheet-h', `${height}px`);
-    // Hidden while the name was changed: only now can the person be scrolled to.
+    // Kept while the summary is hidden, or the page would be shorter for a moment when typing ends, and jump near its end.
+    if (height > 0) document.documentElement.style.setProperty('--sheet-space', `${height}px`);
+    // Hidden while a name was typed: only now can the person's share be scrolled to.
     if (sheetHeight === 0 && height > 0) revealSelected();
     sheetHeight = height;
   }).observe(ui.sheet);
-  // An opened row comes into view under the bar at the top.
-  const topHeight = new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
+  // The people stay under the bar at the top, and an opened row comes into view under both.
+  const topHeights = new ResizeObserver(() => {
+    const style = document.documentElement.style;
+    style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
+    style.setProperty('--people-h', `${heightOf(ui.peopleBar)}px`);
   });
-  for (const node of [ui.topbar, ui.selectbar]) topHeight.observe(node);
-  keepFocusedFieldVisible(ui.body); // not the names in the bars, which do not scroll with the page
+  for (const node of [ui.topbar, ui.selectbar, ui.peopleBar]) topHeights.observe(node);
+  keepFocusedFieldVisible(ui.view);
 
   // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
 

@@ -117,9 +117,9 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
 3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Hinta €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
 4. Lisää henkilöt valintatilassa:
-   - Paina alapalkin **+**, kirjoita sen viereen avautuvaan kenttään `Mika` ja paina näppäimistön **Seuraava**. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
+   - Paina henkilökapselien vieressä olevaa **+**, kirjoita sen viereen avautuvaan kenttään `Mika` ja paina näppäimistön **Seuraava**. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
    - Tee sama nimellä `Jenna`.
-   - Napauta alapalkista **Minä**, napauta Minän tuotteet ja paina **Valmis**.
+   - Napauta henkilökapselia **Minä**, napauta Minän tuotteet ja paina **Valmis**.
 5. Paina tilarivin **Kuitin summa puuttuu**, syötä `18,22` ja paina **Valmis**. Tilarivillä pitää lukea "Täsmää kuitin summaan 18,22 €".
 
 | Tuote (nimi vapaa) | Hinta € | Minä | Mika | Jenna |
@@ -136,7 +136,7 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 
 TOMAATTI jää tahallaan jakamatta.
 
-**Oikea tulos** alapalkissa (suurenna kahvasta):
+**Oikea tulos** alapalkissa (suurenna napauttamalla):
 
 | Rivi | Summa |
 | --- | --- |
@@ -165,7 +165,7 @@ Tarkistaa, että vinossa kuvattu kuitti rajataan ja tunnistetaan ja että täysi
 3. Rajausnäkymä avautuu tummana, ja kulmat ovat kuvan reunoilla. Vedä jokainen kulma kuitin kulmaan. Kulma liikkuu sormen mukana mutta ei hyppää sormen alle. Kokeile vetää kulma vastakkaisen kulman yli: se pysähtyy.
 4. Paina **Tunnista**. Laskelmasivulla pitää olla kuitin rivit, ja tunnistuksen pitää onnistua ilman, että sovellus sulkeutuu.
 5. ⋯ → **Rajaa kuva uudelleen**: kulmat ovat siellä, mihin ne jätit. Paina **Peruuta**: laskelma on ennallaan.
-6. Lisää henkilö `Mika` ja valitse hänelle yksi tuote. Sitten ⋯ → **Rajaa kuva uudelleen**, siirrä yhtä kulmaa hieman ja paina **Tunnista**. Ilmoitus "Kuitti luettu uudelleen." näkyy, Mika on yhä alapalkissa, ja tuotteet ovat jakamatta. Paina ilmoituksen **Kumoa**: edellinen laskelma palaa, ja Mikan tuote on valittuna.
+6. Lisää henkilö `Mika` ja valitse hänelle yksi tuote. Sitten ⋯ → **Rajaa kuva uudelleen**, siirrä yhtä kulmaa hieman ja paina **Tunnista**. Ilmoitus "Kuitti luettu uudelleen." näkyy, Mika on yhä henkilöissä, ja tuotteet ovat jakamatta. Paina ilmoituksen **Kumoa**: edellinen laskelma palaa, ja Mikan tuote on valittuna.
 7. Kääntö: ⋯ → **Rajaa kuva uudelleen** → **Käännä** kerran: kuva ja kulmat kääntyvät 90°. Paina **Käännä** vielä kolme kertaa, jolloin kuva on taas pystyssä samoilla kulmilla, ja paina **Peruuta**.
 8. Keskeytä: valitse sama kuva kuvakirjastosta, paina **Tunnista** ja heti **Keskeytä**. Rajausnäkymän pitää palata samoilla kulmilla. Paina **Peruuta**.
 9. Valitse jokin PDF-kuitti Tiedostoista: rajausnäkymää ei tule, ja ⋯-valikossa ei ole **Rajaa kuva uudelleen**.
@@ -193,14 +193,16 @@ Version 0.13.0 muutokset (noin 5 minuuttia):
 3. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
 4. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
 
-Versioiden 0.14.0 ja 0.14.1 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
+Versioiden 0.14.0–0.15.0 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
 
 1. Alkunäkymä: jokaisen rivin kuvake, teksti ja nuoli ovat samoilla linjoilla.
 2. Kuitissa tarkistettavilla tuotteilla on vain oranssi piste. Paina **N tuotetta tarkistettava**: syy ja **Oikein** tulevat ensimmäisen alle. Paina **Oikein**: sivu siirtyy seuraavaan, eikä ilmoitus peitä sen painiketta. **Kumoa** palaa edelliseen.
 3. Avaa tarkistettavana oleva tuote, korjaa hintaa ja paina **Valmis**: seuraava tarkistettava tulee näkyviin.
-4. Vieritä kuitin keskelle ja paina alapalkin **+**. Nimikenttä avautuu painikkeen viereen, ja palkki on kokonaan näkyvissä heti näppäimistön päällä: ei sen takana eikä irti siitä. Kirjoita nimi ja paina **Seuraava**: palkki palaa alareunaan, uusi henkilö on samassa kohdassa valittuna, ja tuotteiden napautus muuttaa hänen summaansa. Tuotteet ovat samassa kohdassa kuin ennen **+**-painallusta.
-5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään, tuote valitaan ja näppäimistö sulkeutuu. Paina vielä **+**, kirjoita jotain ja paina **✕**: ketään ei lisätä, ja palkki palaa alareunaan.
-6. Lisää henkilöitä, kunnes kaikki eivät mahdu: vain henkilöt vierivät, Jakamatta ja **+** pysyvät. Suurenna kahvasta: kaikki summat näkyvät.
+4. Vieritä kuitin keskelle: henkilökapselit pysyvät yläpalkin alla. Paina kapselien vieressä olevaa **+**. Nimikenttä avautuu kapselien jatkoksi, ja sivu pysyy paikallaan. Kirjoita nimi ja paina **Seuraava**: uusi henkilö on valittuna, ja tuotteiden napautus muuttaa hänen summaansa alapalkissa.
+5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään, tuote valitaan ja näppäimistö sulkeutuu. Paina vielä **+**, kirjoita jotain ja paina **✕**: ketään ei lisätä.
+6. Lisää henkilöitä, kunnes kaikki eivät mahdu: kapselit vierivät, ja **+** pysyy reunassa. Napauta alapalkkia mistä tahansa: se suurenee, ja kaikki summat näkyvät. Toinen napautus pienentää sen.
+7. Toista kohta 4 sivun lopussa: tuotteet eivät hypähdä, kun näppäimistö sulkeutuu.
+8. Paina **Lisää tuote**: lomake avautuu ja sivu liikkuu samalla liikkeellä, ja **Nimi**-kenttä on näkyvissä näppäimistön yläpuolella.
 
 Kirjaa tulos: mikä ei toiminut odotetusti, ja nykikö jokin liike.
 
