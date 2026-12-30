@@ -117,6 +117,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     people: byId('people'),
     unassigned: byId('unassigned'),
     personAdd: byId<HTMLButtonElement>('person-add'),
+    personField: byId('person-field'),
+    personName: byId<HTMLInputElement>('person-name'),
+    personError: byId('person-error'),
+    body: byId('calc-body'),
     items: byId('items'),
     addRow: byId<HTMLButtonElement>('add-row'),
     totals: byId('totals'),
@@ -165,7 +169,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let editing: Editing | null = null;
   /** The person whose rows are being chosen (selection mode, VR-09a). */
   let selecting: string | null = null;
-  /** The selection mode for a person who has no name yet: they are added once it is typed. */
+  /** A new person's name is being typed in the summary, where they will be; added once it can be used. */
   let addingPerson = false;
   /** The row whose reason to check is shown under it, with its button; one at a time (VR-08). */
   let checking: string | null = null;
@@ -252,19 +256,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   function renderSelectbar(calc: Calculation): void {
     const person = calc.people.find((p) => p.id === selecting);
-    const shown = person !== undefined || addingPerson;
-    ui.view.classList.toggle('selecting', shown);
-    ui.topbar.hidden = shown;
-    ui.selectbar.hidden = !shown;
-    if (!shown) return;
-    ui.view.dataset.sel = String(person?.color ?? nextPersonColor(calc));
-    const unnamed = person === undefined && ui.selName.value.trim() === '';
-    ui.selRemove.hidden = person === undefined ? unnamed : calc.people.length < 2;
-    ui.selName.enterKeyHint = person === undefined ? 'next' : 'done';
-    ui.selDone.textContent = unnamed ? 'Peruuta' : 'Valmis';
+    // The rows look the same from the first letter of a new person's name to choosing their rows.
+    ui.view.classList.toggle('selecting', inSelection());
+    ui.topbar.hidden = person !== undefined;
+    ui.selectbar.hidden = person === undefined;
+    if (person === undefined) return;
+    ui.view.dataset.sel = String(person.color);
+    ui.selRemove.hidden = calc.people.length < 2;
     ui.selName.classList.toggle('invalid', nameProblem !== null);
     ui.selMeta.classList.toggle('invalid', nameProblem !== null);
-    ui.selMeta.textContent = nameProblem ?? (person === undefined ? 'Kirjoita nimi, napauta sitten tuotteet' : selectionText(calc, person.id));
+    ui.selMeta.textContent = nameProblem ?? selectionText(calc, person.id);
   }
 
   /** Into a person's selection mode, or out of it (null); a person still without a name is dropped. */
@@ -297,13 +298,17 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   /**
    * Takes the name into use on Enter or when the field is left: renames the person, or adds
-   * the new one and goes on to choosing their rows (C4). An unusable name stays shown with
-   * the reason (VR-09).
+   * the new one and goes on to choosing their rows (C4); with nothing typed nobody is added.
+   * An unusable name stays shown with the reason (VR-09).
    */
   function commitName(): boolean {
     const id = selecting;
     if (id === null && !addingPerson) return true;
-    const name = ui.selName.value;
+    const name = (addingPerson ? ui.personName : ui.selName).value;
+    if (addingPerson && name.trim() === '') {
+      stopAdding();
+      return true;
+    }
     nameProblem = personNameProblem(present().people, name, id ?? undefined);
     if (nameProblem === null && id !== null) {
       tryApply(() => renamePerson(present(), id, name));
@@ -316,10 +321,17 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
         return result.calc;
       });
       enterSelecting(added);
+      ui.personName.blur(); // closes the keyboard
     }
     render();
     revealSelected();
     return nameProblem === null;
+  }
+
+  function stopAdding(): void {
+    enterSelecting(null);
+    ui.personName.blur();
+    render();
   }
 
   /**
@@ -330,7 +342,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   function leaveSelection(): boolean {
     if (!inSelection()) return true;
     ui.selName.blur(); // the summary is hidden while the field has the focus
-    if (!commitName() && addingPerson && ui.selName.value.trim() !== '') return false;
+    if (!commitName() && addingPerson) return false;
     enterSelecting(null);
     return true;
   }
@@ -342,20 +354,11 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   });
   ui.selName.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') ui.selName.blur();
-    else if (event.key === 'Escape' && addingPerson) {
-      enterSelecting(null);
-      render();
-    }
   });
   ui.selDone.addEventListener('click', () => {
     if (leaveSelection()) render();
   });
   ui.selRemove.addEventListener('click', () => {
-    if (addingPerson) {
-      enterSelecting(null);
-      render();
-      return;
-    }
     const person = present().people.find((p) => p.id === selecting);
     if (person === undefined || !tryApply(() => removePerson(present(), person.id))) return;
     enterSelecting(null);
@@ -363,15 +366,36 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     toast.show(`Poistettu: ${person.name}`, undoLast);
   });
 
-  // The name is typed in the bar at the top, where the keyboard never covers it (user's request 30.12.2026).
+  // The name is typed where the person will be, beside the button (user's request 30.12.2026).
   ui.personAdd.addEventListener('click', () => {
+    if (addingPerson) {
+      stopAdding(); // the button is ✕ meanwhile
+      return;
+    }
     if (!leaveEditor() || !leaveSelection()) return;
     toast.hide();
     endCheck();
     addingPerson = true;
-    ui.selName.value = '';
+    ui.personName.value = '';
     renderSelection();
-    ui.selName.focus();
+    ui.personName.focus();
+  });
+  // ✕ must not take the focus first: leaving the field would add the person.
+  ui.personAdd.addEventListener('mousedown', (event) => {
+    if (addingPerson) event.preventDefault();
+  });
+  ui.personName.addEventListener('blur', () => {
+    if (addingPerson) commitName();
+  });
+  ui.personName.addEventListener('input', () => {
+    nameProblem = null;
+    renderNaming(present());
+  });
+  ui.personName.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitName(); // the field keeps the focus when the name has to be corrected
+    } else if (event.key === 'Escape') stopAdding();
   });
 
   // ---- Rows ----
@@ -604,10 +628,11 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     if (inSelection()) {
       ui.selName.blur(); // iOS leaves the keyboard open when a row is tapped
       if (addingPerson && !commitName()) {
-        ui.selName.focus();
+        ui.personName.focus();
         return;
       }
-      const person = selecting!;
+      const person = selecting;
+      if (person === null) return; // nothing was typed: the tap only closed the field
       tryApply(() => togglePersonOnRow(present(), id, person));
       render();
       return;
@@ -1042,8 +1067,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       return node;
     });
     for (const id of shareNodes.keys()) if (!calc.people.some((p) => p.id === id)) shareNodes.delete(id);
-    syncChildren(ui.people, shares);
-    ui.unassigned.hidden = sheet.unassigned === null;
+    syncChildren(ui.people, addingPerson ? [...shares, ui.personField] : shares);
+    renderNaming(calc);
+    ui.unassigned.hidden = sheet.unassigned === null || addingPerson; // room for the name
     if (sheet.unassigned !== null) ui.unassigned.replaceChildren(...shareParts(colorDot(null), 'Jakamatta', sheet.unassigned.count, sheet.unassigned.amount));
     ui.personAdd.hidden = calc.people.length >= MAX_PEOPLE;
     ui.sheetProblem.hidden = sheet.problem === null;
@@ -1051,9 +1077,39 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.sheetTotal.textContent = sheet.total;
   }
 
-  /** With many people the chosen one is scrolled into the part of the summary that is seen. */
+  /** The field for a new person's name, in the place and colour they will have. */
+  function renderNaming(calc: Calculation): void {
+    ui.view.classList.toggle('naming', addingPerson);
+    ui.personField.className = classes('person-field', `pc${nextPersonColor(calc)}`, nameProblem !== null && 'invalid');
+    ui.personError.textContent = addingPerson ? (nameProblem ?? '') : '';
+    ui.personAdd.setAttribute('aria-label', addingPerson ? 'Peruuta' : 'Lisää henkilö');
+    placeSheet();
+  }
+
+  /**
+   * On top of the keyboard while a name is typed in the summary. iOS moves the page so that
+   * the field is seen, but not always all of the summary, so what is still covered is
+   * measured. At other times the summary is where the CSS puts it: after the keyboard has
+   * closed iOS may report wrong sizes for a while (WebKit bugs 218983 and 300523).
+   */
+  function placeSheet(): void {
+    const viewport = window.visualViewport;
+    const typing = addingPerson && document.activeElement === ui.personName;
+    const keyboard = typing && viewport !== null && document.documentElement.clientHeight - viewport.height > 120;
+    ui.sheet.classList.toggle('on-keyboard', keyboard);
+    if (!keyboard) {
+      ui.sheet.style.bottom = '';
+      return;
+    }
+    const covered = ui.sheet.getBoundingClientRect().bottom - (viewport.offsetTop + viewport.height);
+    ui.sheet.style.bottom = `${Math.max(0, Math.round((parseFloat(ui.sheet.style.bottom) || 0) + covered))}px`;
+  }
+  window.visualViewport?.addEventListener('resize', placeSheet);
+  window.visualViewport?.addEventListener('scroll', placeSheet);
+
+  /** With many people the chosen one, or the new one, is scrolled into the part of the summary that is seen. */
   function revealSelected(): void {
-    const node = selecting === null ? undefined : shareNodes.get(selecting);
+    const node = addingPerson ? ui.personField : selecting === null ? undefined : shareNodes.get(selecting);
     if (node === undefined) return;
     const box = ui.people.getBoundingClientRect();
     const own = node.getBoundingClientRect();
@@ -1064,6 +1120,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   ui.sheetHandle.addEventListener('click', () => {
+    if (addingPerson && !commitName()) return;
     const from = heightOf(ui.sheet);
     compact = !compact;
     renderSheet(present(), summarize(present()));
@@ -1075,7 +1132,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   new ResizeObserver(() => {
     const height = Math.ceil(heightOf(ui.sheet));
     document.documentElement.style.setProperty('--sheet-h', `${height}px`);
-    // Hidden while a name was typed: only now can the person be scrolled to.
+    // Hidden while the name was changed: only now can the person be scrolled to.
     if (sheetHeight === 0 && height > 0) revealSelected();
     sheetHeight = height;
   }).observe(ui.sheet);
@@ -1084,7 +1141,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     document.documentElement.style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
   });
   for (const node of [ui.topbar, ui.selectbar]) topHeight.observe(node);
-  keepFocusedFieldVisible(ui.view);
+  keepFocusedFieldVisible(ui.body); // not the names in the bars, which do not scroll with the page
 
   // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
 
@@ -1097,7 +1154,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   /** A quick action; a toast with Kumoa only when something changed. */
   function quickAction(change: (calc: Calculation) => Calculation, message: string): void {
     closeMenu();
-    if (!leaveEditor()) return;
+    if (!leaveEditor() || !leaveSelection()) return;
     const before = present();
     if (change(before) === before || !tryApply(() => change(before))) return;
     render();
@@ -1135,6 +1192,11 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       leaveCopy(ui.menu);
       return;
     }
+    // A new person's name is taken into use, or dropped when it cannot be.
+    if (addingPerson) {
+      if (!leaveSelection()) stopAdding();
+      render();
+    }
     ui.toggleReceipt.hidden = receiptFile === null;
     ui.recrop.hidden = receiptFile === null || !canRecrop(receiptFile);
     ui.toggleReceipt.textContent = receipt.isOpen ? 'Piilota kuitti' : 'Näytä kuitti';
@@ -1148,6 +1210,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   ui.back.addEventListener('click', () => {
     // Valid edits are kept; anything else in an open editor is dropped.
     leaveEditor();
+    leaveSelection();
     onBack();
   });
 

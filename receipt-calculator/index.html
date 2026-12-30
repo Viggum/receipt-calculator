@@ -208,8 +208,15 @@
         <button id="sheet-handle" type="button" class="sheet-handle" aria-expanded="false" aria-label="Suurenna yhteenveto"></button>
         <div id="total-bar" class="total-bar" aria-hidden="true"></div>
         <p id="sheet-problem" class="sheet-problem" hidden></p>
+        <p id="person-error" class="person-error" role="alert"></p>
         <div class="shares">
-          <div id="people" class="people" role="group" aria-label="Henkilöt ja osuudet"></div>
+          <div id="people" class="people" role="group" aria-label="Henkilöt ja osuudet">
+            <!-- In the list only while a new person's name is typed. -->
+            <label id="person-field" class="person-field">
+              <span class="dot"></span>
+              <input id="person-name" type="text" aria-label="Uuden henkilön nimi" placeholder="Nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="next" />
+            </label>
+          </div>
           <div id="unassigned" class="share unassigned" hidden></div>
           <button id="person-add" type="button" class="person-add" aria-label="Lisää henkilö">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Lisää henkilö</span>
