@@ -335,14 +335,18 @@ export function checkPersonName(people: readonly Person[], name: string, exceptI
   return trimmed;
 }
 
+/** The colour the next added person gets: the first one nobody has; when all are taken they repeat in turn. */
+export function nextPersonColor(calc: Calculation): number {
+  const used = new Set(calc.people.map((p) => p.color));
+  const free = Array.from({ length: PERSON_COLORS }, (_, i) => i).find((i) => !used.has(i));
+  return free ?? calc.people.length % PERSON_COLORS;
+}
+
 /** Adds a person at the end of the list (VR-09). Returns the calculation and the new person's id. */
 export function addPerson(calc: Calculation, name: string): { calc: Calculation; id: string } {
   if (calc.people.length >= MAX_PEOPLE) throw new RangeError(`at most ${MAX_PEOPLE} people`);
   const trimmed = checkPersonName(calc.people, name);
-  // The first colour nobody has; when all are taken they repeat in turn.
-  const used = new Set(calc.people.map((p) => p.color));
-  const free = Array.from({ length: PERSON_COLORS }, (_, i) => i).find((i) => !used.has(i));
-  const person: Person = { id: `p${calc.nextId}`, name: trimmed, color: free ?? calc.people.length % PERSON_COLORS };
+  const person: Person = { id: `p${calc.nextId}`, name: trimmed, color: nextPersonColor(calc) };
   return { calc: { ...calc, people: [...calc.people, person], nextId: calc.nextId + 1 }, id: person.id };
 }
 

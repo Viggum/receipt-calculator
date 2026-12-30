@@ -16,7 +16,7 @@ import {
   updateRow,
   type Calculation,
 } from './calculation.ts';
-import { canConfirm, rowIssues, summarize } from './summary.ts';
+import { canConfirm, nextToCheck, rowIssues, summarize } from './summary.ts';
 import { draft, draftRow } from './test-helpers.ts';
 
 /** Reorders rows (as a later UI might) to check that groups follow ids, not positions. */
@@ -190,6 +190,29 @@ describe('summary', () => {
     expect(calc.rows.map(canConfirm)).toEqual([true, true, false, false]);
     expect(rowIssues(markRowChecked(edited, 'r4').rows[3]!)).toEqual([]);
     expect(rowIssues(markRowChecked(calc, 'r3').rows[2]!)).toEqual(['no-name']);
+  });
+});
+
+describe('going through the rows to check (VR-08)', () => {
+  // r2 and r4 to check, r1 and r3 fine.
+  const calc = calculationFromDraft(
+    draft([[], ['low-confidence'], [], ['low-confidence']].map((flags, i) => draftRow({ name: `RIVI ${i + 1}`, totalCents: 100, flags: flags as 'low-confidence'[] }))),
+    'image',
+  );
+  const next = (rows: Calculation, after: string | null) => nextToCheck(rows.rows, after)?.id ?? null;
+
+  it('starts from the first, goes on in order and round to the start', () => {
+    expect(next(calc, null)).toBe('r2');
+    expect(next(calc, 'r2')).toBe('r4');
+    expect(next(calc, 'r3')).toBe('r4');
+    expect(next(calc, 'r4')).toBe('r2');
+  });
+
+  it('gives the same row only when it is the last one left, and none when all are checked', () => {
+    const one = markRowChecked(calc, 'r2');
+    expect(next(one, 'r2')).toBe('r4');
+    expect(next(one, 'r4')).toBe('r4');
+    expect(next(markRowChecked(one, 'r4'), 'r4')).toBeNull();
   });
 });
 

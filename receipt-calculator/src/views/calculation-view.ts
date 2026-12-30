@@ -18,6 +18,7 @@ import {
   deleteRow,
   markRowChecked,
   MAX_PEOPLE,
+  nextPersonColor,
   removePerson,
   renamePerson,
   setGroupDiscount,
@@ -31,7 +32,7 @@ import {
   type CalcRow,
 } from '../state/calculation.ts';
 import { canUndo, commit, startHistory, undo, type History } from '../state/history.ts';
-import { canConfirm, rowIssues, summarize, type CalculationSummary } from '../state/summary.ts';
+import { canConfirm, nextToCheck, rowIssues, summarize, type CalculationSummary } from '../state/summary.ts';
 import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
 import {
   calculationTitle,
@@ -43,6 +44,7 @@ import {
   personNameProblem,
   personRowCount,
   readTime,
+  rowCountText,
   rowDiscountText,
   rowName,
   rowPeopleText,
@@ -112,11 +114,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     selDone: byId<HTMLButtonElement>('sel-done'),
     statusTotal: byId<HTMLButtonElement>('status-total'),
     statusIssues: byId<HTMLButtonElement>('status-issues'),
-    peopleBar: byId('people-bar'),
     people: byId('people'),
-    personInput: byId<HTMLInputElement>('person-input'),
+    unassigned: byId('unassigned'),
     personAdd: byId<HTMLButtonElement>('person-add'),
-    peopleError: byId('people-error'),
     items: byId('items'),
     addRow: byId<HTMLButtonElement>('add-row'),
     totals: byId('totals'),
@@ -124,7 +124,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     sheet: byId('sheet'),
     sheetHandle: byId<HTMLButtonElement>('sheet-handle'),
     totalBar: byId('total-bar'),
-    owes: byId('owes'),
     sheetProblem: byId('sheet-problem'),
     sheetTotal: byId('sheet-total'),
     editorStore: byId('editor-store'),
@@ -166,12 +165,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let editing: Editing | null = null;
   /** The person whose rows are being chosen (selection mode, VR-09a). */
   let selecting: string | null = null;
+  /** The selection mode for a person who has no name yet: they are added once it is typed. */
   let addingPerson = false;
+  /** The row whose reason to check is shown under it, with its button; one at a time (VR-08). */
+  let checking: string | null = null;
   let nameProblem: string | null = null;
   /** Small whenever a calculation is shown (user's request 30.12.2026); larger from the handle. */
   let compact = true;
 
   const present = (): Calculation => history!.present;
+  const inSelection = (): boolean => selecting !== null || addingPerson;
 
   // ---- State changes ----
 
@@ -215,14 +218,14 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const summary = summarize(calc);
     if (selecting !== null && !calc.people.some((p) => p.id === selecting)) selecting = null;
     if (editing?.kind === 'row' && !calc.rows.some((r) => r.id === (editing as { id: string }).id)) closeEditor();
+    if (checking !== null && !calc.rows.some((r) => r.id === checking && rowIssues(r).length > 0)) checking = null;
     const target = editing?.kind === 'amount' ? editing.target : null;
     if (target?.kind === 'group' && !calc.groupDiscounts.some((g) => g.id === target.id)) closeEditor();
 
     ui.title.textContent = calculationTitle(calc);
     ui.time.textContent = readTime(calc.createdAt);
-    renderSelectbar(calc, summary);
+    renderSelectbar(calc);
     renderStatus(summary);
-    renderPeople(calc);
     renderItems(calc);
     ui.addRow.hidden = editing?.kind === 'new-row';
     renderTotals(calc, summary);
@@ -238,7 +241,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     ui.statusTotal.className = classes('pill', status.state !== 'ok' && 'warn');
     ui.statusTotal.replaceChildren(icon(status.state === 'ok' ? 'check' : 'warn'), status.text);
     ui.statusIssues.replaceChildren(icon('warn'), issueCountText(summary.rowsWithIssues));
-    ui.statusIssues.hidden = summary.rowsWithIssues === 0 || selecting !== null;
+    ui.statusIssues.hidden = summary.rowsWithIssues === 0 || inSelection();
   }
 
   function colorDot(color: number | null): Element {
@@ -247,79 +250,112 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   // ---- People and the selection mode (VR-09, VR-09a, VR-12) ----
 
-  const chipNodes = new Map<string, HTMLButtonElement>();
-
-  function renderPeople(calc: Calculation): void {
-    const chips = calc.people.map((person) => {
-      let chip = chipNodes.get(person.id);
-      if (chip === undefined) {
-        chip = button('', 'person');
-        chip.addEventListener('click', () => toggleSelecting(person.id));
-        chipNodes.set(person.id, chip);
-      }
-      const count = personRowCount(calc, person.id);
-      chip.className = `person pc${person.color}`;
-      chip.replaceChildren(colorDot(person.color), person.name, element('span', String(count), 'count'));
-      chip.setAttribute('aria-label', `${person.name}, ${count} ${count === 1 ? 'tuote' : 'tuotetta'}`);
-      chip.setAttribute('aria-pressed', String(selecting === person.id));
-      return chip;
-    });
-    for (const id of chipNodes.keys()) if (!calc.people.some((p) => p.id === id)) chipNodes.delete(id);
-    ui.personInput.hidden = !addingPerson;
-    ui.personAdd.hidden = addingPerson || calc.people.length >= MAX_PEOPLE;
-    syncChildren(ui.people, [...chips, ui.personInput, ui.personAdd]);
-  }
-
-  function renderSelectbar(calc: Calculation, summary: CalculationSummary): void {
+  function renderSelectbar(calc: Calculation): void {
     const person = calc.people.find((p) => p.id === selecting);
-    ui.view.classList.toggle('selecting', person !== undefined);
-    ui.topbar.hidden = person !== undefined;
-    ui.selectbar.hidden = person === undefined;
-    if (person === undefined) return;
-    ui.view.dataset.sel = String(person.color);
-    ui.selRemove.hidden = calc.people.length < 2;
+    const shown = person !== undefined || addingPerson;
+    ui.view.classList.toggle('selecting', shown);
+    ui.topbar.hidden = shown;
+    ui.selectbar.hidden = !shown;
+    if (!shown) return;
+    ui.view.dataset.sel = String(person?.color ?? nextPersonColor(calc));
+    const unnamed = person === undefined && ui.selName.value.trim() === '';
+    ui.selRemove.hidden = person === undefined ? unnamed : calc.people.length < 2;
+    ui.selName.enterKeyHint = person === undefined ? 'next' : 'done';
+    ui.selDone.textContent = unnamed ? 'Peruuta' : 'Valmis';
     ui.selName.classList.toggle('invalid', nameProblem !== null);
     ui.selMeta.classList.toggle('invalid', nameProblem !== null);
-    ui.selMeta.textContent = nameProblem ?? selectionText(calc, summary, person.id);
+    ui.selMeta.textContent = nameProblem ?? (person === undefined ? 'Kirjoita nimi, napauta sitten tuotteet' : selectionText(calc, person.id));
   }
 
+  /** Into a person's selection mode, or out of it (null); a person still without a name is dropped. */
   function enterSelecting(id: string | null): void {
     selecting = id;
+    addingPerson = false;
     nameProblem = null;
     const person = id === null ? undefined : present().people.find((p) => p.id === id);
-    if (person !== undefined) ui.selName.value = person.name;
+    if (person === undefined) return;
+    ui.selName.value = person.name;
+    endCheck();
+  }
+
+  /** The rows are chosen beside the small summary; a large one would cover them. */
+  function renderSelection(): void {
+    const from = heightOf(ui.sheet);
+    const resizes = !compact && inSelection();
+    if (resizes) compact = true;
+    render();
+    if (resizes) slideHeight(ui.sheet, from);
+    revealSelected();
   }
 
   function toggleSelecting(id: string): void {
-    if (!leaveEditor()) return;
-    endAdding();
-    enterSelecting(selecting === id ? null : id);
-    render();
+    const again = selecting === id;
+    if (!leaveEditor() || !leaveSelection()) return;
+    enterSelecting(again ? null : id);
+    renderSelection();
   }
 
-  /** Renames on Enter or when the field is left; an unusable name stays shown with the reason (VR-09). */
-  function commitRename(): boolean {
+  /**
+   * Takes the name into use on Enter or when the field is left: renames the person, or adds
+   * the new one and goes on to choosing their rows (C4). An unusable name stays shown with
+   * the reason (VR-09).
+   */
+  function commitName(): boolean {
     const id = selecting;
-    if (id === null) return true;
-    nameProblem = personNameProblem(present().people, ui.selName.value, id);
-    if (nameProblem === null) {
-      tryApply(() => renamePerson(present(), id, ui.selName.value));
-      ui.selName.value = present().people.find((p) => p.id === id)?.name ?? ui.selName.value;
+    if (id === null && !addingPerson) return true;
+    const name = ui.selName.value;
+    nameProblem = personNameProblem(present().people, name, id ?? undefined);
+    if (nameProblem === null && id !== null) {
+      tryApply(() => renamePerson(present(), id, name));
+      ui.selName.value = present().people.find((p) => p.id === id)?.name ?? name;
+    } else if (nameProblem === null) {
+      let added: string | null = null;
+      tryApply(() => {
+        const result = addPerson(present(), name);
+        added = result.id;
+        return result.calc;
+      });
+      enterSelecting(added);
     }
     render();
+    revealSelected();
     return nameProblem === null;
   }
 
-  ui.selName.addEventListener('change', commitRename);
+  /**
+   * Out of the selection mode, with the typed name taken into use first: iOS leaves the focus
+   * in the field when a button is tapped. A new person's name that cannot be used stays to be
+   * corrected (false); an existing person keeps their earlier name. The caller renders.
+   */
+  function leaveSelection(): boolean {
+    if (!inSelection()) return true;
+    ui.selName.blur(); // the summary is hidden while the field has the focus
+    if (!commitName() && addingPerson && ui.selName.value.trim() !== '') return false;
+    enterSelecting(null);
+    return true;
+  }
+
+  ui.selName.addEventListener('change', commitName);
+  ui.selName.addEventListener('input', () => {
+    nameProblem = null;
+    renderSelectbar(present());
+  });
   ui.selName.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') ui.selName.blur();
+    else if (event.key === 'Escape' && addingPerson) {
+      enterSelecting(null);
+      render();
+    }
   });
   ui.selDone.addEventListener('click', () => {
-    commitRename(); // a name that cannot be used is left as it was
-    enterSelecting(null);
-    render();
+    if (leaveSelection()) render();
   });
   ui.selRemove.addEventListener('click', () => {
+    if (addingPerson) {
+      enterSelecting(null);
+      render();
+      return;
+    }
     const person = present().people.find((p) => p.id === selecting);
     if (person === undefined || !tryApply(() => removePerson(present(), person.id))) return;
     enterSelecting(null);
@@ -327,63 +363,16 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     toast.show(`Poistettu: ${person.name}`, undoLast);
   });
 
-  function endAdding(): void {
-    addingPerson = false;
-    ui.personInput.classList.remove('invalid');
-    ui.peopleError.textContent = '';
-  }
-
-  /**
-   * Enter (the keyboard's done key) adds the person and goes straight to the selection mode
-   * (C4). Leaving the field only adds them, so the tap that left it does not choose a row.
-   */
-  function commitNewPerson(select = true): void {
-    if (!addingPerson) return;
-    const name = ui.personInput.value;
-    if (name.trim() === '') {
-      endAdding();
-      render();
-      return;
-    }
-    const problem = personNameProblem(present().people, name);
-    if (problem !== null) {
-      ui.personInput.classList.add('invalid');
-      ui.peopleError.textContent = problem;
-      return;
-    }
-    let id: string | null = null;
-    const ok = tryApply(() => {
-      const added = addPerson(present(), name);
-      id = added.id;
-      return added.calc;
-    });
-    endAdding();
-    if (ok && select) enterSelecting(id);
-    render();
-  }
-
+  // The name is typed in the bar at the top, where the keyboard never covers it (user's request 30.12.2026).
   ui.personAdd.addEventListener('click', () => {
-    if (!leaveEditor()) return;
-    enterSelecting(null);
+    if (!leaveEditor() || !leaveSelection()) return;
+    toast.hide();
+    endCheck();
     addingPerson = true;
-    ui.personInput.value = '';
-    render();
-    ui.personInput.focus();
+    ui.selName.value = '';
+    renderSelection();
+    ui.selName.focus();
   });
-  ui.personInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      commitNewPerson();
-    } else if (event.key === 'Escape') {
-      endAdding();
-      render();
-    }
-  });
-  ui.personInput.addEventListener('input', () => {
-    ui.personInput.classList.remove('invalid');
-    ui.peopleError.textContent = '';
-  });
-  ui.personInput.addEventListener('blur', () => commitNewPerson(false));
 
   // ---- Rows ----
 
@@ -431,6 +420,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let scrollBefore = 0;
 
   function noteResize(li: HTMLLIElement, from: number): void {
+    if (resized.has(li)) return;
     if (resized.size === 0) scrollBefore = window.scrollY;
     resized.set(li, from);
   }
@@ -438,7 +428,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   /** Puts the editor in the open row; elsewhere it waits, hidden, in its store (closeEditor). */
   function placeEditor(li: HTMLLIElement, editor: HTMLFormElement, open: boolean): void {
     if (!open || editor.parentElement === li) return;
-    if (!resized.has(li)) noteResize(li, li.isConnected ? heightOf(li) : 0);
+    noteResize(li, li.isConnected ? heightOf(li) : 0);
     li.append(editor);
   }
 
@@ -486,26 +476,25 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   function drawRow(calc: Calculation, row: CalcRow): HTMLLIElement {
     const li = keyedNode(itemNodes, row.id, () => tapRow(row.id));
-    const open = selecting === null && editing?.kind === 'row' && editing.id === row.id;
+    const open = !inSelection() && editing?.kind === 'row' && editing.id === row.id;
     const picked = selecting !== null && row.people.includes(selecting);
     const issue = rowIssues(row).length > 0;
     // On a receipt typed by hand every row is added; the mark only helps on a read one.
-    li.className = classes('item', open && 'open', picked && 'picked', issue && 'issue', row.added && calc.source !== 'manual' && 'added');
+    li.className = classes('item', open && 'open', picked && 'picked', checking === row.id && 'checking', row.added && calc.source !== 'manual' && 'added');
     const head = li.firstElementChild as HTMLButtonElement;
     const text = element('span', '', 'item-text');
     text.append(element('span', rowName(row), 'item-name'), element('span', rowPeopleText(calc, row), row.people.length === 0 ? 'item-who unassigned' : 'item-who'));
     const price = element('span', '', 'item-price');
-    const confirmable = !open && canConfirm(row);
-    if (issue && !confirmable) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
+    if (issue && !open) price.append(element('span', '', 'flag-dot'), element('span', 'tarkistettava', 'visually-hidden'));
     price.append(euros(row.totalCents));
     const cost = element('span', '', 'item-cost');
     cost.append(price);
     const discount = rowDiscountText(row);
     if (discount !== '') cost.append(element('span', discount, 'item-discount'));
-    const trailing = selecting !== null ? element('span', '', 'check') : chevron(head);
-    if (selecting !== null) trailing.append(icon('check'));
+    const trailing = inSelection() ? element('span', '', 'check') : chevron(head);
+    if (inSelection()) trailing.append(icon('check'));
     syncChildren(head, [splitBar(calc, row), text, cost, trailing]);
-    if (selecting !== null) {
+    if (inSelection()) {
       head.setAttribute('aria-pressed', String(picked));
       head.removeAttribute('aria-expanded');
     } else {
@@ -513,43 +502,72 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       head.removeAttribute('aria-pressed');
     }
     placeEditor(li, ui.rowForm, open);
-    drawRowCheck(li, row, confirmable);
+    drawRowCheck(li, row, !open && checking === row.id);
     if (open) renderToggles(calc, row.people);
     return li;
   }
 
-  /** Under a row to check: why, and a button to say it is right as it is (VR-08). */
+  /**
+   * Under the row being checked: why, and a button to say it is right as it is (VR-08). A row
+   * without a name has to be opened instead. The other rows to check have only their mark.
+   */
   function drawRowCheck(li: HTMLLIElement, row: CalcRow, shown: boolean): void {
-    let strip = li.querySelector('.row-check');
+    let strip = li.querySelector<HTMLElement>('.row-check');
     if (!shown) {
       strip?.remove();
       return;
     }
-    // Kept between renders: a tap that also ends typing a name renders before its click.
-    if (strip === null) {
+    const action = canConfirm(row) ? 'Oikein' : 'Avaa';
+    // Kept between renders, so that a tap is never lost to a render in the middle of it.
+    if (strip === null || strip.dataset.action !== action) {
+      strip?.remove();
       strip = element('div', '', 'row-check');
+      strip.dataset.action = action;
       const ok = button('');
-      ok.append(icon('check'), 'Oikein');
+      if (action === 'Oikein') ok.append(icon('check'));
+      ok.append(action);
       strip.append(element('span'), ok);
       li.firstElementChild!.after(strip);
     }
     strip.firstElementChild!.textContent = issueText(row);
     const ok = strip.lastElementChild as HTMLButtonElement;
-    ok.setAttribute('aria-label', `Oikein: ${rowName(row)}, ${euros(row.totalCents)}`);
-    ok.onclick = () => confirmRow(row.id);
+    ok.setAttribute('aria-label', `${action}: ${rowName(row)}, ${euros(row.totalCents)}`);
+    ok.onclick = () => (action === 'Oikein' ? confirmRow(row.id) : openRow(row.id));
   }
 
+  /** The caller renders; the row then slides to its height without the reason. */
+  function endCheck(): void {
+    const li = checking === null ? undefined : itemNodes.get(checking);
+    if (li !== undefined) noteResize(li, heightOf(li));
+    checking = null;
+  }
+
+  /** Shows the reason under this row and hides the previous one; the focus goes along (VoiceOver). */
+  function showCheck(row: CalcRow | null): void {
+    endCheck();
+    const li = row === null ? undefined : itemNodes.get(row.id);
+    if (row !== null && li !== undefined) {
+      noteResize(li, heightOf(li));
+      checking = row.id;
+    }
+    render();
+    slideIntoView(li);
+    li?.querySelector<HTMLElement>('.row-check button')?.focus({ preventScroll: true });
+  }
+
+  /** Oikein: the row is right as it is, and the next one to check follows. */
   function confirmRow(id: string): void {
     if (!leaveEditor()) return;
     const row = present().rows.find((r) => r.id === id);
-    const li = itemNodes.get(id);
-    if (row === undefined || li === undefined) return;
-    const from = heightOf(li);
-    if (!tryApply(() => markRowChecked(present(), id))) return;
-    noteResize(li, from);
-    render();
-    (li.firstElementChild as HTMLElement).focus({ preventScroll: true }); // the button that had the focus is gone
-    toast.show(`Tarkistettu: ${rowName(row)}`, undoLast);
+    if (row === undefined || !tryApply(() => markRowChecked(present(), id))) return;
+    const next = nextToCheck(present().rows, id);
+    showCheck(next);
+    // The button that had the focus is gone.
+    if (next === null) (itemNodes.get(id)?.firstElementChild as HTMLElement | undefined)?.focus({ preventScroll: true });
+    toast.show(`Tarkistettu: ${rowName(row)}`, () => {
+      undoLast();
+      if (!inSelection()) showCheck(present().rows.find((r) => r.id === id) ?? null);
+    });
   }
 
   function drawNewRow(calc: Calculation, people: string[]): HTMLLIElement {
@@ -583,14 +601,19 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function tapRow(id: string): void {
-    if (selecting !== null) {
-      const person = selecting;
+    if (inSelection()) {
+      ui.selName.blur(); // iOS leaves the keyboard open when a row is tapped
+      if (addingPerson && !commitName()) {
+        ui.selName.focus();
+        return;
+      }
+      const person = selecting!;
       tryApply(() => togglePersonOnRow(present(), id, person));
       render();
       return;
     }
     if (editing?.kind === 'row' && editing.id === id) {
-      collapse(submitRow);
+      collapse(finishRow);
       return;
     }
     openRow(id);
@@ -601,7 +624,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     const row = present().rows.find((r) => r.id === id); // as saved just now
     if (row === undefined) return;
     toast.hide(); // Kumoa never meets an open editor's unsaved fields
-    endAdding();
+    if (checking !== id) endCheck();
     editing = { kind: 'row', id };
     fillRowForm(rowFormValues(row), row);
     render();
@@ -609,10 +632,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function openNewRow(): void {
-    if (!leaveEditor()) return;
+    if (!leaveEditor() || !leaveSelection()) return;
     toast.hide();
-    endAdding();
-    enterSelecting(null);
+    endCheck();
     editing = { kind: 'new-row', people: [] };
     fillRowForm(emptyRowForm(), null);
     render();
@@ -755,9 +777,21 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     return true;
   }
 
+  /** Valmis on the row being checked goes on to the next one, as Oikein does. */
+  function finishRow(): boolean {
+    const id = editing?.kind === 'row' ? editing.id : null;
+    const inCheck = id !== null && id === checking;
+    if (!submitRow()) return false;
+    if (inCheck && checking === null) {
+      const next = nextToCheck(present().rows, id);
+      if (next !== null) showCheck(next);
+    }
+    return true;
+  }
+
   ui.rowForm.addEventListener('submit', (event) => {
     event.preventDefault(); // never submitted anywhere
-    submitRow();
+    finishRow();
   });
   ui.rowMore.addEventListener('click', () => {
     const from = detailsOpen ? heightOf(ui.rowDetails) : 0;
@@ -852,10 +886,9 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function openAmount(target: AmountTarget): void {
-    if (!leaveEditor()) return;
+    if (!leaveEditor() || !leaveSelection()) return;
     toast.hide();
-    endAdding();
-    enterSelecting(null);
+    endCheck();
     const calc = present();
     const group = target.kind === 'group' ? calc.groupDiscounts.find((g) => g.id === target.id) : undefined;
     const texts =
@@ -961,12 +994,21 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   ui.statusTotal.addEventListener('click', () => openAmount({ kind: 'printed' }));
   ui.statusIssues.addEventListener('click', () => {
+    const from = checking; // saving the open row may end its check
     if (!leaveEditor()) return;
-    const first = present().rows.find((row) => rowIssues(row).length > 0);
-    if (first !== undefined) openRow(first.id);
+    // Again: the next one, or closed when there is no other.
+    const next = nextToCheck(present().rows, from);
+    showCheck(next?.id === checking ? null : next);
   });
 
-  // ---- The fixed summary (VR-13, VR-14) ----
+  // ---- The fixed summary: the people with their shares (VR-09, VR-13, VR-14) ----
+
+  const shareNodes = new Map<string, HTMLButtonElement>();
+
+  /** A person's or Jakamatta's name and share; the CSS lays them out for the small and the large summary. */
+  function shareParts(mark: Element, name: string, count: string, amount: string): Element[] {
+    return [mark, element('span', name, 'share-name'), element('span', count, 'share-count'), element('span', amount, 'share-amount')];
+  }
 
   function renderSheet(calc: Calculation, summary: CalculationSummary): void {
     const sheet = summarySheet(calc, summary);
@@ -980,23 +1022,45 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
         return span;
       }),
     );
-    const owes = sheet.people.map((p) => {
-      const li = element('li', '', classes('owe', `pc${p.color}`, p.negative && 'negative'));
-      li.append(colorDot(p.color), element('span', p.name, 'owe-name'), element('span', p.amount, 'owe-amount'));
-      return li;
+    const shares = calc.people.map((person) => {
+      let node = shareNodes.get(person.id);
+      if (node === undefined) {
+        node = button('');
+        node.addEventListener('click', () => toggleSelecting(person.id));
+        shareNodes.set(person.id, node);
+      }
+      const share = sheet.people.find((p) => p.personId === person.id);
+      const count = rowCountText(personRowCount(calc, person.id));
+      const amount = share?.amount ?? '–'; // the reason is shown with the problem
+      const selected = selecting === person.id;
+      node.className = classes('share', `pc${person.color}`, share?.negative === true && 'negative');
+      const mark = colorDot(person.color);
+      if (selected) mark.append(icon('check'));
+      node.replaceChildren(...shareParts(mark, person.name, count, amount));
+      node.setAttribute('aria-label', `${person.name}, ${amount}, ${count}`);
+      node.setAttribute('aria-pressed', String(selected));
+      return node;
     });
-    if (sheet.unassigned !== null) {
-      const li = element('li', '', 'owe unassigned-row');
-      const name = element('span', 'Jakamatta', 'owe-name');
-      name.append(element('span', sheet.unassigned.count, 'owe-count'));
-      li.append(colorDot(null), name, element('span', sheet.unassigned.amount, 'owe-amount'));
-      owes.push(li);
-    }
-    ui.owes.replaceChildren(...owes);
-    ui.owes.hidden = sheet.problem !== null;
+    for (const id of shareNodes.keys()) if (!calc.people.some((p) => p.id === id)) shareNodes.delete(id);
+    syncChildren(ui.people, shares);
+    ui.unassigned.hidden = sheet.unassigned === null;
+    if (sheet.unassigned !== null) ui.unassigned.replaceChildren(...shareParts(colorDot(null), 'Jakamatta', sheet.unassigned.count, sheet.unassigned.amount));
+    ui.personAdd.hidden = calc.people.length >= MAX_PEOPLE;
     ui.sheetProblem.hidden = sheet.problem === null;
     ui.sheetProblem.textContent = sheet.problem ?? '';
     ui.sheetTotal.textContent = sheet.total;
+  }
+
+  /** With many people the chosen one is scrolled into the part of the summary that is seen. */
+  function revealSelected(): void {
+    const node = selecting === null ? undefined : shareNodes.get(selecting);
+    if (node === undefined) return;
+    const box = ui.people.getBoundingClientRect();
+    const own = node.getBoundingClientRect();
+    if (own.left < box.left) ui.people.scrollLeft -= box.left - own.left;
+    else if (own.right > box.right) ui.people.scrollLeft += own.right - box.right;
+    if (own.top < box.top) ui.people.scrollTop -= box.top - own.top;
+    else if (own.bottom > box.bottom) ui.people.scrollTop += own.bottom - box.bottom;
   }
 
   ui.sheetHandle.addEventListener('click', () => {
@@ -1004,18 +1068,22 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     compact = !compact;
     renderSheet(present(), summarize(present()));
     slideHeight(ui.sheet, from);
+    revealSelected();
   });
   // The list scrolls clear of the fixed summary, and the toast sits above it.
+  let sheetHeight = 0;
   new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--sheet-h', `${Math.ceil(ui.sheet.getBoundingClientRect().height)}px`);
+    const height = Math.ceil(heightOf(ui.sheet));
+    document.documentElement.style.setProperty('--sheet-h', `${height}px`);
+    // Hidden while a name was typed: only now can the person be scrolled to.
+    if (sheetHeight === 0 && height > 0) revealSelected();
+    sheetHeight = height;
   }).observe(ui.sheet);
-  // The people stay under the bar at the top, and an opened row comes into view under both.
-  const topHeights = new ResizeObserver(() => {
-    const style = document.documentElement.style;
-    style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
-    style.setProperty('--people-h', `${heightOf(ui.peopleBar)}px`);
+  // An opened row comes into view under the bar at the top.
+  const topHeight = new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--top-h', `${Math.max(heightOf(ui.topbar), heightOf(ui.selectbar))}px`);
   });
-  for (const node of [ui.topbar, ui.selectbar, ui.peopleBar]) topHeights.observe(node);
+  for (const node of [ui.topbar, ui.selectbar]) topHeight.observe(node);
   keepFocusedFieldVisible(ui.view);
 
   // ---- Top bar and the ⋯ menu (VR-10, VR-11, VR-17) ----
@@ -1089,7 +1157,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     endAllSlides();
     closeMenu();
     enterSelecting(null);
-    endAdding();
+    checking = null;
     receipt.hide();
     compact = true;
   }

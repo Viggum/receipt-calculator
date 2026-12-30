@@ -26,26 +26,39 @@
         <h1 class="start-title">Kuittilaskuri</h1>
         <p class="start-lead">Jaa kuitin ostokset kavereiden kanssa.</p>
         <div id="crash" class="alert" hidden></div>
-        <label role="button" class="start-primary" for="file">
+        <label role="button" class="start-row start-primary" for="file">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" /><path d="M15.5 12.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z" /></svg>
-          <span>Kuvaa tai valitse kuitti</span>
+          <span class="start-text">Kuvaa tai valitse kuitti<span class="start-meta">Kuva, kuvakaappaus tai PDF</span></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </label>
-        <button id="paste" type="button" class="start-paste" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><path d="M9 4h6v3H9z" /></svg>
-          <span>Liitä leikepöydältä</span>
-        </button>
+        <div class="start-list">
+          <button id="paste" type="button" class="start-row" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><path d="M9 4h6v3H9z" /></svg>
+            <span class="start-text">Liitä leikepöydältä</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <button id="resume-button" type="button" class="start-row" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" /><path d="M9.5 8.5h5M9.5 12h5" /></svg>
+            <span class="start-text">Jatka edellistä<span id="resume-text" class="start-meta"></span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <button id="manual" type="button" class="start-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l.8-3.6L15.6 5.6a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4L8.6 18.2z" /><path d="M14 7.2l2.8 2.8" /></svg>
+            <span class="start-text">Syötä tuotteet käsin</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+        </div>
         <p class="start-hint">
           Sähköinen kuitti (PDF) tai kuvakaappaus luetaan tarkimmin. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
           tallenneta.
         </p>
-        <button id="resume-button" type="button" class="start-resume" hidden>
-          <span class="resume-title">Jatka edellistä</span>
-          <span id="resume-text" class="resume-meta"></span>
-        </button>
-        <button id="manual" type="button" class="text-button">Syötä tuotteet käsin</button>
 
         <details id="settings" class="settings">
-          <summary>Asetukset ja tiedot</summary>
+          <summary class="start-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><path d="M18.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM10.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" /></svg>
+            <span class="start-text">Asetukset ja tiedot</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </summary>
 
           <h2>Tunnistusmallit</h2>
           <div class="card stack">
@@ -153,10 +166,10 @@
       <!-- Selection mode (VR-09a): the person's colour, the name to edit, their rows. -->
       <header id="selectbar" class="selectbar" hidden>
         <span class="sel-dot"></span>
-        <div class="sel-text">
-          <input id="sel-name" class="sel-name" type="text" aria-label="Nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
+        <label class="sel-text">
+          <input id="sel-name" class="sel-name" type="text" aria-label="Nimi" placeholder="Nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
           <span id="sel-meta" class="sel-meta" aria-live="polite"></span>
-        </div>
+        </label>
         <button id="sel-remove" type="button" class="sel-remove" aria-label="Poista henkilö">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
         </button>
@@ -167,16 +180,6 @@
         <div class="status">
           <button id="status-total" type="button" class="pill"></button>
           <button id="status-issues" type="button" class="pill warn" hidden></button>
-        </div>
-
-        <div id="people-bar" class="people-bar">
-          <div id="people" class="people" role="group" aria-label="Henkilöt">
-            <input id="person-input" class="person-input" type="text" placeholder="Nimi" aria-label="Uuden henkilön nimi" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" hidden />
-            <button id="person-add" type="button" class="person-add">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Lisää henkilö
-            </button>
-          </div>
-          <p id="people-error" class="people-error" role="alert"></p>
         </div>
 
         <ul id="items" class="items" aria-label="Tuotteet"></ul>
@@ -200,12 +203,18 @@
         <p id="calc-saved" class="calc-note"></p>
       </div>
 
-      <!-- Always visible with the rows (VR-13, VR-14); not a live region, so VoiceOver does not read every change. -->
+      <!-- The people with their shares, always in view (VR-09, VR-13, VR-14); not a live region, so VoiceOver does not read every change. -->
       <footer id="sheet" class="sheet">
         <button id="sheet-handle" type="button" class="sheet-handle" aria-expanded="false" aria-label="Suurenna yhteenveto"></button>
         <div id="total-bar" class="total-bar" aria-hidden="true"></div>
-        <ul id="owes" class="owes" aria-label="Osuudet"></ul>
         <p id="sheet-problem" class="sheet-problem" hidden></p>
+        <div class="shares">
+          <div id="people" class="people" role="group" aria-label="Henkilöt ja osuudet"></div>
+          <div id="unassigned" class="share unassigned" hidden></div>
+          <button id="person-add" type="button" class="person-add" aria-label="Lisää henkilö">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Lisää henkilö</span>
+          </button>
+        </div>
         <div class="sheet-meta"><span>Kuitti yhteensä</span><strong id="sheet-total"></strong></div>
       </footer>
     </section>

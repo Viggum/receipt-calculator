@@ -117,9 +117,9 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
 3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Hinta €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
 4. Lisää henkilöt valintatilassa:
-   - Paina **Lisää henkilö**, kirjoita `Mika` ja paina näppäimistön **Valmis**. Yläreunaan tulee valintapalkki. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
+   - Paina alapalkin **+**, kirjoita yläreunaan `Mika` ja paina näppäimistön **Seuraava**. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
    - Tee sama nimellä `Jenna`.
-   - Napauta henkilöriviltä **Minä**, napauta Minän tuotteet ja paina **Valmis**.
+   - Napauta alapalkista **Minä**, napauta Minän tuotteet ja paina **Valmis**.
 5. Paina tilarivin **Kuitin summa puuttuu**, syötä `18,22` ja paina **Valmis**. Tilarivillä pitää lukea "Täsmää kuitin summaan 18,22 €".
 
 | Tuote (nimi vapaa) | Hinta € | Minä | Mika | Jenna |
@@ -136,7 +136,7 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 
 TOMAATTI jää tahallaan jakamatta.
 
-**Oikea tulos** alalaidan yhteenvedossa:
+**Oikea tulos** alapalkissa (suurenna kahvasta):
 
 | Rivi | Summa |
 | --- | --- |
@@ -146,7 +146,7 @@ TOMAATTI jää tahallaan jakamatta.
 | Jakamatta (1 tuote) | 1,99 € |
 | Kuitti yhteensä | 18,22 € |
 
-Henkilörivillä pitää lukea Minä 5, Mika 4 ja Jenna 4. Samat luvut tarkistetaan laskentaytimen testeissä (`receipt-calculator/src/views/calculation-texts.test.ts`, vaatimusten A5 usean hengen esimerkit).
+Nimien alla pitää lukea Minä 5 tuotetta, Mika 4 tuotetta ja Jenna 4 tuotetta. Samat luvut tarkistetaan laskentaytimen testeissä (`receipt-calculator/src/views/calculation-texts.test.ts`, vaatimusten A5 usean hengen esimerkit).
 
 Lisäksi samalla kertaa (U3):
 
@@ -165,7 +165,7 @@ Tarkistaa, että vinossa kuvattu kuitti rajataan ja tunnistetaan ja että täysi
 3. Rajausnäkymä avautuu tummana, ja kulmat ovat kuvan reunoilla. Vedä jokainen kulma kuitin kulmaan. Kulma liikkuu sormen mukana mutta ei hyppää sormen alle. Kokeile vetää kulma vastakkaisen kulman yli: se pysähtyy.
 4. Paina **Tunnista**. Laskelmasivulla pitää olla kuitin rivit, ja tunnistuksen pitää onnistua ilman, että sovellus sulkeutuu.
 5. ⋯ → **Rajaa kuva uudelleen**: kulmat ovat siellä, mihin ne jätit. Paina **Peruuta**: laskelma on ennallaan.
-6. Lisää henkilö `Mika` ja valitse hänelle yksi tuote. Sitten ⋯ → **Rajaa kuva uudelleen**, siirrä yhtä kulmaa hieman ja paina **Tunnista**. Ilmoitus "Kuitti luettu uudelleen." näkyy, Mika on yhä henkilörivillä, ja tuotteet ovat jakamatta. Paina ilmoituksen **Kumoa**: edellinen laskelma palaa, ja Mikan tuote on valittuna.
+6. Lisää henkilö `Mika` ja valitse hänelle yksi tuote. Sitten ⋯ → **Rajaa kuva uudelleen**, siirrä yhtä kulmaa hieman ja paina **Tunnista**. Ilmoitus "Kuitti luettu uudelleen." näkyy, Mika on yhä alapalkissa, ja tuotteet ovat jakamatta. Paina ilmoituksen **Kumoa**: edellinen laskelma palaa, ja Mikan tuote on valittuna.
 7. Kääntö: ⋯ → **Rajaa kuva uudelleen** → **Käännä** kerran: kuva ja kulmat kääntyvät 90°. Paina **Käännä** vielä kolme kertaa, jolloin kuva on taas pystyssä samoilla kulmilla, ja paina **Peruuta**.
 8. Keskeytä: valitse sama kuva kuvakirjastosta, paina **Tunnista** ja heti **Keskeytä**. Rajausnäkymän pitää palata samoilla kulmilla. Paina **Peruuta**.
 9. Valitse jokin PDF-kuitti Tiedostoista: rajausnäkymää ei tule, ja ⋯-valikossa ei ole **Rajaa kuva uudelleen**.
@@ -189,11 +189,18 @@ Tarkistaa versioiden 0.12.0 ja 0.12.1 muutokset: alennus rivillä, pehmeä avaut
 Version 0.13.0 muutokset (noin 5 minuuttia):
 
 1. Kopioi kuitin kuvakaappaus Kuvat-sovelluksessa ja paina **Liitä leikepöydältä**. iOS näyttää Liitä-kuplan; hyväksy se. Rajaus avautuu. Kokeile myös kuplan hylkäämistä ja leikepöytää, jossa on tekstiä: sovellus kertoo, ettei kuvaa liitetty.
-2. Vieritä pitkän kuitin keskelle ja napauta henkilöä, sitten tuotteita ja toista henkilöä. Henkilörivi pysyy yläreunassa, eikä sivu hyppää.
-3. Paina tarkistettavan tuotteen **Oikein**: merkki poistuu ja laskuri pienenee avaamatta riviä. **Kumoa** palauttaa merkin.
-4. Avaa tuote: näkyvissä ovat nimi, hinta ja Kenelle. Avaa ja sulje **Lisätiedot**.
-5. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
-6. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
+2. Avaa tuote: näkyvissä ovat nimi, hinta ja Kenelle. Avaa ja sulje **Lisätiedot**.
+3. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
+4. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
+
+Version 0.14.0 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
+
+1. Alkunäkymä: jokaisen rivin kuvake, teksti ja nuoli ovat samoilla linjoilla.
+2. Kuitissa tarkistettavilla tuotteilla on vain oranssi piste. Paina **N tuotetta tarkistettava**: syy ja **Oikein** tulevat ensimmäisen alle. Paina **Oikein**: sivu siirtyy seuraavaan, eikä ilmoitus peitä sen painiketta. **Kumoa** palaa edelliseen.
+3. Avaa tarkistettavana oleva tuote, korjaa hintaa ja paina **Valmis**: seuraava tarkistettava tulee näkyviin.
+4. Vieritä kuitin keskelle ja paina alapalkin **+**. Näppäimistö aukeaa, ja nimi kirjoitetaan yläreunaan. Kirjoita nimi ja paina **Seuraava**: alapalkki palaa, uusi henkilö on siinä valittuna, ja tuotteiden napautus muuttaa hänen summaansa. Sivu ei hyppää.
+5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään, tuote valitaan ja näppäimistö sulkeutuu. Paina vielä **+** ja **Peruuta**: ketään ei lisätä.
+6. Lisää henkilöitä, kunnes kaikki eivät mahdu: vain henkilöt vierivät, Jakamatta ja **+** pysyvät. Suurenna kahvasta: kaikki summat näkyvät.
 
 Kirjaa tulos: mikä ei toiminut odotetusti, ja nykikö jokin liike.
 

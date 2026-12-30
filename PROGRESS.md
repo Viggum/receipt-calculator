@@ -10,7 +10,7 @@ Päivitetty: 30.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** 🔄. Käyttäjän kolme muutosta (27.12.2026) on julkaistu versiossa 0.12.0; iPhone-palaute 28.12.2026: toimii muuten, mutta sivu liikkui vasta valikon auettua. Korjaus (0.12.1) toimii iPhonella (käyttäjä 30.12.2026). Käyttäjän uudet kahdeksan huomiota on toteutettu versioon 0.13.0, testattu tietokoneella. **Seuraava askel:** 0.13.0:n julkaisu käyttäjän luvalla ja sen testi iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)"), sitten lopputesti. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
+| **Seuraava vaihe** | **Versio 2 (päätös 0013), U5 Viimeistely ja lopputesti** 🔄. Käyttäjän kolme muutosta (27.12.2026) on julkaistu versiossa 0.12.0; iPhone-palaute 28.12.2026: toimii muuten, mutta sivu liikkui vasta valikon auettua. Korjaus (0.12.1) toimii iPhonella (käyttäjä 30.12.2026). Käyttäjän kahdeksan huomiota julkaistiin versiossa 0.13.0. Sen palaute 30.12.2026 (tarkistus toi visuaalista hälyä, alkunäkymä epäyhtenäinen, henkilöt alapalkkiin käyttäjän luonnoksen mukaan) on toteutettu versioon 0.14.0, testattu tietokoneella. **Seuraava askel:** 0.14.0:n julkaisu käyttäjän luvalla ja sen testi iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)"), sitten lopputesti. Työ jatkuu myös pilvessä: CLAUDE.md, "Pilvi-istunto". Useampi henkilö, yhden sivun laskelma ja rajaus ennen tunnistusta (vaiheet U0–U5, `docs/APP_IMPLEMENTATION_PLAN.md` C10). S6:n lopputesti ja R4 siirretty U5:een. |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
@@ -568,7 +568,11 @@ Käyttäjän havainnot 27.12.2026 (C4, "Toteutuksen tarkennukset U5:ssä"), vers
 - [x] Käyttäjän palaute 30.12.2026, versio 0.13.0 (C4, tarkennukset 30.12.2026): Poista kuitti, Liitä leikepöydältä, kevyempi rivin lomake (Lisätiedot, ei tyyppiä, "Hinta €"), henkilörivi pysyy näkyvissä, Oikein-kuittaus avaamatta, tiheämpi katkoviivarengas, pienemmät tilamerkit, yhteenveto aina aluksi pienenä. — **T**
 - [x] Testit 742 läpi. Selaintesti 32/32 (leikepöytä jäljitelty); aiemmat selaintestit päivitetty poistuneiden kenttien osalta. Chromessa uuden tuotteen nimikentän kohdistus siirtää sivua heti noin 20 px; iPhonella tarkistamatta. — **T**
 - [x] Katselmointi (code-reviewer): ei hyväksytty ensin. Korjattu: palautuksen tyyppi jäi tuotteeksi, kun vain miinus korjattiin (väärä alennuksen jako); sivu hyppäsi valintatilaan siirryttäessä; tilamerkki saattoi täyttää lomakkeen vanhoilla arvoilla (vanha virhe); henkilön nimen virhe jäi piiloon; Oikein-napautus saattoi hukkua; kohdistus Oikein-napautuksen jälkeen. Lisäksi oma löydös: sivu hypähti sen lopussa, kun rivi vaihtui toiseen. Ei toista katselmointia korjausten jälkeen. Hyväksytty rajoitus: ennen päivitystä muokatun ristiriitaisen rivin merkki katoaa (enintään 24 h). — **T**
-- [ ] 0.13.0 iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)", version 0.13.0 muutokset) — **i**
+- [x] 0.13.0 julkaistu 30.12.2026. Käyttäjän palaute samana päivänä: tarkistus toi liikaa visuaalista hälyä. Testin kohtia ei raportoitu erikseen.
+- [x] Versio 0.14.0 (C4, "versio 0.14.0"): syy ja Oikein yhdellä tuotteella kerrallaan, alkunäkymän yhtenäiset rivit, henkilöt osuuksineen alapalkissa, uuden henkilön nimi yläpalkkiin. — **T**
+- [x] Testit 744 läpi (+2: seuraavan tarkistettavan valinta, mutaatio kaataa testin). Selaintesti koonnista headless Chromella 61/61; aiemmat selaintestit 41/41, 11/11, 34/34 ja 17/17. Testi löysi näkymättömän Oikein-painikkeen (tyylisäännön jäänne), korjattu. — **T**
+- [x] Katselmointi (code-reviewer): ei hyväksytty ensin. Korjattu: kirjoitettu nimi katosi, kun seuraavaksi napautettiin summaa tai tyhjää listaa; Kumoa avasi tarkistuksen valintatilassa; tilamerkki palasi alkuun avatusta tuotteesta; varattua uutta nimeä ei voinut hylätä suoraan; hiiren napsautus hukkui nimen jälkeen (tietokone); valittu jäi piiloon suuressa listassa; saavutettavuus (Jakamatta-määrä, kohdistus, nimikentän kosketusalue). Selaintesti on kaikille paitsi tyhjän listan tapaukselle, Jakamatta-määrälle ja kosketusalueelle. Ilman korjauksia sama ajo pysähtyy nimen katoamiseen; muut toisti katselmoija ennen korjausta. Ei toista katselmointia. — **T**
+- [ ] 0.13.0:n ja 0.14.0:n muutokset iPhonella (`docs/DEVELOPMENT.md`, "Viimeistelyn testi (U5)") — **i**
 - [ ] U3:n iPhone-testin pienet epäkohdat, jos niitä on vielä näiden lisäksi (ks. Avoimet kysymykset)
 - [ ] R4: uudelleenasennus iPhonelle
 - [ ] **Hyväksymiskriteeri (EV-04, i):** vähintään 10 kuittia koko polku läpi ilman kaatumisia
@@ -649,6 +653,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 30.12.2026 | U5: palaute 0.13.0:sta; tarkistus kevyemmäksi, alkunäkymä yhtenäiseksi, henkilöt alapalkkiin (0.14.0), testattu tietokoneella |
 | 30.12.2026 | U5: 0.12.1 toimii iPhonella; käyttäjän kahdeksan huomiota toteutettu (0.13.0), testattu tietokoneella |
 | 28.12.2026 | U5: iPhone-palaute 0.12.0:sta; avautuva rivi työntää sivua samassa tahdissa (0.12.1), testattu tietokoneella |
 | 27.12.2026 | U5 aloitettu: alennus rivillä, pehmeä sulkeutuminen, rajauksen zoom (0.12.0), testattu tietokoneella |

@@ -95,7 +95,7 @@ export const SPLIT_PROBLEM_TEXTS: Record<SplitProblem, string> = {
   rows: 'Rivien summia ei voi jakaa. Tarkista rivit.',
 };
 
-export const unassignedCountText = (count: number): string => (count === 1 ? '1 tuote' : `${count} tuotetta`);
+export const rowCountText = (count: number): string => (count === 1 ? '1 tuote' : `${count} tuotetta`);
 
 /** The fixed summary at the bottom (VR-13, VR-14): each person's share, Jakamatta and the receipt total. */
 export interface SummarySheet {
@@ -122,20 +122,17 @@ export function summarySheet(calc: Calculation, summary: CalculationSummary): Su
   bar.push({ color: null, cents: summary.unassignedRowCount > 0 ? summary.unassignedCents : 0 });
   return {
     people,
-    unassigned: summary.unassignedRowCount === 0 ? null : { amount: euros(summary.unassignedCents), count: unassignedCountText(summary.unassignedRowCount) },
+    unassigned: summary.unassignedRowCount === 0 ? null : { amount: euros(summary.unassignedCents), count: rowCountText(summary.unassignedRowCount) },
     total,
     problem: null,
     bar: bar.filter((part) => part.cents > 0),
   };
 }
 
-/** Under the name in the selection mode (C4): "Napauta tuotteet · 3 valittu · 3,79 €". */
-export function selectionText(calc: Calculation, summary: CalculationSummary, personId: string): string {
-  const share = summary.people?.find((p) => p.personId === personId);
-  return `Napauta tuotteet · ${personRowCount(calc, personId)} valittu${share === undefined ? '' : ` · ${euros(share.cents)}`}`;
-}
+/** Under the name in the selection mode (C4); the share is in the summary at the bottom. */
+export const selectionText = (calc: Calculation, personId: string): string => `Napauta tuotteet · ${personRowCount(calc, personId)} valittu`;
 
-/** Rows chosen for the person (the person chip shows it, C4); also when the split is not possible. */
+/** Rows chosen for the person (C4); also when the split is not possible. */
 export const personRowCount = (calc: Calculation, personId: string): number => calc.rows.filter((r) => r.people.includes(personId)).length;
 
 /** Why a person's name cannot be used (VR-09), in Finnish; null when it can. */

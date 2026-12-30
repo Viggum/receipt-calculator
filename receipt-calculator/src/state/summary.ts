@@ -32,6 +32,15 @@ export const canConfirm = (row: CalcRow): boolean => {
 };
 
 /**
+ * The next row to check after the given one, going round from the end to the start; from
+ * the first row without one. The given row itself only when no other is left.
+ */
+export function nextToCheck(rows: readonly CalcRow[], afterId: string | null): CalcRow | null {
+  const from = rows.findIndex((row) => row.id === afterId) + 1;
+  return [...rows.slice(from), ...rows.slice(0, from)].find((row) => rowIssues(row).length > 0) ?? null;
+}
+
+/**
  * Why the rows cannot be split; the UI shows a Finnish text for each.
  * - purchase-discount: the whole-purchase discount is larger than the eligible rows
  * - group-discount: a group discount is larger than its rows (or its rows are not positive)

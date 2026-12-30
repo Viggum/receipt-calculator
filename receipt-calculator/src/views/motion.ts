@@ -157,6 +157,7 @@ export function slideDetails(details: HTMLDetailsElement): void {
     const from = heightOf(details);
     endSlide(details);
     open = !open;
+    details.classList.toggle('opened', open); // at once, unlike the attribute: the arrow turns with the slide
     if (open) {
       details.open = true;
       slideHeight(details, from);

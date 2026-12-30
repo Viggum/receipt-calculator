@@ -198,13 +198,10 @@ describe('the fixed summary (VR-13, VR-14)', () => {
 });
 
 describe('people (VR-09, VR-09a)', () => {
-  it('shows the rows and the share of the person being chosen for', () => {
+  it('shows how many rows are chosen for the person', () => {
     const mika = MOCKUP.people[1]!.id;
     expect(personRowCount(MOCKUP, mika)).toBe(4);
-    expect(selectionText(MOCKUP, summarize(MOCKUP), mika)).toBe('Napauta tuotteet · 4 valittu · 6,59 €');
-    // Without a possible split the count still shows.
-    const broken = setPurchaseDiscount(MOCKUP, -5000);
-    expect(selectionText(broken, summarize(broken), mika)).toBe('Napauta tuotteet · 4 valittu');
+    expect(selectionText(MOCKUP, mika)).toBe('Napauta tuotteet · 4 valittu');
   });
 
   it('tells in Finnish why a name cannot be used', () => {
