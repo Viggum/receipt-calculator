@@ -320,13 +320,14 @@ function receiptChosen(file: File): void {
   else showCrop({ file, crop: initialCrop(), replacing: null });
 }
 
-// A copied screenshot or photo (VR-01). iOS asks with its own "Paste" bubble; the read must start in the tap.
+// A copied screenshot or photo (VR-01). A PDF is taken too where the browser gives it, but iOS gives a page
+// only images (WebKit's source, read 1.1.2027), so the message tells where to choose one. iOS asks with its own "Paste" bubble; the read must start in the tap.
 ui.paste.hidden = typeof navigator.clipboard?.read !== 'function';
 ui.paste.addEventListener('click', async () => {
   try {
     const file = await receiptFromClipboard(await navigator.clipboard.read());
     if (ui.views.start.hidden) return; // the user has gone on meanwhile
-    if (file === null) toast.show('Leikepöydällä ei ole kuvaa.');
+    if (file === null) toast.show('Ei liitettävää kuvaa. Valitse PDF kohdasta Kuvaa tai valitse kuitti.');
     else receiptChosen(file);
   } catch (error) {
     // Also when the user does not accept the paste.

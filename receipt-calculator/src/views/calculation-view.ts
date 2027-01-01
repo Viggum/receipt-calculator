@@ -179,7 +179,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   let compact = true;
 
   const present = (): Calculation => history!.present;
-  const inSelection = (): boolean => selecting !== null || addingPerson;
+  const inSelection = (): boolean => selecting !== null;
 
   // ---- State changes ----
 
@@ -288,7 +288,6 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   function renderSelectbar(calc: Calculation): void {
     const person = calc.people.find((p) => p.id === selecting);
-    // The rows look the same from the first letter of a new person's name to choosing their rows.
     ui.view.classList.toggle('selecting', inSelection());
     ui.topbar.hidden = person !== undefined;
     ui.selectbar.hidden = person === undefined;
@@ -330,7 +329,8 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   /**
    * Takes the name into use on Enter or when the field is left: renames the person, or adds
-   * the new one and goes on to choosing their rows (C4); with nothing typed nobody is added.
+   * the new one. Choosing their rows starts only from their chip (user's request 1.1.2027).
+   * With nothing typed nobody is added.
    * An unusable name stays shown with the reason (VR-09).
    */
   function commitName(): boolean {
@@ -346,14 +346,10 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
       tryApply(() => renamePerson(present(), id, name));
       ui.selName.value = present().people.find((p) => p.id === id)?.name ?? name;
     } else if (nameProblem === null) {
-      let added: string | null = null;
-      tryApply(() => {
-        const result = addPerson(present(), name);
-        added = result.id;
-        return result.calc;
-      });
-      enterSelecting(added);
-      ui.personName.blur(); // closes the keyboard
+      tryApply(() => addPerson(present(), name).calc);
+      stopAdding();
+      revealIn(ui.people, ui.people.lastElementChild);
+      return true;
     }
     render();
     revealSelected();
@@ -362,17 +358,17 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
 
   function stopAdding(): void {
     enterSelecting(null);
-    ui.personName.blur();
+    ui.personName.blur(); // closes the keyboard
     render();
   }
 
   /**
-   * Out of the selection mode, with the typed name taken into use first: iOS leaves the focus
+   * Out of the selection mode and of adding a person, with the typed name taken into use first: iOS leaves the focus
    * in the field when a button is tapped. A new person's name that cannot be used stays to be
    * corrected (false); an existing person keeps their earlier name. The caller renders.
    */
   function leaveSelection(): boolean {
-    if (!inSelection()) return true;
+    if (!inSelection() && !addingPerson) return true;
     ui.selName.blur(); // the summary is hidden while the field has the focus
     if (!commitName() && addingPerson) return false;
     enterSelecting(null);
@@ -419,10 +415,12 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     renderSelection();
     focusInPlace(ui.personName);
   });
-  // ✕ must not take the focus first: leaving the field would add the person.
-  ui.personAdd.addEventListener('mousedown', (event) => {
-    if (addingPerson) event.preventDefault();
-  });
+  // ✕ must not take the focus first: leaving the field would add the person. Nor a row: it would then open.
+  for (const node of [ui.personAdd, ui.items]) {
+    node.addEventListener('mousedown', (event) => {
+      if (addingPerson) event.preventDefault();
+    });
+  }
   ui.personName.addEventListener('blur', () => {
     if (addingPerson) commitName();
   });
@@ -629,7 +627,7 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
     if (next === null) (itemNodes.get(id)?.firstElementChild as HTMLElement | undefined)?.focus({ preventScroll: true });
     toast.show(`Tarkistettu: ${rowName(row)}`, () => {
       undoLast();
-      if (!inSelection()) showCheck(present().rows.find((r) => r.id === id) ?? null);
+      if (!inSelection() && !addingPerson) showCheck(present().rows.find((r) => r.id === id) ?? null);
     });
   }
 
@@ -664,14 +662,13 @@ export function createCalculationView({ store, log, toast, receipt, onBack, onCl
   }
 
   function tapRow(id: string): void {
-    if (inSelection()) {
-      ui.selName.blur(); // iOS leaves the keyboard open when a row is tapped
-      if (addingPerson && !commitName()) {
-        focusInPlace(ui.personName);
-        return;
-      }
-      const person = selecting;
-      if (person === null) return; // nothing was typed: the tap only closed the field
+    if (addingPerson) {
+      if (!commitName()) focusInPlace(ui.personName);
+      return; // the tap only ended the typing: iOS leaves the keyboard open when a row is tapped
+    }
+    const person = selecting;
+    if (person !== null) {
+      ui.selName.blur(); // closes the keyboard, as above
       tryApply(() => togglePersonOnRow(present(), id, person));
       render();
       return;

@@ -55,7 +55,7 @@ Käyttö etenee neljässä vaiheessa: kuitti sisään ja rajaus, tiedot tarkiste
 
 | ID | Alue | Vaatimus |
 | --- | --- | --- |
-| VR-01 | Syöttö | Kuitin voi kuvata kameralla, valita kuvana tai PDF-tiedostona puhelimesta tai liittää kuvana leikepöydältä. |
+| VR-01 | Syöttö | Kuitin voi kuvata kameralla, valita kuvana tai PDF-tiedostona puhelimesta tai liittää kuvana leikepöydältä. PDF:n liittäminen leikepöydältä toimii vain, jos selain antaa sen; iOS ei anna. |
 | VR-02 | Syöttö | Kuvan valinnan jälkeen avautuu rajausnäkymä, ja tunnistus alkaa Tunnista-painikkeesta. PDF ohittaa rajauksen. |
 | VR-03 | Syöttö | Rajausnäkymässä on neljä vedettävää kulmaa (perspektiivin oikaisu) ja 90° kääntö. Kuvan voi rajata uudelleen ja tunnistaa uudestaan, kun kuva on vielä muistissa. |
 | VR-04 | Tunnistus | Tunnistuksen eteneminen näytetään, ja tunnistuksen voi keskeyttää. |
@@ -257,4 +257,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 23.12.2026 | A5: usean hengen esimerkit lisätty (U1); sääntöihin ei muutoksia | Käyttäjä |
 | 23.12.2026 | VR-09: enintään 20 henkilöä, nimi 1–30 merkkiä, nimien vertailu kirjainkoosta riippumatta (U2) | Käyttäjä |
 | 30.12.2026 | A4: VR-01 myös kuvan liittäminen leikepöydältä; VR-10 ja VR-17: "Tyhjennä laskelma" on nyt "Poista kuitti" | Käyttäjä |
+| 1.1.2027 | A4: VR-01: käyttäjä pyysi myös PDF:n liittämistä leikepöydältä; iOS ei anna sitä verkkosivulle, joten ilmoitus ohjaa tiedoston valintaan | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

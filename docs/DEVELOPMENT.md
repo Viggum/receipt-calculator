@@ -117,7 +117,7 @@ Tarkistaa, että jako kolmelle menee iPhonella samoin kuin laskentaytimen testei
 2. Paina **Syötä tuotteet käsin**. Uuden tuotteen lomake avautuu.
 3. Syötä alla olevan taulukon yhdeksän tuotetta. Jokaisesta: kirjoita **Nimi** ja **Hinta €**, paina **Valmis**, ja seuraavaa varten **Lisää tuote**. Älä valitse vielä Kenelle-kohdasta mitään. Viimeisellä rivillä valitse ensin **Tyyppi: Pullonpalautus**, ja summa 0,40 näkyy listassa miinusmerkkisenä.
 4. Lisää henkilöt valintatilassa:
-   - Paina henkilökapselien vieressä olevaa **+**, kirjoita sen viereen avautuvaan kenttään `Mika` ja paina näppäimistön **Seuraava**. Napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
+   - Paina henkilökapselien vieressä olevaa **+**, kirjoita sen viereen avautuvaan kenttään `Mika` ja paina näppäimistön **Seuraava**. Napauta kapselia **Mika**, napauta tuotteet, joissa Mika-sarakkeessa on ✓, ja paina palkin **Valmis**.
    - Tee sama nimellä `Jenna`.
    - Napauta henkilökapselia **Minä**, napauta Minän tuotteet ja paina **Valmis**.
 5. Paina tilarivin **Kuitin summa puuttuu**, syötä `18,22` ja paina **Valmis**. Tilarivillä pitää lukea "Täsmää kuitin summaan 18,22 €".
@@ -188,18 +188,18 @@ Tarkistaa versioiden 0.12.0 ja 0.12.1 muutokset: alennus rivillä, pehmeä avaut
 
 Version 0.13.0 muutokset (noin 5 minuuttia):
 
-1. Kopioi kuitin kuvakaappaus Kuvat-sovelluksessa ja paina **Liitä leikepöydältä**. iOS näyttää Liitä-kuplan; hyväksy se. Rajaus avautuu. Kokeile myös kuplan hylkäämistä ja leikepöytää, jossa on tekstiä: sovellus kertoo, ettei kuvaa liitetty.
+1. Kopioi kuitin kuvakaappaus Kuvat-sovelluksessa ja paina **Liitä leikepöydältä**. iOS näyttää Liitä-kuplan; hyväksy se. Rajaus avautuu. Kokeile myös kuplan hylkäämistä ja leikepöytää, jossa on tekstiä: sovellus kertoo, ettei kuvaa liitetty. Jos leikepöydällä on PDF, ilmoitus ohjaa valitsemaan sen kohdasta **Kuvaa tai valitse kuitti** (iOS ei anna PDF:ää leikepöydältä).
 2. Avaa tuote: näkyvissä ovat nimi, hinta ja Kenelle. Avaa ja sulje **Lisätiedot**.
 3. Lisää tuote nimellä Pullonpalautus ja hinnalla 0,40: rivillä lukee -0,40 €.
 4. Suurenna yhteenveto kahvasta ja lue kuitti uudelleen: yhteenveto on taas pienenä.
 
-Versioiden 0.14.0–0.15.1 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
+Versioiden 0.14.0–0.15.2 muutokset (noin 5 minuuttia, pitkä kuitti, jossa on tarkistettavia tuotteita):
 
 1. Alkunäkymä: jokaisen rivin kuvake, teksti ja nuoli ovat samoilla linjoilla.
 2. Kuitissa tarkistettavilla tuotteilla on vain oranssi piste. Paina **N tuotetta tarkistettava**: syy ja **Oikein** tulevat ensimmäisen alle. Paina **Oikein**: sivu siirtyy seuraavaan, eikä ilmoitus peitä sen painiketta. **Kumoa** palaa edelliseen.
 3. Avaa tarkistettavana oleva tuote, korjaa hintaa ja paina **Valmis**: seuraava tarkistettava tulee näkyviin.
-4. Vieritä kuitin keskelle: henkilökapselit pysyvät yläpalkin alla. Paina kapselien vieressä olevaa **+**. Nimikenttä avautuu kapselien jatkoksi, ja sivu pysyy paikallaan. Kirjoita nimi ja paina **Seuraava**: uusi henkilö on valittuna, ja tuotteiden napautus muuttaa hänen summaansa alapalkissa.
-5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään, tuote valitaan ja näppäimistö sulkeutuu. Paina vielä **+**, kirjoita jotain ja paina **✕**: ketään ei lisätä.
+4. Vieritä kuitin keskelle: henkilökapselit pysyvät yläpalkin alla. Paina kapselien vieressä olevaa **+**. Nimikenttä avautuu kapselien jatkoksi, ja sivu pysyy paikallaan. Kirjoita nimi ja paina **Seuraava**: uusi henkilö on kapseleissa, mutta tuotteiden valinta ei avaudu. Napauta kapselia: valinta avautuu, ja tuotteiden napautus muuttaa hänen summaansa alapalkissa.
+5. Paina **+** uudelleen, kirjoita nimi ja napauta heti tuotetta: henkilö lisätään ja näppäimistö sulkeutuu, mutta tuote ei avaudu eikä tule valituksi. Paina vielä **+**, kirjoita jotain ja paina **✕**: ketään ei lisätä.
 6. Lisää henkilöitä, kunnes kaikki eivät mahdu: kapselit vierivät, ja **+** pysyy reunassa. Napauta alapalkkia mistä tahansa: se suurenee, ja kaikki summat näkyvät. Toinen napautus pienentää sen.
 7. Toista kohta 4 sivun lopussa ja vain vähän vieritettynä: tuotteet ja yläpalkki eivät liiku missään vaiheessa. Napauta sitten valitun henkilön nimeä yläpalkissa: sivu ei liiku silloinkaan.
 8. Paina **Lisää tuote**: lomake avautuu ja sivu liikkuu samalla liikkeellä, ja **Nimi**-kenttä on näkyvissä näppäimistön yläpuolella.

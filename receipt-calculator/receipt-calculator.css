@@ -1636,7 +1636,7 @@ body:has(#view-crop:not([hidden])) {
 }
 
 /* While a person's rows are chosen, their share stands out, as their rows do. */
-.selecting:not(.naming) .share:not(.selected) {
+.selecting .share:not(.selected) {
   opacity: 0.55;
 }
 
